@@ -335,6 +335,12 @@
 .ck-undo {
   width: 100%;
 }
+.ck-fixbtn:disabled {
+  opacity: 0.55;
+}
+.ck-lock {
+  color: var(--wb-tx-2);
+}
 
 /* ---------- 규칙 12 ---------- */
 .ck-rules {

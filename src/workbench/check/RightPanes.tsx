@@ -16,10 +16,10 @@ function Empty({ title, hint }: { title: string; hint: string }) {
   );
 }
 
-type DetailProps = { report: Report | null; marked: Marked | null; item: Item | null; stale: boolean; trail: Step[]; canUndo: boolean; onUndo: () => void; onPick: (i: number) => void; fix?: () => void };
+type DetailProps = { report: Report | null; marked: Marked | null; item: Item | null; stale: boolean; trail: Step[]; canUndo: boolean; onUndo: () => void; onPick: (i: number) => void; fix?: () => void; onManual?: () => void };
 
 /** 고른 위반의 규칙 설명, 고치는 법, 전후 한 줄. 아래에 자동 수정 */
-export function DetailPane({ report, marked, item, stale, trail, canUndo, onUndo, onPick, fix }: DetailProps) {
+export function DetailPane({ report, marked, item, stale, trail, canUndo, onUndo, onPick, fix, onManual }: DetailProps) {
   const t = useT();
   const lang = useLang();
   if (!report || !marked) return <Empty title={t("고를 위반이 없어요", "No violation selected")} hint={t("검사하면 어긴 규칙과 고치는 법을 여기에 보여 줘요", "Run a check to see the broken rule and how to fix it here")} />;
@@ -27,6 +27,9 @@ export function DetailPane({ report, marked, item, stale, trail, canUndo, onUndo
   const pin = item ? marked.pins.find((p) => p.n === item.n) : undefined;
   const pair = item ? pairOf(report.text, item.v, lang === "en") : null;
   const left = report.violations.length - report.fixable;
+  // 자동 수정이 잠긴 이유는 hover 가 아니라 버튼 아래 글자로 보여요
+  const lock = fix ? null : stale ? t("코드를 고쳤다면 다시 검사해요", "If you edited the code, check again") : left === 0 ? t("고칠 위반이 없어요", "No violations to fix") : t("남은 위반은 직접 고쳐야 해요", "The rest need a manual fix");
+  const byHand = !fix && !stale && left > 0 && onManual;
   return (
     <div className="ck-detail">
       <div className="ck-scroll">
@@ -80,9 +83,19 @@ export function DetailPane({ report, marked, item, stale, trail, canUndo, onUndo
         <p className="wl-muted tabular">
           {trail.length > 1 ? t(`${trail.map((x) => x.n).join("건 → ")}건`, trail.map((x) => x.n).join(" → ")) : t(`위반 ${report.violations.length}건`, `${report.violations.length} violations`)} · {t(`자동 수정 가능 ${report.fixable}건, 직접 고칠 것 ${left}건`, `${report.fixable} auto-fixable, ${left} to fix by hand`)}
         </p>
-        <button type="button" className="wb-btn is-primary ck-fixbtn" disabled={!fix} onClick={fix} title={fix ? undefined : report.fixable === 0 ? t("고칠 수 있는 위반이 없어요", "Nothing can be auto-fixed") : t("코드를 고쳤다면 다시 검사해요", "If you edited the code, check again")}>
+        {byHand ? (
+          <button type="button" className="wb-btn is-primary ck-fixbtn" onClick={onManual}>
+            {t(`직접 고치기 ${left}건`, `Fix ${left} by hand`)}
+          </button>
+        ) : null}
+        <button type="button" className={fix ? "wb-btn is-primary ck-fixbtn" : "wb-btn ck-fixbtn"} disabled={!fix} onClick={fix} aria-describedby={lock ? "ck-lock" : undefined}>
           {t("자동 수정", "Auto fix")}{report.fixable ? t(` ${report.fixable}건`, ` ${report.fixable}`) : ""}
         </button>
+        {lock ? (
+          <p className="wl-muted ck-lock" id="ck-lock">
+            {lock}
+          </p>
+        ) : null}
         {canUndo ? (
           <button type="button" className="wb-btn ck-undo" onClick={onUndo}>
             {t("고치기 전으로", "Revert fix")}

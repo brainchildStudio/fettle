@@ -73,6 +73,7 @@ vercel build --prod && vercel deploy --prebuilt --prod
 - 붙여 넣기, 검사, 고치기가 실제 상태를 따라가요. 브라우저 ds-lint(oxc wasm)로 .tsx, .html 을 검사하고 자동 수정해요.
 - 코드는 src/workbench/check/, 대조는 `pnpm check-lane`(화면 결과와 Node 결과 비교).
 - 화면 탭은 예시 세 파일만 그려요. 임의 코드는 코드 탭만 나와요.
+- 12-15 UX 점검 B1·B2: 내보내기 창은 `.wl-scrim` 행을 `minmax(0,1fr)` 로 묶어 긴 pre 가 창 안에서 스크롤돼요. 검사 길 머리줄 주 버튼은 빈 화면 「예시로 검사」, 입력 뒤 「검사」, 고칠 게 있으면 「자동 수정」, 남은 게 직접 고칠 것뿐이면 「직접 고치기 N건」. 잠긴 이유는 `.wb-why`(머리줄), `.ck-lock`(오른쪽 판)에 글자로 보여요. 눈 확인은 아직 못 했어요(둘러보기 토큰 내보내기 1280·390, 검사 빈 화면·자동 수정 뒤).
 
 ## MCP npm 패키지 (12-11)
 - `@brainchildstudio/harness-mcp`, 소스 `packages/harness-mcp`, 빌드 `pnpm mcp:pack`. 컴포넌트·ds-lint 설정·llms.txt·DESIGN.md 를 굳혀 넣고, 문서의 레포 전용 표현은 MCP 도구 이름으로 바꿔 넣는다(대상이 사라지면 빌드가 멈춤).

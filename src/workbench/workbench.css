@@ -201,6 +201,15 @@ body {
   gap: 6px;
   margin-right: 8px;
 }
+.wb-why {
+  min-width: 0;
+  margin-right: 8px;
+  overflow: hidden;
+  color: var(--wb-tx-2);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .wb-main {
   flex: 1;
@@ -457,6 +466,12 @@ body {
   }
   .wb-stats {
     display: none;
+  }
+  .wb-why {
+    order: 8;
+    flex: 1 0 100%;
+    margin: 0;
+    white-space: normal;
   }
   .wb-lane {
     min-width: 0;

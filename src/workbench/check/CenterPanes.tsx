@@ -17,7 +17,7 @@ export function ResultHead({ rid, tabs, tab, onTab, screenOk, onEdit, onFinal, f
           {t("코드 편집", "Edit code")}
         </button>
         <button type="button" className="wl-tool" onClick={onFinal} disabled={finalOpen}>
-          {t("손질 뒤 예시", "Cleaned-up example")}
+          {t("고친 예시 검사", "Check fixed example")}
         </button>
         {screenOk ? null : <span className="wl-muted">{t("화면은 예시 코드에서만 그려요", "The screen is drawn for example code only")}</span>}
       </div>
@@ -36,6 +36,10 @@ export function EditorPane({ text, onText, name, lines, onExample, onFinal, onCl
     if (gutter.current && area.current) gutter.current.scrollTop = area.current.scrollTop;
   };
   useEffect(sync, [text]);
+  // 넓은 화면에서만 바로 붙여 넣게 입력칸에 커서를 둬요. 모바일은 키보드가 바로 뜨지 않게 건너뛰어요
+  useEffect(() => {
+    if (window.matchMedia?.("(min-width: 761px) and (pointer: fine)").matches) area.current?.focus();
+  }, []);
   const count = Math.max(1, lines);
   return (
     <>
@@ -48,10 +52,10 @@ export function EditorPane({ text, onText, name, lines, onExample, onFinal, onCl
       </h2>
       <div className="ck-bar">
         <button type="button" className="wl-tool" onClick={onExample}>
-          {t("예시 열기", "Open example")}
+          {t("예시 불러오기", "Load example")}
         </button>
         <button type="button" className="wl-tool" onClick={onFinal}>
-          {t("손질 뒤 예시", "Cleaned-up example")}
+          {t("고친 예시 검사", "Check fixed example")}
         </button>
         <button type="button" className="wl-tool" onClick={onClear} disabled={!text}>
           {t("비우기", "Clear")}
@@ -71,7 +75,7 @@ export function EditorPane({ text, onText, name, lines, onExample, onFinal, onCl
               <span key={i}>{i + 1}</span>
             ))}
           </div>
-          <textarea ref={area} className="ck-input" value={text} onChange={(e) => onText(e.target.value)} onScroll={sync} wrap="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label={t("검사할 코드", "Code to check")} placeholder={t("여기에 tsx 나 html 코드를 붙여 넣어요\n예시 열기로 규칙을 일부러 어긴 송금 확인 화면을 불러올 수도 있어요", "Paste tsx or html code here\nOpen example loads a transfer confirmation screen that breaks the rules on purpose")} />
+          <textarea ref={area} className="ck-input" value={text} onChange={(e) => onText(e.target.value)} onScroll={sync} wrap="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label={t("검사할 코드", "Code to check")} placeholder={t("여기에 tsx 나 html 코드를 붙여 넣어요\n예시로 검사를 누르면 규칙을 일부러 어긴 송금 확인 화면을 바로 검사해요", "Paste tsx or html code here\nCheck example runs a transfer confirmation screen that breaks the rules on purpose")} />
         </div>
       </div>
     </>

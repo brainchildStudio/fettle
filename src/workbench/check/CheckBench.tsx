@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { APP_DIALS } from "@/tokens/engine";
-import { Bench } from "../Bench";
+import { Bench, type BenchAction } from "../Bench";
 import { StagePanel } from "../library/StagePanel";
 import { TabBar } from "../library/TabBar";
 import { useT } from "../i18n";
@@ -72,18 +72,32 @@ export function CheckBench({ lane }: { lane: Lane }) {
   const id = marked && marked.items.length > 0 ? Math.min(sel, marked.items.length - 1) : -1;
   const item = marked && id >= 0 ? marked.items[id] : null;
 
-  const runCheck = useCallback(() => {
-    if (!core || !text.trim()) return;
-    const r = check(core, text, cfg);
-    setChecked(text);
-    setMode("result");
-    setSel(0);
-    setRtab("detail");
-    setCtab(exampleOf(text) ? "screen" : "code");
-    setTrail([{ n: r.violations.length, score: r.score }]);
-    setPrev(null);
-    setJump((j) => ({ pane: 0, n: j.n + 1 }));
-  }, [core, text, cfg]);
+  const runOn = useCallback(
+    (src: string) => {
+      if (!core || !src.trim()) return;
+      const r = check(core, src, cfg);
+      setChecked(src);
+      setMode("result");
+      setSel(0);
+      setRtab("detail");
+      setCtab(exampleOf(src) ? "screen" : "code");
+      setTrail([{ n: r.violations.length, score: r.score }]);
+      setPrev(null);
+      setJump((j) => ({ pane: 0, n: j.n + 1 }));
+    },
+    [core, cfg],
+  );
+  const runCheck = useCallback(() => runOn(text), [runOn, text]);
+  /** 빈 화면의 주 버튼: 규칙을 어긴 예시를 채우고 바로 검사해요 */
+  const checkExample = useCallback(() => {
+    setText(EXAMPLES.before.text);
+    runOn(EXAMPLES.before.text);
+  }, [runOn]);
+  /** 자동 수정 뒤 남은 위반은 코드를 직접 고쳐요. 입력칸으로 돌아가요 */
+  const fixByHand = useCallback(() => {
+    setMode("edit");
+    setJump((j) => ({ pane: 1, n: j.n + 1 }));
+  }, []);
 
   const autoFix = useCallback(() => {
     if (!core || !report || !fresh) return;
@@ -152,9 +166,21 @@ export function CheckBench({ lane }: { lane: Lane }) {
   const step = prev !== null || (example === "final" && trail.length > 1) ? 2 : fresh ? 1 : 0;
 
   const canFix = fresh && report !== null && report.fixable > 0;
-  const action = fresh
-    ? { label: t("자동 수정", "Auto fix"), onClick: canFix ? autoFix : undefined, title: canFix ? undefined : report && report.violations.length === 0 ? t("고칠 위반이 없어요", "No violations to fix") : t("남은 위반은 직접 고쳐야 해요", "The rest need a manual fix") }
-    : { label: t("검사", "Check"), onClick: core && text.trim() ? runCheck : undefined, title: !core ? t("검사기를 불러오고 있어요", "Loading the checker") : !text.trim() ? t("코드를 먼저 붙여 넣어요", "Paste some code first") : undefined };
+  const manual = fresh && report !== null ? report.violations.length - report.fixable : 0;
+  const loading = core ? undefined : t("검사기를 불러오고 있어요", "Loading the checker");
+  // 머리줄 주 버튼은 늘 다음에 누를 것 하나예요. 잠기면 title 이 화면 글자로 나와요
+  let action: BenchAction;
+  if (!fresh) {
+    action = text.trim()
+      ? { label: t("검사", "Check"), onClick: core ? runCheck : undefined, title: loading }
+      : { label: t("예시로 검사", "Check example"), onClick: core ? checkExample : undefined, title: loading };
+  } else if (canFix) {
+    action = { label: t("자동 수정", "Auto fix"), onClick: autoFix };
+  } else if (manual > 0) {
+    action = mode === "result" ? { label: t(`직접 고치기 ${manual}건`, `Fix ${manual} by hand`), onClick: fixByHand } : { label: t("검사", "Check"), onClick: core ? runCheck : undefined, title: loading };
+  } else {
+    action = { label: t("자동 수정", "Auto fix"), title: t("고칠 위반이 없어요", "No violations to fix") };
+  }
 
   const stale = report !== null && !fresh;
   const lines = text.length === 0 ? 0 : text.split("\n").length;
@@ -209,7 +235,7 @@ export function CheckBench({ lane }: { lane: Lane }) {
       <TabBar label={t("규칙과 고치는 법", "Rule and fix")} id={rid} tabs={RTABS} value={rtab} onChange={setRtab} />
       <div className="wl-tabbody ck-right" role="tabpanel" id={`${rid}-p`} aria-labelledby={`${rid}-${rtab}`}>
         {rtab === "detail" ? (
-          <DetailPane report={report} marked={marked} item={item} stale={stale} trail={trail} canUndo={prev !== null} onUndo={undoFix} onPick={(i) => select(i)} fix={action.onClick && fresh ? autoFix : undefined} />
+          <DetailPane report={report} marked={marked} item={item} stale={stale} trail={trail} canUndo={prev !== null} onUndo={undoFix} onPick={(i) => select(i)} fix={canFix ? autoFix : undefined} onManual={fresh ? fixByHand : undefined} />
         ) : (
           <RulesPane cfg={cfg} onCfg={setCfg} report={report} />
         )}

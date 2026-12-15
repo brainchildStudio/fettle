@@ -29,6 +29,8 @@ export function Bench({ lane, step = 0, stats = lane.stats, action, panes, statu
   const [pane, setPane] = useState(0);
   const jumpPane = jump?.pane;
   const jumpN = jump?.n ?? 0;
+  // 잠긴 주 버튼의 이유는 hover 가 아니라 화면 글자로 보여요(터치에는 hover 가 없어요)
+  const why = action && !action.onClick ? action.title : undefined;
   useEffect(() => {
     if (jumpN > 0 && jumpPane !== undefined) setPane(jumpPane);
   }, [jumpN, jumpPane]);
@@ -58,7 +60,12 @@ export function Bench({ lane, step = 0, stats = lane.stats, action, panes, statu
             </span>
           ))}
         </div>
-        <button type="button" className="wb-btn is-primary" disabled={!action?.onClick} title={action?.title ?? (action ? undefined : t("다음 단계에서 연결해요", "Coming in a later step"))} onClick={action?.onClick}>
+        {why ? (
+          <span className="wb-why" id="wb-why">
+            {why}
+          </span>
+        ) : null}
+        <button type="button" className="wb-btn is-primary" disabled={!action?.onClick} title={why ? undefined : (action?.title ?? (action ? undefined : t("다음 단계에서 연결해요", "Coming in a later step")))} aria-describedby={why ? "wb-why" : undefined} onClick={action?.onClick}>
           {action?.label ?? lane.action}
         </button>
       </header>
