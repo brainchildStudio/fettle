@@ -6,6 +6,7 @@ import { GROUP_LABEL, RULES, RULE_BY_ID, type Rule } from "../../rules/rules.ts"
 import { buildTokens, parseDials, type Dials } from "../../src/tokens/engine.ts";
 import { fixSource, lintSource, loadConfig, summarize, type Violation } from "../ds-lint/lint.ts";
 import type { LintConfig } from "../ds-lint/types.ts";
+import { readTokenSet } from "../ds-lint/node-host.ts";
 import { designScore } from "../ds-lint/score.ts";
 import { extractComponents, type ComponentInfo } from "./components.ts";
 import { unifiedDiff } from "./diff.ts";
@@ -22,9 +23,28 @@ export function getRule(id: string): Rule | null {
   return RULE_BY_ID[id] ?? null;
 }
 
-/** 다이얼 일부만 받아 엔진으로 토큰을 계산한다. 안 준 다이얼은 기본값, 이상한 값은 버려요. */
+/** 다이얼 일부만 받아 엔진으로 토큰을 계산한다. 안 준 다이얼은 기본값, 이상한 값은 버려요.
+ * 설치한 프로젝트가 자기 토큰(CSS 변수, tailwind.config, DESIGN.md)을 가졌으면 그 토큰을 그대로 돌려줘요. 하네스 엔진 값을 내밀지 않아요. */
 export function getTokens(dials: Record<string, unknown> = {}, prefix?: string) {
   const d: Dials = parseDials(dials);
+  const c = config();
+  const kind = c.baseline?.kind;
+  if (kind && kind !== "builtin") {
+    const set = c.tokensCss ? readTokenSet(c.tokensCss, projectRoot) : undefined;
+    const pick = (all: Record<string, string>) => Object.fromEntries(Object.entries(all).filter(([k]) => !prefix || k.startsWith(prefix)));
+    const vars = pick(set?.light ?? c.tokenVars ?? {});
+    const dark = pick(set?.dark ?? c.tokenVarsDark ?? {});
+    return {
+      source: "project" as const,
+      baseline: c.baseline?.line,
+      ...(c.baseline?.help ? { help: c.baseline.help } : {}),
+      note: "이 프로젝트의 토큰이에요. 다이얼은 하네스 엔진용이라 쓰지 않아요.",
+      count: Object.keys(vars).length,
+      vars,
+      ...(Object.keys(dark).length ? { dark } : {}),
+      ...(c.tokenScopes?.length ? { scopes: c.tokenScopes.map((s) => ({ dir: s.dir, files: s.tokensCss })) } : {}),
+    };
+  }
   const t = buildTokens(d);
   const vars = Object.fromEntries(Object.entries(t.vars).filter(([k]) => !prefix || k.startsWith(prefix)));
   return {

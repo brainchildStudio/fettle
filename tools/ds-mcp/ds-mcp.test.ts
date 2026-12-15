@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RULES } from "../../rules/rules.ts";
-import { REPO_ROOT } from "./core.ts";
+import { REPO_ROOT, getTokens, setProjectRoot } from "./core.ts";
 import { unifiedDiff } from "./diff.ts";
 
 let client: Client;
@@ -137,4 +137,23 @@ describe("ds-mcp 설치한 프로젝트 기준", () => {
       await c.close();
     }
   }, 30_000);
+});
+
+describe("get_tokens: 설치한 프로젝트의 토큰", () => {
+  it("프로젝트에 자기 토큰이 있으면 엔진 값 대신 그 토큰을 줘요", () => {
+    const root = mkdtempSync(join(tmpdir(), "ds-mcp-tokens-"));
+    mkdirSync(join(root, "src"));
+    writeFileSync(join(root, "src/t.css"), ':root{--brand:#4f46e5;--bg:#ffffff;--fg:#111111}\n[data-theme="dark"]{--bg:#000000}');
+    setProjectRoot(root);
+    try {
+      const all = getTokens({}) as { source: string; vars: Record<string, string>; dark?: Record<string, string>; baseline?: string };
+      expect(all.source).toBe("project");
+      expect(Object.keys(all.vars)).toEqual(["--brand", "--bg", "--fg"]);
+      expect(all.dark).toEqual({ "--bg": "#000000" });
+      expect(all.baseline).toContain("src/t.css");
+      expect(Object.keys((getTokens({}, "--b") as { vars: object }).vars)).toEqual(["--brand", "--bg"]);
+    } finally {
+      setProjectRoot(REPO_ROOT);
+    }
+  });
 });

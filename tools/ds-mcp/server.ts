@@ -49,7 +49,7 @@ export function createServer(): McpServer {
     "get_tokens",
     {
       title: "토큰 계산",
-      description: "다이얼 값으로 토큰 엔진을 돌려 CSS 변수를 돌려줘요. 다이얼을 안 주면 기본 토큰이에요. 대비를 맞추려고 엔진이 밀어 준 토큰도 함께 알려요.",
+      description: "이 프로젝트에 자기 토큰(CSS 변수, tailwind.config, DESIGN.md)이 있으면 그 토큰을 돌려줘요. 하네스 레포에서는 다이얼 값으로 토큰 엔진을 돌려 CSS 변수를 돌려주고(다이얼을 안 주면 기본 토큰), 대비를 맞추려고 엔진이 밀어 준 토큰도 함께 알려요.",
       inputSchema: z.object({ dials: dialsShape.optional(), prefix: z.string().optional().describe("이 접두로 시작하는 변수만. 예: --button-") }),
       annotations: readOnly,
     },
