@@ -1,308 +1,273 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fettle | 디자인 규칙은 시스템이, 화면은 그 안의 AI가</title>
-<meta name="description" content="규칙으로 검사하고, 다이얼로 스타일을 맞추고, 내 프로젝트에 설치하는 Fettle.">
-<link rel="preload" href="PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fettle</title>
+<meta name="description" content="AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인">
+<link rel="canonical" href="https://fettle.brainchild.studio/">
 <link rel="icon" href="fav-32.svg" type="image/svg+xml">
 <link rel="icon" href="fav-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="canonical" href="https://fettle.brainchild.studio/">
-<meta name="theme-color" content="#0f1117">
+<meta name="theme-color" content="#050505">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fettle.brainchild.studio/">
 <meta property="og:title" content="Fettle">
-<meta property="og:description" content="디자인 규칙은 시스템이, 화면은 그 안의 AI가">
+<meta property="og:description" content="AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인">
 <meta property="og:image" content="https://fettle.brainchild.studio/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="img/clay/poster.webp" fetchpriority="high">
 <script>try{if((localStorage.getItem("fettle-lang")||localStorage.getItem("harness-lang"))==="en")document.documentElement.lang="en"}catch(e){}</script>
 <style>
-@font-face{font-family:'Pretendard Variable';src:url(PretendardVariable.woff2) format('woff2-variations');font-weight:45 920;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF}
-@font-face{font-family:"Plus Jakarta Sans";src:url(PlusJakartaSans.woff2) format('woff2-variations');font-weight:200 800;font-display:swap}
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--sans:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;--disp:"Plus Jakarta Sans",var(--sans);--mono:ui-monospace,'SF Mono',Menlo,monospace;
---cw:min(720px,100% - 32px);
---bg:#0f1117;--card:#171a22;--card2:#1f232d;--bezel:#272b36;
---ink:#f1f2f6;--ink2:#cfd2db;--mut:#a3a8b5;--faint:#8b90a0;
---ln:#e8ebf514;--ln2:#e8ebf52b;
---accent:#62e8b0;--accent-tx:#62e8b0}
-@media(min-width:961px){:root{--cw:min(1160px,100% - 96px)}}
-html{color-scheme:dark;background:var(--bg);scroll-behavior:smooth}
-body{font-family:var(--sans);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;line-height:1.5;word-break:keep-all;background:var(--bg);color:var(--ink);overflow-x:clip}
-html[lang=en] body{letter-spacing:-.006em}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--accent-tx);outline-offset:3px;border-radius:6px}
-img{display:block;max-width:100%}ul,ol{list-style:none}
-h1,h2{font-family:var(--disp)}
-h1{font-size:clamp(36px,5.2vw,68px);line-height:1.1;letter-spacing:-.04em;font-weight:750;text-wrap:balance}
-html[lang=en] h1{font-weight:640;letter-spacing:-.03em;word-spacing:.08em}
-h2{font-size:clamp(24px,2.5vw,34px);line-height:1.22;letter-spacing:-.035em;font-weight:720;text-wrap:balance}
-html[lang=en] h2{font-weight:600;letter-spacing:-.03em}
-h3{font-size:16px;font-weight:680;letter-spacing:-.02em}
-.w{width:var(--cw);margin:0 auto}
-/* 내비 */
-.nav{position:fixed;z-index:100;top:14px;left:50%;transform:translateX(-50%);width:var(--cw);height:56px;display:flex;align-items:center;gap:32px}
-.nav::before{content:"";position:absolute;z-index:-1;top:-14px;bottom:-8px;left:50%;width:100vw;transform:translateX(-50%);background:rgba(15,17,23,.72);border-bottom:1px solid var(--ln);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);opacity:0;transition:opacity .25s ease-out;pointer-events:none}
-html.nav-stuck .nav::before{opacity:1}
-.logo{display:flex;align-items:center;gap:10px;font:700 20px/1 var(--disp);letter-spacing:-.03em}
-.logo img{width:30px;height:30px;flex:none}
-.nav ul{display:flex;gap:30px;margin:0 auto;font-size:14px;font-weight:500}
-.nav ul a{display:flex;align-items:center;min-height:44px;color:var(--mut);transition:color .15s}.nav ul a:hover{color:var(--ink)}
-.nr{display:flex;align-items:center;gap:14px}
-.lang{display:flex;padding:3px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--ln2)}
-.lang button{font:inherit;cursor:pointer;border:0;background:none;height:26px;min-width:34px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:650;letter-spacing:.03em;color:var(--faint);transition:color .15s,background .15s}
-.lang button:hover{color:var(--ink2)}.lang button[aria-pressed=true]{color:var(--ink);background:#e8ebf51f}
-.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:99px;font-weight:650;font-size:16px;white-space:nowrap;transition:transform .15s,background .15s}
-.hbtn:hover{transform:translateY(-1px)}
-.hbtn.main{background:var(--ink);color:#12141a;box-shadow:0 10px 24px -12px #f1f2f659}.hbtn.main:hover{background:#fff}
-.hbtn.sub{background:var(--card2);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff0f,0 0 0 1px #e8ebf526}
-.hbtn.sm{height:40px;padding:0 18px;font-size:14px}
-/* 히어로 */
-.hero{position:relative;padding:126px 0 0;text-align:center}
-.hpill{display:inline-flex;gap:8px;align-items:center;background:var(--card);border-radius:99px;padding:6px 14px 6px 10px;font-size:13px;font-weight:600;color:var(--ink2);box-shadow:0 0 0 1px #e8ebf526;margin-bottom:22px}
-.hpill i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #62e8b033}
-.hlead{max-width:600px;margin:20px auto 0;color:var(--mut);font-size:18px;line-height:1.65;text-wrap:balance}
-.hcta{display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap}
-.demo{margin:56px auto 0;max-width:1080px;text-align:left;background:var(--bezel);padding:6px;border-radius:20px;box-shadow:inset 0 1px 0 #ffffff1f,0 0 0 1px #e8ebf538,0 40px 80px -40px #000,0 0 120px -40px #62e8b055}
-.demo img{border-radius:14px;width:100%;height:auto;background:#0c0f12}
-/* 히어로: 3D 마크. 두 조각이 다가와 맞물려 완성되고, 뒤로 앱 화면이 펼쳐짐. --a 는 조립(0~1), --b 는 펼침(0~1) */
-.hero{overflow-x:clip;position:relative;z-index:1}
-.stage{display:flex;flex-direction:column;--a:1;--b:0;--H:clamp(260px,calc(100vh - 480px),600px);position:relative;margin:36px auto 0}
-.mk{order:-1;position:relative;width:min(300px,72vw);aspect-ratio:1;margin:0 auto;filter:drop-shadow(0 18px 30px #0009)}
-.mk::before{content:"";position:absolute;inset:4%;border-radius:50%;background:radial-gradient(closest-side,#62e8b042,#62e8b000);opacity:calc(var(--a)*var(--a))}
-.mk img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
-.mk .pl{transform:translateX(calc((1 - var(--a))*-46%)) rotate(calc((1 - var(--a))*-7deg));translate:0 var(--fyl,0px);rotate:var(--frl,0deg)}
-.mk .pr{transform:translateX(calc((1 - var(--a))*46%)) rotate(calc((1 - var(--a))*7deg));translate:0 var(--fyr,0px);rotate:var(--frr,0deg)}
-.mk .pf{opacity:0;translate:0 var(--fyf,0px)}
-.mk.lk .pf{opacity:1;animation:lock .5s cubic-bezier(.2,.7,.2,1)}
-.mk.lk .pl,.mk.lk .pr{opacity:0}
-@keyframes lock{0%{transform:scale(1.04)}100%{transform:none}}
-.app{margin:30px auto 0;max-width:640px;background:var(--bezel);padding:6px;border-radius:20px;box-shadow:inset 0 1px 0 #ffffff1f,0 0 0 1px #e8ebf538,0 40px 80px -40px #000,0 0 120px -40px #62e8b055}
-.app img{display:block;width:100%;height:auto;border-radius:14px;background:#0c0f12}
-html.ov .stage{margin-top:104px;height:var(--H);aspect-ratio:1440/740;max-width:100%}
-html.ov .app{position:absolute;inset:0;margin:0;max-width:none;clip-path:inset(calc((1 - var(--b))*34%) calc((1 - var(--b))*40%) round 20px);opacity:min(1,calc(var(--b)*2.4));transform:translateY(calc((1 - var(--b))*28px)) scale(calc(.9 + .1*var(--b)))}
-html.ov .app img{height:100%;object-fit:cover;object-position:top}
-html.ov .mk{position:absolute;left:50%;top:calc(50% * (1 - var(--b)) - var(--H)*.031*var(--b));width:calc(var(--H)*.92);margin:0;transform:translate(-50%,-50%) scale(calc(1 - .8*var(--b)));z-index:2}
-.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;font-size:13px;color:var(--faint);transition:opacity .3s}
-html.pin .pin{height:calc(100vh + var(--F,180vh))}
-html.pin .hero{position:sticky;top:0;height:100vh;padding-top:92px;overflow:hidden}
-html.pin h1{font-size:clamp(32px,3.6vw,52px)}
-html.pin .hlead{margin-top:14px;font-size:17px}
-html.pin .hcta{margin-top:22px}
-html.pin .hint{display:block}
-/* 01 검사 안의 작은 위반 카운트다운. 보일 때 한 번 재생 */
-.cnt{margin-top:28px;max-width:340px}
-.cnt .eyb{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:0}
-.cnt .row{display:flex;align-items:baseline;gap:6px;margin-top:2px}
-.cnt .big{font:760 64px/1 var(--disp);letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
-.cnt .unit{font-size:18px;font-weight:650;color:var(--mut)}
-.cnt .rail{height:6px;border-radius:9px;background:var(--card2);margin-top:14px;overflow:hidden;width:100%}
-.cnt .rail i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#e9ecf3;border-radius:9px}
-.cnt.done .rail i{background:var(--accent)}
-.cnt .st{display:flex;align-items:center;gap:8px;min-height:28px;margin-top:12px;font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
-.cnt .st svg{display:none;flex:none;width:20px;height:20px;padding:4px;border-radius:50%;background:var(--accent);color:#04140c}
-.cnt.done .st svg{display:block}
-.cnt.done .st{color:var(--ink)}
-.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.dots i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#181c29;box-shadow:0 0 0 2px #ff7a7a;color:#04140c;transition:background .2s,box-shadow .2s}
-.dots i svg{display:none;width:62%;height:62%}
-.dots i.ok{background:var(--accent);box-shadow:0 0 0 2px var(--accent)}.dots i.ok svg{display:block}
-.dots i.pop{animation:pnpop .38s cubic-bezier(.2,.7,.2,1)}
-@keyframes pnpop{0%{box-shadow:0 0 0 0 #62e8b0aa}100%{box-shadow:0 0 0 2px var(--accent),0 0 0 8px #62e8b000}}
-/* 구역 */
-section{position:relative}
-.sec{margin-top:112px}
-.eye{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent-tx);margin-bottom:12px}
-.eye b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 7px;border-radius:99px;background:#62e8b029;font-size:11.5px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.lead{color:var(--mut);font-size:16px;line-height:1.7;margin-top:12px;text-wrap:pretty;max-width:520px}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.facts li{height:26px;display:flex;align-items:center;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--card2);box-shadow:0 0 0 1px var(--ln)}
-.panel{background:var(--card);border-radius:14px;box-shadow:inset 0 1px 0 #ffffff0a,0 0 0 1px var(--ln)}
-.row{display:grid;gap:28px;align-items:center}
-.row .vis{display:flex;justify-content:center;align-items:center;padding:20px;min-width:0}
-@media(min-width:961px){.row{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px}.row.flip .tx{order:2}.row .vis{padding:28px}}
-.cut{width:100%;background:var(--bezel);padding:5px;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff14,0 0 0 1px var(--ln2),0 24px 40px -22px #000}
-.cut img{border-radius:8px;width:100%;height:auto;background:#0c0f12}
-.cut img.crop{aspect-ratio:1/1;object-fit:cover;object-position:100% 0}
-.code{width:100%;border-radius:10px;background:#0b0d12;box-shadow:inset 0 0 0 1px var(--ln);padding:22px 20px;font:500 14px/1.7 var(--mono);color:var(--ink2);overflow-x:auto;white-space:pre}
-.code b{color:var(--accent-tx);font-weight:600}.code i{font-style:normal;color:var(--faint)}
-.tlink{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:14px;font-weight:650;color:var(--accent-tx);text-decoration:underline;text-underline-offset:4px}
-/* 숫자 줄 */
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:80px}
-.nums li{padding:22px 22px 20px}
-.nums b{display:block;font:720 clamp(30px,3.4vw,44px)/1.1 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.nums span{display:block;margin-top:6px;font-size:14px;color:var(--mut)}
-@media(min-width:761px){.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* 마감 */
-.end{margin-top:112px}
-.end .in{width:var(--cw);margin:0 auto;border-bottom:1px solid var(--ln2);display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 0 64px}
-.endmk{width:140px;height:140px;margin-bottom:20px;translate:0 var(--fyf,0px);filter:drop-shadow(0 14px 24px #0009);pointer-events:none;user-select:none}
-.end h2{font-size:clamp(30px,4.4vw,52px);line-height:1.14}
-.end p{color:var(--mut);margin-top:14px;font-size:16px}
-.end .hcta{margin-top:28px}
-/* 바닥줄: 킬른·핀치 공통 */
-.page{width:var(--cw);margin:0 auto}
-footer{position:relative;z-index:1;width:var(--cw);margin:0 auto;padding:56px 0 32px;font-size:14px;color:var(--mut)}
-footer a{color:var(--mut);transition:color .15s}footer a:hover{color:var(--ink)}
-.fin{display:grid;grid-template-columns:1fr 1fr;gap:40px 24px}
-.fb{grid-column:1/-1}.fb p{margin-top:14px;font-size:14px;color:var(--ink2);text-wrap:balance}.fb .ffine{margin-top:4px;font-size:13px;color:var(--faint)}
-footer .logo{font-size:16px;color:var(--ink)}
-footer .logo img{width:26px;height:26px}
-footer h3{font-size:13px;font-weight:650;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
-footer li span{display:block;font-size:12px;color:var(--faint);margin-bottom:1px}
-footer li a{display:inline-flex;align-items:center;min-height:44px}
-.fbot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;margin-top:48px;padding-top:20px;border-top:1px solid var(--ln);font-size:13px;color:var(--faint)}
-.fbot a.fteam{display:inline-flex;align-items:center;min-height:44px}
-.fend{color:var(--mut);font-weight:550}
-footer .soc{display:flex;gap:2px;margin-left:auto}
-footer .soc a{display:grid;place-items:center;width:44px;height:44px;transition:color .3s ease-out}
-@media(min-width:621px){footer{padding-top:72px}.fin{grid-template-columns:1.7fr 1fr 1fr 1.3fr;gap:40px 32px}.fb{grid-column:auto}.fbot{margin-top:72px}}
-@media(max-width:760px){
-.nav{top:10px;gap:12px}.nav ul{display:none}.nr{margin-left:auto;gap:10px}.lang button{height:30px;min-width:40px}.hbtn.sm{height:44px}
-.hero{padding-top:104px}.hlead{font-size:16px}.hpill{margin-bottom:18px}.demo{margin-top:40px}
-.sec,.end{margin-top:80px}.nums{margin-top:64px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-@media(prefers-reduced-motion:no-preference){.hero .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-</style></head><body>
-<main id="top">
-<nav class="nav" data-i18n-aria="nav.aria" aria-label="주요 메뉴"><a class="logo" href="#top"><img src="mark.png" width="30" height="30" alt="">Fettle</a>
-<ul><li><a href="#check" data-i18n="nav.check">검사</a></li><li><a href="#style" data-i18n="nav.style">스타일</a></li><li><a href="#browse" data-i18n="nav.browse">둘러보기</a></li><li><a href="#install" data-i18n="nav.install">설치</a></li></ul>
-<div class="nr"><div class="lang" role="group" data-i18n-aria="lang.aria" aria-label="언어"><button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button><button type="button" data-lang="ko" lang="ko" aria-pressed="true" aria-label="한국어">KO</button></div><a class="hbtn main sm" href="https://app.fettle.brainchild.studio" target="_blank" rel="noopener" data-i18n="cta.open">앱 열기</a></div></nav>
-<div class="pin" id="pin"><header class="hero" id="hero">
-<div class="w"><span class="hpill rise"><i></i><span data-i18n="pill">Claude Code 플러그인</span></span>
-<h1 class="rise" style="--i:1" data-i18n="h1">디자인 규칙은 시스템이 지키고,<br>AI는 그 안에서 화면을 만듦</h1>
-<p class="hlead rise" style="--i:2" data-i18n="lead">규칙으로 검사하고, 다이얼로 스타일을 맞추고, 내 프로젝트에 그대로 설치.</p>
-<div class="hcta rise" style="--i:3"><a class="hbtn main" href="https://app.fettle.brainchild.studio" target="_blank" rel="noopener" data-i18n="cta.open">앱 열기</a><a class="hbtn sub" href="https://app.fettle.brainchild.studio/install" target="_blank" rel="noopener" data-i18n="cta.starter">스타터 받기</a></div>
-<div class="stage rise" id="stage" style="--i:4" role="img" data-i18n-aria="m.aria" aria-label="Fettle 마크의 두 조각이 맞물려 완성되고, 뒤로 앱 화면이 펼쳐지는 모습">
-<div class="app" aria-hidden="true"><img src="img/style.webp" width="1440" height="900" alt=""></div>
-<div class="mk" id="mk" aria-hidden="true"><img class="pl" src="img/mark-L.webp" width="2074" height="2074" alt=""><img class="pr" src="img/mark-R.webp" width="2074" height="2074" alt=""><img class="pf" src="img/mark-full.webp" width="2074" height="2074" alt=""></div></div>
-<p class="hint" id="hint" aria-hidden="true" data-i18n="m.hint">아래로 내려서 조각 맞추기</p></div></header></div>
+  @font-face { font-family: "Pretendard Variable"; src: url(PretendardVariable.woff2) format("woff2-variations"); font-weight: 45 920; font-display: swap; }
+  :root {
+    --black: #050505;
+    --gap: 2px;
+    --tile: #e6e6e5;
+    --paper: #fafaf9;
+    --ink: #1c1c1c;
+    --sub: #5f5f5e;
+    --line: #e4e4e2;
+    --head-line: rgba(255,255,255,.78);
+    --head-sub: rgba(255,255,255,.5);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--black); }
+  body {
+    background: var(--black); color: var(--ink);
+    font-family: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-weight: 300; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
 
-<ul class="nums w" aria-label="규모">
-<li class="panel"><b>12</b><span data-i18n="n.rules">규칙</span></li>
-<li class="panel"><b>39</b><span data-i18n="n.widgets">위젯</span></li>
-<li class="panel"><b>75</b><span data-i18n="n.comps">컴포넌트</span></li>
-<li class="panel"><b>42 → 0</b><span data-i18n="n.issues">위반 건수 예시</span></li></ul>
+  /* 머리줄 */
+  .head { height: 128px; padding: 18px 28px 0 36px; display: flex; align-items: flex-start; gap: 44px; color: var(--head-line); }
+  .brand { font-size: 28px; line-height: 1.12; letter-spacing: -.01em; font-weight: 300; width: 190px; flex: none; }
+  .brand small { display: block; font-size: 12px; color: var(--head-sub); margin-top: 6px; letter-spacing: 0; }
+  .nav { display: flex; gap: 44px; flex: 1; }
+  .nav a { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+  .nav svg { width: 46px; height: 62px; flex: none; stroke: var(--head-line); fill: none; stroke-width: 1; }
+  .nav b { display: block; font-weight: 300; font-size: 24px; line-height: 1.1; }
+  .nav span { display: block; font-size: 11.5px; line-height: 1.3; color: var(--head-sub); margin-top: 7px; }
+  .lang { font-size: 12px; color: var(--head-sub); display: flex; gap: 12px; padding-top: 6px; }
+  .lang button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; min-height: 44px; min-width: 24px; display: inline-flex; align-items: flex-start; }
+  .lang button[aria-pressed="true"] { color: var(--head-line); }
+  .lang button:hover { color: #fff; }
+  .lang a { min-height: 44px; min-width: 24px; display: inline-flex; align-items: flex-start; }
+  .lang a[aria-current] { color: var(--head-line); }
+  .nav a:hover b, .lang a:hover { color: #fff; }
 
-<section class="sec w row" id="check" aria-labelledby="check-h">
-<div class="tx"><p class="eye"><b>01</b><span data-i18n="c.k">규칙으로 검사</span></p><h2 id="check-h" data-i18n="c.h">AI가 만든 화면의 위반을 번호로 확인</h2><p class="lead" data-i18n="c.p">규칙 12개로 화면을 읽고 고칠 곳에 번호를 붙임. 이유를 함께 보여 주고, 안전한 곳은 한 번에 고침.</p><ul class="facts"><li data-i18n="c.f1">규칙 12</li><li data-i18n="c.f2">ds-lint</li><li data-i18n="c.f3">자동 수정</li></ul><div class="cnt" id="cnt" role="group" data-i18n-aria="cd.aria" aria-label="위반 42건이 0건으로 줄어드는 예시"><p class="eyb" data-i18n="cd.k">위반 건수</p><div class="row"><b class="big" id="cn" aria-hidden="true">42</b><span class="unit" data-i18n="cd.u">건</span></div><div class="rail" aria-hidden="true"><i id="rl"></i></div><p class="st"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg><span id="st"></span></p><div class="dots" id="pns" aria-hidden="true"></div></div></div>
-<div class="vis panel"><div class="cut"><img src="img/check.webp" width="1440" height="900" alt="" loading="lazy"></div></div></section>
+  /* 타일 */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); padding: 0 var(--gap) var(--gap); }
+  .t {
+    position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 4px;
+    background: var(--tile); transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+  }
+  .t img, .t video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .t:hover { transform: scale(.992); box-shadow: inset 0 2px 10px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.35); }
+  .n { position: absolute; top: 22px; right: 26px; font-size: 18px; line-height: 1; color: #2b2b2b; font-weight: 300; z-index: 2; }
+  .l { position: absolute; left: 26px; top: 22px; font-size: 14px; line-height: 1.35; color: #333; font-weight: 300; z-index: 2; max-width: 62%; }
+  .l.tag { font-size: 15px; top: 16px; max-width: 70%; color: #222; }
+  .n.c { background: rgba(250,250,249,.92); padding: 5px 9px; border-radius: 3px; top: 16px; right: 16px; font-size: 15px; }
+  .l.b { top: auto; bottom: 22px; background: rgba(250,250,249,.92); padding: 6px 11px; border-radius: 3px; max-width: calc(100% - 44px); }
 
-<section class="sec w row flip" id="style" aria-labelledby="style-h">
-<div class="tx"><p class="eye"><b>02</b><span data-i18n="s.k">다이얼로 스타일</span></p><h2 id="style-h" data-i18n="s.h">색, 모서리, 글자를 돌리면 전체가 함께 바뀜</h2><p class="lead" data-i18n="s.p">다이얼 하나가 토큰을 바꾸고, 위젯과 컴포넌트가 같은 값을 따라감. 마음에 드는 값은 그대로 내보내기.</p><ul class="facts"><li data-i18n="s.f1">프리셋</li><li data-i18n="s.f2">토큰</li><li data-i18n="s.f3">Figma 변수</li></ul></div>
-<div class="vis panel"><div class="cut"><img class="crop" src="img/style.webp" width="1440" height="900" alt="" loading="lazy"></div></div></section>
+  /* 흰 타일 */
+  .t.w { background: var(--paper); box-shadow: none; padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .t.w:hover { box-shadow: inset 0 2px 8px rgba(0,0,0,.08); }
+  .t.w .l { color: var(--sub); }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 400; }
+  .cmd { font-size: 13.5px; line-height: 1.6; color: var(--ink); word-break: normal; overflow-wrap: break-word; }
+  .nw { white-space: nowrap; }
+  .cmd + .cmd { margin-top: 8px; }
+  .copy {
+    margin-top: 16px; align-self: flex-start; min-height: 44px; min-width: 64px; padding: 0 18px;
+    background: #fff; border: 1px solid #ddd; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+  }
+  .copy:hover, .copy:focus-visible { border-color: #1c1c1c; }
+  .req { font-size: 12.5px; color: var(--sub); margin-top: 14px; }
+  .out { font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+  .out p + p { margin-top: 10px; }
+  .out i { font-style: normal; color: var(--sub); }
+  .out em { font-style: normal; color: #0b7a52; }
+  .out .hd { font-family: inherit; font-weight: 300; color: var(--sub); margin-bottom: 14px; }
 
-<section class="sec w row" id="browse" aria-labelledby="browse-h">
-<div class="tx"><p class="eye"><b>03</b><span data-i18n="b.k">둘러보기</span></p><h2 id="browse-h" data-i18n="b.h">위젯 39개와 컴포넌트 75개를 한곳에서</h2><p class="lead" data-i18n="b.p">하나씩 크게 보고, 390·768·1280 폭과 밝게·어둡게로 바꿔 가며 확인.</p><ul class="facts"><li data-i18n="b.f1">위젯 39</li><li data-i18n="b.f2">컴포넌트 75</li><li data-i18n="b.f3">390 · 768 · 1280</li></ul></div>
-<div class="vis panel"><div class="cut"><img src="img/browse.webp" width="1440" height="900" alt="" loading="lazy"></div></div></section>
+  /* 첫 화면: 스크롤로 깎임 */
+  .hero { height: calc(50vw + 170vh); position: relative; }
+  .pin { position: sticky; top: max(0px, calc((100vh - 50vw) / 2)); }
+  .hero .grid { padding-bottom: 0; grid-template-rows: repeat(2, auto); }
+  .vid { grid-column: 2 / 4; grid-row: 1 / 3; aspect-ratio: 1; background: #161616; }
+  .vid img.end { display: none; }
+  .chips { position: absolute; left: 26px; top: 60px; right: 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 3; }
+  .chip { background: #fafaf9; padding: 8px 14px; border-radius: 3px; font-size: 14px; line-height: 1.3; color: var(--ink);
+    opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+  .chip.on { opacity: 1; transform: none; }
+  .chip em { font-style: normal; color: #0b7a52; }
+  .a1 { grid-column: 1; grid-row: 1; } .a2 { grid-column: 1; grid-row: 2; }
+  .a3 { grid-column: 4; grid-row: 1; } .a4 { grid-column: 4; grid-row: 2; }
 
-<section class="sec w row flip" id="install" aria-labelledby="install-h">
-<div class="tx"><p class="eye"><b>04</b><span data-i18n="i.k">내 프로젝트에 설치</span></p><h2 id="install-h" data-i18n="i.h">스타터 한 묶음으로 규칙과 검사기를 내 레포에</h2><p class="lead" data-i18n="i.p">규칙 문서, 토큰, 검사기를 한 묶음에. 풀어서 넣으면 AI 에이전트가 같은 규칙을 읽음.</p><a class="hbtn main" style="margin-top:22px" href="https://app.fettle.brainchild.studio/install" target="_blank" rel="noopener" data-i18n="cta.starter">스타터 받기</a></div>
-<div class="vis panel"><div class="cut"><img src="img/install.webp" width="1440" height="900" alt="" loading="lazy"></div></div></section>
+  .main { padding-top: 0; }
+  .foot { padding: 34px 36px 44px; display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; font-size: 13px; color: var(--head-sub); }
+  .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+  .foot a:hover { color: #fff; }
+  .foot div { display: flex; gap: 32px; flex-wrap: wrap; }
 
-<section class="end" aria-labelledby="end-h"><div class="in"><img class="endmk" id="endmk" src="img/mark-full.webp" width="140" height="140" alt=""><h2 id="end-h" data-i18n="e.h">앱에서 바로 돌려 보기</h2><p data-i18n="e.p">설치 없이 브라우저에서 바로 열림. 문서는 스튜디오에.</p><div class="hcta"><a class="hbtn main" href="https://app.fettle.brainchild.studio" target="_blank" rel="noopener" data-i18n="cta.open">앱 열기</a><a class="hbtn sub" href="https://www.brainchild.studio/docs/works/fettle-overview" data-i18n="cta.docs">문서 보기</a></div></div></section>
+  @media (max-width: 1100px) {
+    .l.b { bottom: 14px; padding: 4px 8px; }
+    .head { gap: 20px; padding-left: 20px; }
+    .nav { gap: 22px; } .nav span { display: none; } .nav b { font-size: 20px; }
+    .brand { width: 150px; font-size: 24px; }
+    .n { top: 14px; right: 16px; font-size: 15px; } .l { left: 16px; top: 14px; font-size: 12.5px; }
+    .t.w { padding: 16px; } .cmd { font-size: 11.5px; } .out { font-size: 10.5px; }
+  }
+  @media (max-width: 700px) {
+    .l.b { bottom: 10px; left: 10px; font-size: 11px; padding: 3px 7px; }
+    .head { height: auto; padding: 16px 16px 14px; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+    .brand { width: auto; font-size: 22px; flex: 1; } .brand small { display: none; }
+    .nav { order: 3; width: 100%; flex: none; gap: 4px; justify-content: space-between; }
+    .nav a { min-width: 44px; justify-content: center; }
+    .nav svg { width: 28px; height: 38px; } .nav b { display: none; }
+    .lang { padding-top: 0; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .hero { height: calc(200vw + 150vh); }
+    .pin { top: max(0px, calc((100vh - 200vw) / 2)); }
+    .vid { grid-column: 1 / 3; grid-row: 1 / 3; }
+    .a1 { grid-column: 1; grid-row: 3; } .a2 { grid-column: 2; grid-row: 3; }
+    .a3 { grid-column: 1; grid-row: 4; } .a4 { grid-column: 2; grid-row: 4; }
+    .hero .grid { grid-template-rows: auto; }
+    .chips { left: 12px; right: 12px; top: 58px; bottom: auto; } .chip { font-size: 12.5px; padding: 6px 10px; }
+    .n { top: 10px; right: 12px; font-size: 13px; } .n.c { top: 8px; right: 8px; font-size: 12px; padding: 3px 6px; } .l.tag { font-size: 13.5px; max-width: 78%; } .l { left: 12px; top: 10px; font-size: 11.5px; max-width: 70%; }
+    .t.w { padding: 12px; } .cmd { font-size: 10.5px; line-height: 1.5; } .out { font-size: 9.5px; line-height: 1.45; } .out p + p { margin-top: 6px; } .out .hd { margin-bottom: 6px; }
+    .copy { margin-top: 8px; font-size: 12.5px; padding: 0 12px; } .req { font-size: 10.5px; margin-top: 6px; }
+    .foot { padding: 24px 16px 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero { height: auto; } .pin { position: static; }
+    .vid video { display: none; } .vid img.end { display: block; }
+    .chip { opacity: 1; transform: none; transition: none; }
+    .t { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="head">
+  <a class="brand" href="#">fettle<small>by BrainChild Studio</small></a>
+  <nav class="nav" aria-label="주 메뉴" data-i18n-aria="nav.aria">
+    <a href="#install"><svg viewBox="0 0 46 62" aria-hidden="true"><path d="M16 4v14M30 4v14M9 18h28v10a14 14 0 0 1-28 0zM23 42v16"/></svg><div><b data-i18n="n1">설치</b><span data-i18n="n1s">플러그인<br>터미널</span></div></a>
+    <a href="#rules"><svg viewBox="0 0 46 62" aria-hidden="true"><circle cx="23" cy="31" r="20"/><path d="M23 11v40"/></svg><div><b data-i18n="n2">규칙</b><span data-i18n="n2s">색 · 간격<br>터치 · 대비</span></div></a>
+    <a href="#pr"><svg viewBox="0 0 46 62" aria-hidden="true"><circle cx="11" cy="10" r="5"/><circle cx="11" cy="52" r="5"/><circle cx="35" cy="42" r="5"/><path d="M11 15v32M35 37V22a8 8 0 0 0-8-8h-8"/></svg><div><b data-i18n="n3">PR 검사</b><span data-i18n="n3s">바뀐 파일만</span></div></a>
+    <a href="https://www.brainchild.studio/docs/works/fettle-overview" target="_blank" rel="noopener"><svg viewBox="0 0 46 62" aria-hidden="true"><rect x="5" y="12" width="36" height="38"/><path d="M13 24h20M13 32h20M13 40h12"/></svg><div><b>Docs</b><span>README<br>GitHub</span></div></a>
+  </nav>
+  <div class="lang" role="group" aria-label="언어" data-i18n-aria="lang.aria"><button type="button" data-lang="ko" lang="ko" aria-pressed="true" aria-label="한국어">KO</button><button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button></div>
+</header>
+
+<main>
+  <section class="hero" id="hero" aria-label="Fettle 소개" data-i18n-aria="hero.aria">
+    <div class="pin" id="pin">
+      <div class="grid">
+        <div class="t vid">
+          <video id="v" muted playsinline preload="auto" poster="img/clay/poster.webp" aria-label="칼이 항아리의 군살을 깎는 부조 영상" data-i18n-aria="v.aria">
+            <source src="img/clay/trim.mp4" type="video/mp4">
+            <source src="img/clay/trim.webm" type="video/webm">
+          </video>
+          <img class="end" src="img/clay/end.webp" width="1024" height="1024" alt="군살을 다 깎은 항아리 부조" data-i18n-alt="end.alt">
+          <span class="l tag" data-i18n="tag">AI가 짠 화면의 군살을 저장 직후 깎아요</span><span class="n">3</span>
+          <div class="chips" id="chips" aria-live="polite">
+            <div class="chip mono"><span>#999</span> <em>→ var(--neutral-500)</em></div>
+            <div class="chip mono"><span>13px</span> <em>→ 14px</em></div>
+          </div>
+        </div>
+        <a class="t a1" href="#install"><img src="img/clay/tile-1.webp" srcset="img/clay/tile-1.webp 1x, img/clay/tile-1@2x.webp 2x" width="1024" height="1024" alt="군살이 붙은 항아리 부조" data-i18n-alt="a.t1"><span class="l b" data-i18n="l.t1">파일 87개, 위반 254건</span><span class="n">1</span></a>
+        <a class="t a2" href="#out"><img src="img/clay/tile-2.webp" srcset="img/clay/tile-2.webp 1x, img/clay/tile-2@2x.webp 2x" width="1024" height="1024" alt="다듬기 칼 부조" data-i18n-alt="a.t2"><span class="l b" data-i18n="l.t2">저장 직후 검사</span><span class="n">2</span></a>
+        <a class="t a3" href="#rules"><img src="img/clay/tile-3.webp" srcset="img/clay/tile-3.webp 1x, img/clay/tile-3@2x.webp 2x" width="1024" height="1024" alt="다듬은 항아리 부조" data-i18n-alt="a.t3"><span class="l b" data-i18n="l.t3">토큰 안으로</span><span class="n">4</span></a>
+        <a class="t a4" href="#pr"><img src="img/clay/tile-4.webp" srcset="img/clay/tile-4.webp 1x, img/clay/tile-4@2x.webp 2x" width="1024" height="1024" alt="깎여 나온 흙 리본 부조" data-i18n-alt="a.t4"><span class="l b" data-i18n="l.t4">1.5초, 73건 수정</span><span class="n">5</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid main">
+    <a class="t" id="install-plug" href="#install"><img src="img/clay/plug.webp" srcset="img/clay/plug.webp 1x, img/clay/plug@2x.webp 2x" width="1024" height="1024" alt="플러그 부조" data-i18n-alt="a.plug" loading="lazy" decoding="async"><span class="l b" data-i18n="l.plug">Claude Code에 꽂기</span><span class="n">6</span></a>
+    <div class="t w" id="install">
+      <span class="l" data-i18n="i.l">설치 한 줄</span><span class="n">7</span>
+      <p class="cmd mono" id="cmd">claude plugin install fettle <span class="nw">--marketplace</span> <span class="nw">brainchildStudio/fettle</span></p>
+      <button class="copy" type="button" id="copy" data-i18n="copy">복사</button>
+      <p class="req" data-i18n="req">Claude Code 2.1.275 이상, Node 18 이상</p>
+    </div>
+    <div class="t w" id="out">
+      <span class="l" data-i18n="o.l">실제 출력</span><span class="n">8</span>
+      <div class="out mono">
+        <p class="hd" data-i18n="o.h">규칙 위반 3건 (자동 수정 2건)</p>
+        <p>src/Probe.tsx:1<br><i>color/token-only</i><br>#999 <em>→ var(--neutral-500)</em></p>
+        <p>src/Probe.tsx:1<br><i>type/scale</i><br>13px <em>→ 14px</em></p>
+      </div>
+    </div>
+    <a class="t" id="pr" href="https://github.com/brainchildStudio/fettle" target="_blank" rel="noopener"><img src="img/clay/pr.webp" srcset="img/clay/pr.webp 1x, img/clay/pr@2x.webp 2x" width="1024" height="1024" alt="갈래 부조" data-i18n-alt="a.pr" loading="lazy" decoding="async"><span class="l b" data-i18n="l.pr">PR 검사, 바뀐 파일만</span><span class="n">9</span></a>
+
+    <div class="t" id="rules"><img src="img/clay/rule-color.webp" srcset="img/clay/rule-color.webp 1x, img/clay/rule-color@2x.webp 2x" width="1024" height="1024" alt="유약 견본 부조" data-i18n-alt="a.rc" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rc">색</span><span class="n c">10</span></div>
+    <div class="t"><img src="img/clay/rule-space.webp" srcset="img/clay/rule-space.webp 1x, img/clay/rule-space@2x.webp 2x" width="1024" height="1024" alt="구슬과 자 부조" data-i18n-alt="a.rs" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rs">간격</span><span class="n c">11</span></div>
+    <div class="t"><img src="img/clay/rule-touch.webp" srcset="img/clay/rule-touch.webp 1x, img/clay/rule-touch@2x.webp 2x" width="1024" height="1024" alt="손가락 자국 부조" data-i18n-alt="a.rt" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rt">터치 44px</span><span class="n c">12</span></div>
+    <div class="t"><img src="img/clay/rule-contrast.webp" srcset="img/clay/rule-contrast.webp 1x, img/clay/rule-contrast@2x.webp 2x" width="1024" height="1024" alt="반쯤 솟은 원 부조" data-i18n-alt="a.rn" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rn">대비</span><span class="n c">13</span></div>
+  </div>
 </main>
-<footer><div class="fin">
-<div class="fb"><a class="logo" href="#top"><img src="mark.png" width="26" height="26" alt="">Fettle</a><p data-i18n="f.tag">디자인 규칙은 시스템이 지키고, AI는 그 안에서 화면을 만듦</p><p class="ffine" data-i18n="f.fine">설치 없이 브라우저에서 바로 열림.</p></div>
-<nav aria-label="둘러보기" data-i18n-aria="f.sec"><h3 data-i18n="f.sec">이 페이지</h3><ul><li><a href="#check" data-i18n="nav.check">검사</a></li><li><a href="#style" data-i18n="nav.style">스타일</a></li><li><a href="#browse" data-i18n="nav.browse">둘러보기</a></li><li><a href="#install" data-i18n="nav.install">설치</a></li></ul></nav>
-<nav aria-label="바로가기" data-i18n-aria="f.go"><h3 data-i18n="f.go">바로가기</h3><ul><li><a href="https://app.fettle.brainchild.studio" target="_blank" rel="noopener noreferrer" data-i18n="cta.open">앱 열기</a></li><li><a href="https://app.fettle.brainchild.studio/install" target="_blank" rel="noopener noreferrer" data-i18n="cta.starter">스타터 받기</a></li><li><a href="https://www.brainchild.studio/docs/works/fettle-overview" target="_blank" rel="noopener noreferrer" data-i18n="f.docs">문서</a></li><li><a href="https://brainchild-studio.vercel.app/" target="_blank" rel="noopener noreferrer" data-i18n="f.studio">스튜디오</a></li></ul></nav>
-<div><h3 data-i18n="f.made">만든 곳</h3><ul><li>BrainChild</li><li><span data-i18n="f.contact">문의</span><a href="mailto:hello@brainchild.works">hello@brainchild.works</a></li></ul></div>
-</div><div class="fbot"><span>© 2026 BrainChild · <a class="fteam" href="https://brainchild.works" target="_blank" rel="noopener noreferrer">Brainchild Works ↗</a></span><span class="soc"><a href="https://www.instagram.com/brainchild.works_official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.threads.com/@brainchild.works_official" target="_blank" rel="noopener noreferrer" aria-label="Threads"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a></span><span class="fend" data-i18n="f.end">검사, 스타일, 설치</span></div></footer>
-<script>
-(()=>{const D={"nav.aria":["주요 메뉴","Main menu"],"lang.aria":["언어","Language"],"nav.check":["검사","Check"],"nav.style":["스타일","Style"],"nav.browse":["둘러보기","Browse"],"nav.install":["설치","Install"],"cta.open":["앱 열기","Open app"],"cta.starter":["스타터 받기","Get the starter"],"cta.docs":["문서 보기","Read the docs"],
-"pill":["Claude Code 플러그인","Claude Code plugin"],
-"h1":["디자인 규칙은 시스템이 지키고,<br>AI는 그 안에서 화면을 만듦","The system keeps the design rules.<br>AI builds screens inside them"],
-"lead":["규칙으로 검사하고, 다이얼로 스타일을 맞추고, 내 프로젝트에 그대로 설치.","Check with rules, tune the style with dials, and install it in your own project."],
-"cd.aria":["위반 42건이 0건으로 줄어드는 예시","An example where 42 violations drop to 0"],"cd.k":["위반 건수","Violations"],"cd.u":["건","left"],"m.aria":["Fettle 마크의 두 조각이 맞물려 완성되고, 뒤로 앱 화면이 펼쳐지는 모습","The two halves of the Fettle mark lock together, then the app screen unfolds behind it"],"m.hint":["아래로 내려서 조각 맞추기","Scroll down to fit the pieces"],
-"n.rules":["규칙","Rules"],"n.widgets":["위젯","Widgets"],"n.comps":["컴포넌트","Components"],"n.issues":["위반 건수 예시","Issues, in the example"],
-"c.k":["규칙으로 검사","Check with rules"],"c.h":["AI가 만든 화면의 위반을 번호로 확인","See every violation in an AI-made screen, numbered"],"c.p":["규칙 12개로 화면을 읽고 고칠 곳에 번호를 붙임. 이유를 함께 보여 주고, 안전한 곳은 한 번에 고침.","12 rules read the screen and number what to fix. Each one comes with a reason, and the safe ones are fixed in one click."],"c.f1":["규칙 12","12 rules"],"c.f2":["ds-lint","ds-lint"],"c.f3":["자동 수정","Auto fix"],
-"s.k":["다이얼로 스타일","Style with dials"],"s.h":["색, 모서리, 글자를 돌리면 전체가 함께 바뀜","Turn color, corners and type, and everything moves together"],"s.p":["다이얼 하나가 토큰을 바꾸고, 위젯과 컴포넌트가 같은 값을 따라감. 마음에 드는 값은 그대로 내보내기.","One dial changes the tokens, and widgets and components follow the same values. Export the ones you like as they are."],"s.f1":["프리셋","Presets"],"s.f2":["토큰","Tokens"],"s.f3":["Figma 변수","Figma variables"],
-"b.k":["둘러보기","Browse"],"b.h":["위젯 39개와 컴포넌트 75개를 한곳에서","39 widgets and 75 components in one place"],"b.p":["하나씩 크게 보고, 390·768·1280 폭과 밝게·어둡게로 바꿔 가며 확인.","Look at each one large, and switch between 390, 768 and 1280 widths, light and dark."],"b.f1":["위젯 39","39 widgets"],"b.f2":["컴포넌트 75","75 components"],"b.f3":["390 · 768 · 1280","390 · 768 · 1280"],
-"i.k":["내 프로젝트에 설치","Install in your project"],"i.h":["스타터 한 묶음으로 규칙과 검사기를 내 레포에","Rules and the checker in your repo, in one starter"],"i.p":["규칙 문서, 토큰, 검사기를 한 묶음에. 풀어서 넣으면 AI 에이전트가 같은 규칙을 읽음.","It holds the rule docs, the tokens and the checker. Unzip it into your repo and your AI agent reads the same rules."],
-"e.h":["앱에서 바로 돌려 보기","Try it in the app"],"e.p":["설치 없이 브라우저에서 바로 열림. 문서는 스튜디오에.","It opens in the browser with no install. The docs live in the studio."],
-"f.tag":["디자인 규칙은 시스템이 지키고, AI는 그 안에서 화면을 만듦","The system keeps the design rules, and AI builds screens inside them"],"f.fine":["설치 없이 브라우저에서 바로 열림.","It opens in the browser with no install."],"f.sec":["이 페이지","On this page"],"f.go":["바로가기","Go to"],"f.docs":["문서","Docs"],"f.studio":["스튜디오","Studio"],"f.made":["만든 곳","Made by"],"f.contact":["문의","Contact"],"f.end":["검사, 스타일, 설치","Check, style, install"]};
-const root=document.documentElement;let lang=root.lang==='en'?'en':'ko';
-const t=k=>D[k][lang==='ko'?0:1];
-function apply(){root.lang=lang;document.title=lang==='ko'?'Fettle | 디자인 규칙은 시스템이, 화면은 그 안의 AI가':'Fettle | The system keeps the design rules, AI builds inside them';
-document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.dataset.i18n)});
-document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));
-document.querySelectorAll('[data-i18n-alt]').forEach(el=>el.setAttribute('alt',t(el.dataset.i18nAlt)));
-document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)))}
-document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('fettle-lang',lang)}catch(e){}apply()}));
-apply();
-const f=()=>root.classList.toggle('nav-stuck',scrollY>24);addEventListener('scroll',f,{passive:true});f();
-})();</script>
-<script>
-/* 히어로 3D 마크: 진행도 p(0~1) 하나로 조립(--a, 0~.5)과 펼침(--b, .58~1)을 그림.
-   넓은 화면(961px 이상, 높이 640px 이상)은 히어로를 화면 1.8배만큼 붙잡고 스크롤 값을 조금 늦게 따라감.
-   좁은 화면은 고정 없이 처음 보일 때 조각만 한 번 맞춤. 동작 줄이기는 완성된 끝 상태 한 장. 그리는 중에만 rAF, 탭이 숨으면 멈춤 */
-(()=>{
-const root=document.documentElement,$=id=>document.getElementById(id);
-const ovq=matchMedia('(min-width:961px)'),pinq=matchMedia('(min-width:961px) and (min-height:640px)'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-const stage=$('stage'),mk=$('mk'),hint=$('hint');
-const cl=v=>v<0?0:v>1?1:v,out=u=>1-Math.pow(1-u,3),io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
-const lg=()=>root.lang==='en'?'en':'ko';
-let F=0,ys=-1,lt=0,tick=0,played=false,mp=0;
-function paintMark(p){mp=p;
- const a=out(cl(p/.5)),b=root.classList.contains('ov')?io(cl((p-.58)/.42)):0;
- stage.style.setProperty('--a',a.toFixed(4));stage.style.setProperty('--b',b.toFixed(4));
- mk.classList.toggle('lk',a>=.999);
- if(hint)hint.style.opacity=p>.02?0:1}
-function frame(now){tick=0;
- if(!root.classList.contains('pin'))return;
- const yt=cl(scrollY/F);now=now||performance.now();
- if(ys<0)ys=yt;else{ys+=(yt-ys)*Math.min(1,Math.min(now-lt,48)/1000*13);if(Math.abs(yt-ys)<.0006)ys=yt}
- lt=now;paintMark(ys);
- if(ys!==yt)tick=requestAnimationFrame(frame)}
-function layout(){
- const ov=ovq.matches,pin=pinq.matches&&!calm.matches;
- root.classList.toggle('ov',ov);root.classList.toggle('pin',pin);
- if(pin){F=Math.round(innerHeight*1.8);root.style.setProperty('--F',F+'px');ys=-1;frame()}
- else{root.style.removeProperty('--F');paintMark(ov||calm.matches||played?1:0)}}
-/* 고정이 아닐 때(좁은 화면): 처음 보일 때 조각만 한 번 맞춤 */
-function play(){if(played)return;played=true;const t0=performance.now();
- (function step(now){if(root.classList.contains('pin'))return;const u=cl((now-t0)/1500);paintMark(ovq.matches?1:u*.5);if(u<1)requestAnimationFrame(step)})(t0)}
-if(!calm.matches&&'IntersectionObserver' in window){new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)&&!root.classList.contains('ov')){o.disconnect();play()}},{threshold:.4}).observe(mk)}
-addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(frame)},{passive:true});
-addEventListener('resize',layout);ovq.addEventListener('change',layout);pinq.addEventListener('change',layout);calm.addEventListener('change',layout);
-if(document.fonts)document.fonts.ready.then(layout);
-layout();
-/* 가만히 있을 때 둥둥 떠 있는 움직임: 조각은 (1-a) 비율로 크게, 완성 마크는 작게 계속. 보일 때와 탭이 보일 때만 rAF, 동작 줄이기는 없음 */
-let fl=0,fvis=true,fv1=true,fv2=false;const endmk=$('endmk');
-function floatStep(now){fl=0;if(calm.matches||!fvis||document.hidden)return;
- const t=now/1000,a=out(cl(mp/.5)),k=1-a,w=Math.PI*2,S=mk.style,f=(4*Math.sin(w*t/5.5+1)).toFixed(2)+'px';if(fv2)endmk.style.setProperty('--fyf',f);
- S.setProperty('--fyl',(8*k*Math.sin(w*t/5)).toFixed(2)+'px');
- S.setProperty('--fyr',(8*k*Math.sin(w*t/5+2.2)).toFixed(2)+'px');
- S.setProperty('--frl',(1.1*k*Math.sin(w*t/6.4+.6)).toFixed(3)+'deg');
- S.setProperty('--frr',(1.1*k*Math.sin(w*t/6.4+3.1)).toFixed(3)+'deg');
- S.setProperty('--fyf',f);
- fl=requestAnimationFrame(floatStep)}
-function floatOn(){if(!fl&&!calm.matches&&fvis&&!document.hidden)fl=requestAnimationFrame(floatStep)}
-if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.target===stage)fv1=e.isIntersecting;else fv2=e.isIntersecting});fvis=fv1||fv2;floatOn()});io.observe(stage);io.observe(endmk)}
-document.addEventListener('visibilitychange',floatOn);
-calm.addEventListener('change',()=>{if(calm.matches)['--fyl','--fyr','--frl','--frr','--fyf'].forEach(v=>{mk.style.removeProperty(v);endmk.style.removeProperty(v)});else floatOn()});
-floatOn();
 
-/* 01 검사 안의 작은 카운트다운: 보일 때 한 번 재생 */
-const cn=$('cn'),rl=$('rl'),st=$('st'),cnt=$('cnt'),pns=$('pns'),TOTAL=42,N=14;
-const T={ko:{fix:n=>'고친 위반 '+n+'건',done:'모든 규칙 통과'},en:{fix:n=>n+' fixed',done:'Every rule passes'}};
-const CHK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>';
-const dots=[...Array(N)].map(()=>{const e=document.createElement('i');e.innerHTML=CHK;pns.appendChild(e);return e});
-let shown=-1,cp=0,cplayed=false;
-function paintCount(p){cp=p;
- const q=cl((p-.04)/.86),fixed=Math.round(q*TOTAL),okN=Math.floor(q*N+.02);
- const key=fixed*100+okN+(q>=1?1e5:0)+(lg()==='en'?1e6:0);
- rl.style.transform='scaleX('+q.toFixed(4)+')';
- if(key===shown)return;shown=key;
- cn.textContent=TOTAL-fixed;const done=q>=1;cnt.classList.toggle('done',done);
- st.textContent=done?T[lg()].done:T[lg()].fix(fixed);
- dots.forEach((e,i)=>{const ok=i<okN;if(ok&&!e.classList.contains('ok')&&!calm.matches){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}e.classList.toggle('ok',ok)})}
-function countPlay(){if(cplayed)return;cplayed=true;const t0=performance.now();
- (function step(now){const u=cl((now-t0)/1900);paintCount(1-Math.pow(1-u,2.4));if(u<1)requestAnimationFrame(step)})(t0)}
-if(calm.matches||!('IntersectionObserver' in window)){cplayed=true;paintCount(1)}
-else{paintCount(0);new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();countPlay()}},{threshold:.6}).observe(cnt)}
-document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{shown=-1;paintCount(cp)}));
+<footer class="foot">
+  <span data-i18n="f.l">MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu</span>
+  <div><a href="https://github.com/brainchildStudio/fettle" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.npmjs.com/package/@brainchildstudio/fettle" target="_blank" rel="noopener noreferrer">npm</a><a href="https://www.brainchild.studio" target="_blank" rel="noopener noreferrer">brainchild.studio</a></div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const D = {"nav.aria": ["주 메뉴", "Main menu"], "n1": ["설치", "Install"], "n1s": ["플러그인<br>터미널", "Plugin<br>Terminal"], "n2": ["규칙", "Rules"], "n2s": ["색 · 간격<br>터치 · 대비", "Color · Space<br>Touch · Contrast"], "n3": ["PR 검사", "PR check"], "n3s": ["바뀐 파일만", "Changed files only"], "lang.aria": ["언어", "Language"], "hero.aria": ["Fettle 소개", "About Fettle"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 영상", "Relief video of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "l.t2": ["저장 직후 검사", "Checked right after save"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "l.t3": ["토큰 안으로", "Back inside the tokens"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "a.plug": ["플러그 부조", "Relief of a plug"], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "a.pr": ["갈래 부조", "Relief of a branching path"], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "l.rc": ["색", "Color"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "l.rs": ["간격", "Space"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.rt": ["터치 44px", "Touch 44px"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "l.rn": ["대비", "Contrast"], "i.l": ["설치 한 줄", "One-line install"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "o.l": ["실제 출력", "Real output"], "o.h": ["규칙 위반 3건 (자동 수정 2건)", "3 rule violations (2 auto-fixed)"], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
+  let lang = root.lang === 'en' ? 'en' : 'ko';
+  const t = key => D[key][lang === 'ko' ? 0 : 1];
+  const copy = document.getElementById('copy'), cmd = document.getElementById('cmd');
+  const apply = () => {
+    root.lang = lang;
+    document.title = t('title');
+    document.querySelector('meta[name=description]').setAttribute('content', t('desc'));
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => el.setAttribute('alt', t(el.dataset.i18nAlt)));
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  };
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem('fettle-lang', lang); } catch (e) {}
+    apply();
+  }));
+  if (lang === 'en') apply();
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(cmd.textContent); } catch (e) {}
+    copy.textContent = t('copied'); setTimeout(() => copy.textContent = t('copy'), 1600);
+  });
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const v = document.getElementById('v'), hero = document.getElementById('hero'), pin = document.getElementById('pin');
+  const chips = [...document.querySelectorAll('.chip')];
+  let cur = 0, last = -1;
+  const progress = () => {
+    const max = hero.offsetHeight - pin.offsetHeight - parseFloat(getComputedStyle(pin).top) + hero.offsetTop;
+    return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  };
+  const tick = () => {
+    const p = progress();
+    const target = Math.min(1, p / 0.82);
+    cur += (target - cur) * 0.2;
+    if (v.duration && Math.abs(cur - last) > 0.002) {
+      v.currentTime = Math.min(v.duration - 0.02, cur * v.duration);
+      last = cur;
+    }
+    chips[0].classList.toggle('on', p > 0.80);
+    chips[1].classList.toggle('on', p > 0.90);
+    requestAnimationFrame(tick);
+  };
+  v.pause();
+  requestAnimationFrame(tick);
 })();
 </script>
-</body></html>
+</body>
+</html>
