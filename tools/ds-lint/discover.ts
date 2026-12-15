@@ -1,11 +1,13 @@
 // 검사할 프로젝트의 토큰(기준)을 스스로 찾는다. Node 에서만 돌아요.
-// 순서: 설정의 tokensCss > 색 변수(:root, Tailwind v4 @theme)가 가장 많은 CSS > DESIGN.md 머리말 > 없음.
+// 순서: 설정의 tokensCss > 색 변수(:root, Tailwind v4 @theme)가 가장 많은 CSS > tailwind.config 의 theme.colors > DESIGN.md 머리말 > 없음.
+// 토큰 CSS 가 둘 이상이면 가장 큰 쪽이 기본이고, 다른 쪽을 가져오는 폴더는 그 폴더에서만 따로 써요(tokenScopes).
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { readTokenSet } from "./node-host.ts";
+import { tailwindConfigColors } from "./tailwind-config.ts";
 import { defsOf } from "./token-exists.ts";
 import { colorToHex, deriveScales, designMdTokens, normalizeColors, type DerivedScales, type TokenSet } from "./tokens-read.ts";
-import type { Baseline } from "./types.ts";
+import type { Baseline, TokenScope } from "./types.ts";
 
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "public", "vendor", "storybook-static"]);
 const MAX_DEPTH = 4;
@@ -21,13 +23,16 @@ export interface Discovery {
   tokenVars?: Record<string, string>;
   tokenTheme?: "light" | "dark";
   scales: DerivedScales;
+  /** 기본과 다른 토큰 CSS 를 쓰는 폴더 */
+  scopes?: TokenScope[];
 }
 
 const rel = (root: string, abs: string) => relative(root, abs).split(sep).join("/");
 
-function walk(root: string): { css: string[]; md: string[] } {
+function walk(root: string): { css: string[]; md: string[]; tw: string[] } {
   const css: string[] = [];
   const md: string[] = [];
+  const tw: string[] = [];
   const visit = (dir: string, depth: number) => {
     let names: string[];
     try {
@@ -48,10 +53,11 @@ function walk(root: string): { css: string[]; md: string[] } {
         if (depth < MAX_DEPTH) visit(abs, depth + 1);
       } else if (name.endsWith(".css") && css.length < MAX_CSS) css.push(abs);
       else if (depth <= 1 && /^design\.md$/i.test(name)) md.push(abs);
+      else if (depth <= 1 && /^tailwind\.config\.(?:js|cjs|mjs|ts)$/.test(name)) tw.push(abs);
     }
   };
   visit(root, 0);
-  return { css, md };
+  return { css, md, tw };
 }
 
 const colorCount = (vars: Record<string, string>) => Object.values(vars).filter((v) => colorToHex(v) !== null).length;
@@ -75,7 +81,7 @@ export const NO_BASELINE_HELP =
   '파일이 다른 곳에 있으면 ds-lint.config.json 에 {"tokensCss": ["경로"]} 로 알려 줘요.';
 
 export function discoverBaseline(root: string): Discovery {
-  const { css, md } = walk(root);
+  const { css, md, tw } = walk(root);
   const byDepth = (a: string, b: string) => depthOf(rel(root, a)) - depthOf(rel(root, b)) || a.localeCompare(b);
   const read = css.map((abs) => {
     const set = readTokenSet([abs], "/");
@@ -94,11 +100,26 @@ export function discoverBaseline(root: string): Discovery {
     const set = readTokenSet(files, root);
     const kind = set.themeVars > 0 ? "tailwind" : "css";
     const light = normalizeColors(set.light);
+    const scopes = scopesFor(root, picked[0].abs, ranked.slice(1));
+    const scopeNote = scopes.length ? ` · 폴더별 기준 ${scopes.map((s) => `${s.dir} -> ${s.tokensCss[0]}`).join(", ")}` : "";
+    const otherNames = others.filter((o) => !scopes.some((s) => s.tokensCss[0] === o));
     return {
-      baseline: { kind, files, line: describe(files, set, kind, colorCount(set.light)) + (others.length ? ` · 다른 후보 ${others.join(", ")}` : "") },
+      baseline: { kind, files, line: describe(files, set, kind, colorCount(set.light)) + scopeNote + (otherNames.length ? ` · 다른 후보 ${otherNames.join(", ")}` : "") },
       tokensCss: files,
       tokenTheme: set.scheme === "dark" && !Object.keys(set.dark).length ? "dark" : undefined,
       scales: deriveScales(light),
+      ...(scopes.length ? { scopes } : {}),
+    };
+  }
+
+  for (const abs of tw.sort(byDepth)) {
+    const vars = tailwindConfigColors(abs, readFileSync(abs, "utf8"));
+    if (!vars) continue;
+    const file = rel(root, abs);
+    return {
+      baseline: { kind: "tailwind-config", files: [file], line: `기준: ${file} (theme.colors, 색 ${Object.keys(vars).length}개. 변수 이름이 없어 바꿀 토큰 이름만 알려요)` },
+      tokenVars: vars,
+      scales: {},
     };
   }
 
@@ -118,6 +139,72 @@ export function discoverBaseline(root: string): Discovery {
 
 const SRC_EXT = /\.(?:tsx?|jsx?|mjs|css|html)$/;
 const MAX_SRC = 3000;
+
+/** 소스에서 상대 경로로 가져오는 CSS (import './a.css', @import "../b.css", require) */
+const CSS_REF = /(?:\bimport\s*(?:[^'"()]*?\bfrom\s*)?|@import\s*(?:url\()?\s*|\brequire\(\s*)['"](\.{1,2}\/[^'"]+\.css)['"]/g;
+
+interface Cand {
+  abs: string;
+  set: TokenSet;
+}
+
+/** 기본 토큰 CSS 가 아닌 다른 토큰 CSS 를 가져오는 폴더를 찾는다. 한 폴더가 둘 이상을 가져오거나 기본도 가져오면 건너뛰어요(어느 쪽인지 알 수 없어서) */
+function scopesFor(root: string, primary: string, others: Cand[]): TokenScope[] {
+  if (!others.length) return [];
+  const tokenAbs = new Set([primary, ...others.map((o) => o.abs)]);
+  const used = new Map<string, Set<string>>(); // 폴더 -> 가져오는 토큰 CSS
+  const visit = (dir: string, count: { n: number }) => {
+    let names: string[];
+    try {
+      names = readdirSync(dir).sort();
+    } catch {
+      return;
+    }
+    for (const name of names) {
+      if (name.startsWith(".") || SKIP_DIRS.has(name) || count.n >= MAX_SRC) continue;
+      const abs = join(dir, name);
+      let st;
+      try {
+        st = statSync(abs);
+      } catch {
+        continue;
+      }
+      if (st.isDirectory()) visit(abs, count);
+      else if (SRC_EXT.test(name) && st.size < 500_000) {
+        count.n++;
+        const src = readFileSync(abs, "utf8");
+        for (const m of src.matchAll(CSS_REF)) {
+          const target = resolve(dir, m[1]);
+          if (!tokenAbs.has(target)) continue;
+          const key = dir;
+          (used.get(key) ?? used.set(key, new Set()).get(key)!).add(target);
+        }
+      }
+    }
+  };
+  visit(root, { n: 0 });
+  const scopes: TokenScope[] = [];
+  for (const [dir, targets] of [...used].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (targets.size !== 1 || dir === root) continue;
+    const [abs] = [...targets];
+    if (abs === primary) continue;
+    const file = rel(root, abs);
+    const set = readTokenSet([file], root);
+    const kind = set.themeVars > 0 ? "tailwind" : "css";
+    const scales = deriveScales(normalizeColors(set.light));
+    scopes.push({
+      dir: rel(root, dir),
+      tokensCss: [file],
+      baseline: { kind, files: [file], line: `${describe([file], set, kind, colorCount(set.light))} · ${rel(root, dir)} 안에서만` },
+      ...(set.scheme === "dark" && !Object.keys(set.dark).length ? { tokenTheme: "dark" as const } : {}),
+      ...(scales.typeScale ? { typeScale: scales.typeScale } : {}),
+      ...(scales.typeTokens ? { typeTokens: scales.typeTokens } : {}),
+      ...(scales.spaceStep !== undefined ? { spaceStep: scales.spaceStep } : {}),
+      ...(scales.spaceAllow ? { spaceAllow: scales.spaceAllow } : {}),
+    });
+  }
+  return scopes;
+}
 
 /** 프로젝트 소스 어디선가 정의한 CSS 변수 이름(다른 파일의 style 객체, setProperty, 지역 선언).
  * token/exists 가 같은 파일만 보면 다른 컴포넌트에서 넣어 주는 변수를 없는 이름으로 오해해서, 자동 탐색일 때만 이 이름들을 통과시켜요 */

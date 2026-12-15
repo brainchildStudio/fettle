@@ -61,7 +61,9 @@ function build(cfg: LintConfig, rawVars: Record<string, string> | undefined, raw
     ...base,
     vars: both ? { light: vars, dark: { ...vars, ...dark } } : { [theme]: vars },
     themes: both ? ["light", "dark"] : [theme],
-    virtual: cfg.baseline?.kind === "design-md",
+    virtual: cfg.baseline?.kind === "design-md" || cfg.baseline?.kind === "tailwind-config",
+    ...(cfg.baseline?.kind === "design-md" ? { virtualSource: "DESIGN.md 머리말의 colors", virtualFile: cfg.baseline.files[0] ?? "DESIGN.md" } : {}),
+    ...(cfg.baseline?.kind === "tailwind-config" ? { virtualSource: `${cfg.baseline.files[0] ?? "tailwind.config"} 의 colors`, virtualFile: cfg.baseline.files[0] ?? "tailwind.config" } : {}),
     roleVars: { text: nonEmpty(pick(cfg.colorRoles?.text)), bg: nonEmpty(pick(cfg.colorRoles?.bg)), line: nonEmpty(pick(cfg.colorRoles?.line)) },
     custom: true,
   };

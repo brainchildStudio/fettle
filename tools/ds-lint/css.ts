@@ -143,7 +143,7 @@ export function scanCss(file: string, text: string, cfg: LintConfig): { hits: Ra
       }
       if (eff !== null && eff < P.touchMinPx && at) {
         const vs = valueStartOf(at);
-        pushAt("touch/min-44", vs, vs + at.value.length, `누르는 요소(${r.selector.replace(/\s+/g, " ")})의 높이가 ${eff}px 예요 (44px 미만)`, `${at.prop} 를 var(--touch-min)(44px) 이상으로 올리거나, 보이는 크기는 두고 ::after 로 누르는 영역을 넓혀요`, at.prop.startsWith("min-") || at.prop === "height" ? "var(--touch-min)" : undefined, { messageEn: `Tap target (${r.selector.replace(/\s+/g, " ")}) is ${eff}px tall (under 44px)`, howEn: `Raise ${at.prop} to var(--touch-min) (44px) or more, or keep the visible size and widen the tap area with ::after` });
+        pushAt("touch/min-44", vs, vs + at.value.length, `누르는 요소(${r.selector.replace(/\s+/g, " ")})의 높이가 ${eff}px 예요 (44px 미만)`, `${at.prop} 를 ${P.custom ? "44px" : "var(--touch-min)(44px)"} 이상으로 올리거나, 보이는 크기는 두고 ::after 로 누르는 영역을 넓혀요`, at.prop.startsWith("min-") || at.prop === "height" ? "var(--touch-min)" : undefined, { messageEn: `Tap target (${r.selector.replace(/\s+/g, " ")}) is ${eff}px tall (under 44px)`, howEn: `Raise ${at.prop} to ${P.custom ? "44px" : "var(--touch-min) (44px)"} or more, or keep the visible size and widen the tap area with ::after` });
         const last = hits[hits.length - 1];
         // 높이를 바꾸는 일은 자리가 달라질 수 있어 자동 수정하지 않는다
         delete last.replacement;

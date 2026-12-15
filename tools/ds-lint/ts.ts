@@ -199,7 +199,7 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
       const m = t.match(new RegExp(`^${prefix}-(.+)$`));
       if (!m) continue;
       const name = m[1];
-      if (TW_COLOR_VAR[name]) out = `var(${TW_COLOR_VAR[name]})`;
+      if (!P.custom && TW_COLOR_VAR[name]) out = `var(${TW_COLOR_VAR[name]})`;
       else {
         const arb = name.match(/^\[(?:color:)?(.+)\]$/);
         if (arb && (/^var\(--/.test(arb[1]) || normHex(arb[1]))) out = arb[1];
@@ -269,13 +269,13 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
     const pressable = intrinsic && (baseTag === "button" || baseTag === "a" || (role !== null && PRESS_ROLES.has(role)) || attrs.some((a) => a.type === "JSXAttribute" && ["onClick", "onPointerDown", "onMouseDown"].includes(nameOf(a.name) ?? "")));
     if (pressable && !hasHit && P.touchMinPx > 0) {
       const h = heightOf(tokens, style);
-      if (h !== null && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `누르는 요소 <${tag}> 의 높이가 ${h}px 예요 (44px 미만)`, "높이를 `min-h-11` 로 올리거나, 보이는 크기는 두고 `hit-44` 로 누르는 영역만 넓혀요", undefined, { messageEn: `Tap target <${tag}> is ${h}px tall (under 44px)`, howEn: "Raise the height to `min-h-11`, or keep the visible size and widen only the tap area with `hit-44`" });
+      if (h !== null && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `누르는 요소 <${tag}> 의 높이가 ${h}px 예요 (44px 미만)`, P.custom ? "높이를 44px 이상(`min-h-11`)으로 올리거나, 보이는 크기는 두고 누르는 영역만 44px 로 넓혀요" : "높이를 `min-h-11` 로 올리거나, 보이는 크기는 두고 `hit-44` 로 누르는 영역만 넓혀요", undefined, { messageEn: `Tap target <${tag}> is ${h}px tall (under 44px)`, howEn: P.custom ? "Raise the height to 44px or more (`min-h-11`), or keep the visible size and widen only the tap area to 44px" : "Raise the height to `min-h-11`, or keep the visible size and widen only the tap area with `hit-44`" });
     }
     const src = imports.get(tag.split(".")[0]);
     if (src && src.includes("/ui/") && cfg.compHeights[tag] && !hasHit) {
       const sizeAttr = strOf(attrByName("size")?.value) ?? "default";
       const h = cfg.compHeights[tag][sizeAttr] ?? cfg.compHeights[tag].default;
-      if (h !== undefined && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `${tag}(size=${sizeAttr}) 의 눈에 보이는 높이가 ${h}px 예요 (44px 미만)`, `\`hit-44\` 를 className 에 더해 누르는 영역을 44px 로 넓혀요`, undefined, { messageEn: `The visible height of ${tag}(size=${sizeAttr}) is ${h}px (under 44px)`, howEn: "Add `hit-44` to className to widen the tap area to 44px" });
+      if (h !== undefined && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `${tag}(size=${sizeAttr}) 의 눈에 보이는 높이가 ${h}px 예요 (44px 미만)`, P.custom ? "누르는 영역을 44px 로 넓혀요" : `\`hit-44\` 를 className 에 더해 누르는 영역을 44px 로 넓혀요`, undefined, { messageEn: `The visible height of ${tag}(size=${sizeAttr}) is ${h}px (under 44px)`, howEn: P.custom ? "Widen the tap area to 44px" : "Add `hit-44` to className to widen the tap area to 44px" });
     }
 
     // a11y/label

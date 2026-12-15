@@ -23,10 +23,14 @@ export function loadConfig(root: string, file?: string): LintConfig {
   const bad = unknownPresets(cfg.presets);
   if (bad) throw new Error(`${relative(root, p) || p}: ${bad}`);
   if (cfg.tokens === "builtin" && !cfg.tokensCss && !cfg.tokenVars) return { ...cfg, baseline: { kind: "builtin", files: [], line: "기준: 하네스 내장 토큰" } };
-  if (cfg.tokensCss || cfg.tokenVars) return { ...cfg, baseline: cfg.baseline ?? (cfg.tokensCss ? describeConfigured(cfg.tokensCss, root) : { kind: "config", files: [], line: "기준: 설정의 tokenVars" }) };
+  if (cfg.tokensCss || cfg.tokenVars) {
+    // 직접 가리킨 경우에도, 프로젝트 소스 어딘가에서 정의해 넣는 변수는 없는 이름으로 오해하지 않아요
+    const tokenAllow = [...(user.tokenAllow ?? []), ...projectDefinedVars(root, cfg.include)];
+    return { ...cfg, tokenAllow, baseline: cfg.baseline ?? (cfg.tokensCss ? describeConfigured(cfg.tokensCss, root) : { kind: "config", files: [], line: "기준: 설정의 tokenVars" }) };
+  }
   const d = discoverBaseline(root);
   const spaceStep = user.spaceStep ?? d.scales.spaceStep;
-  const noGrid = spaceStep === undefined && (d.baseline.kind === "css" || d.baseline.kind === "design-md");
+  const noGrid = spaceStep === undefined && (d.baseline.kind === "css" || d.baseline.kind === "design-md" || d.baseline.kind === "tailwind-config");
   // 프로젝트가 직접 적은 값이 먼저고, 토큰에서 읽은 값은 비어 있는 자리만 채워요
   return {
     ...cfg,
@@ -34,6 +38,8 @@ export function loadConfig(root: string, file?: string): LintConfig {
     ...(d.tokensCss ? { tokensCss: d.tokensCss } : {}),
     ...(d.tokenVars ? { tokenVars: d.tokenVars } : {}),
     ...(d.tokenTheme ? { tokenTheme: user.tokenTheme ?? d.tokenTheme } : {}),
+    // 폴더별 기준도 프로젝트가 직접 적은 값이 먼저예요
+    ...(d.scopes && !user.tokenScopes ? { tokenScopes: d.scopes.map((s) => ({ ...s, typeScale: user.typeScale ?? s.typeScale, typeTokens: user.typeTokens ?? s.typeTokens, spaceStep: user.spaceStep ?? s.spaceStep, spaceAllow: user.spaceAllow ?? s.spaceAllow })) } : {}),
     ...(d.baseline.kind === "none" ? {} : { tokenAllow: [...(user.tokenAllow ?? []), ...projectDefinedVars(root, cfg.include)] }),
     typeScale: user.typeScale ?? d.scales.typeScale,
     typeTokens: user.typeTokens ?? d.scales.typeTokens,

@@ -30,14 +30,28 @@ export interface Violation {
 
 /** 검사 기준(토큰)을 어디서 읽었는지. loadConfig 가 채우고, 출력 첫 줄에 보여 줘요 */
 export interface Baseline {
-  /** config: 설정의 tokensCss, css: :root 변수, tailwind: @theme, design-md: DESIGN.md 머리말, builtin: 하네스 자기 토큰, none: 못 찾음 */
-  kind: "config" | "css" | "tailwind" | "design-md" | "builtin" | "none";
+  /** config: 설정의 tokensCss, css: :root 변수, tailwind: @theme, tailwind-config: tailwind.config 의 theme.colors, design-md: DESIGN.md 머리말, builtin: 하네스 자기 토큰, none: 못 찾음 */
+  kind: "config" | "css" | "tailwind" | "tailwind-config" | "design-md" | "builtin" | "none";
   /** 검사 루트 기준 파일 */
   files: string[];
   /** 한 줄 설명 */
   line: string;
   /** none 일 때: 안내 글 */
   help?: string;
+}
+
+/** 폴더마다 다른 토큰 한 벌. 한 레포에 토큰 파일이 둘 이상일 때, 파일에서 가장 가까운 쪽을 기준으로 삼아요 */
+export interface TokenScope {
+  /** 검사 루트 기준 폴더 (예: "src/design"). 이 안의 파일에만 적용해요 */
+  dir: string;
+  /** 이 폴더의 토큰 CSS */
+  tokensCss: string[];
+  baseline: Baseline;
+  tokenTheme?: "light" | "dark";
+  typeScale?: number[];
+  typeTokens?: Record<string, string>;
+  spaceStep?: number;
+  spaceAllow?: number[];
 }
 
 export interface LintConfig {
@@ -64,6 +78,8 @@ export interface LintConfig {
   tokenTheme?: "light" | "dark";
   /** token/exists 가 통과시킬 도구 변수 이름. 끝에 * 를 붙이면 앞부분 일치(예: "--radix-*"). --tw-* 는 기본 포함 */
   tokenAllow?: string[];
+  /** 폴더별 토큰 한 벌. 가장 깊은 폴더가 이겨요. 자동 탐색이 채우고, 직접 적어도 돼요 */
+  tokenScopes?: TokenScope[];
   /** 토큰 CSS 의 :root 커스텀 속성을 값으로 직접 받는다(브라우저처럼 파일을 못 읽는 곳). 있으면 tokensCss 파일은 읽지 않아요 */
   tokenVars?: Record<string, string>;
   /** 색 역할별 토큰 이름 정규식 (글자, 바탕, 선). 안 맞는 토큰은 「아무 쓰임」 후보로만 써요 */

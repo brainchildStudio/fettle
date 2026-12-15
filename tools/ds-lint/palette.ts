@@ -43,6 +43,10 @@ export interface Profile {
   custom: boolean;
   /** 토큰 이름이 실제 CSS 변수가 아니에요(DESIGN.md 머리말에서만 읽음). 자동 수정은 하지 않고 이름만 알려요 */
   virtual?: boolean;
+  /** virtual 일 때 어디서 읽었는지(안내 글에 써요). 예: "DESIGN.md 머리말의 colors" */
+  virtualSource?: string;
+  /** virtual 일 때 그 파일 이름 */
+  virtualFile?: string;
 }
 
 const SERIES_IDS = [1, 2, 3, 4, 5, 6];
@@ -67,7 +71,7 @@ export const DEFAULT_PROFILE: Profile = {
 
 export const P: Profile = { ...DEFAULT_PROFILE };
 export function useProfile(p: Profile) {
-  Object.assign(P, { virtual: false }, p);
+  Object.assign(P, { virtual: false, virtualSource: undefined, virtualFile: undefined }, p);
 }
 
 /** 가장 가까운 단계. 같은 거리면 큰 쪽 */

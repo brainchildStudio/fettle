@@ -11,7 +11,7 @@ import { profileFor } from "./profile.ts";
 import { isSuppressed } from "./suppress.ts";
 import { scanTs, type RawHit } from "./ts.ts";
 import { designScore } from "./score.ts";
-import { DEFAULT_CONFIG, type Edit, type LintConfig, type Violation } from "./types.ts";
+import { DEFAULT_CONFIG, type Edit, type LintConfig, type TokenScope, type Violation } from "./types.ts";
 
 export { DEFAULT_CONFIG, designScore };
 export type { Edit, LintConfig, Violation };
@@ -53,15 +53,45 @@ export function ruleOn(id: string, cfg: LintConfig): boolean {
   if (mode) return true;
   const kind = cfg.baseline?.kind;
   if (id === "color/token-only" && kind === "none") return false; // 맞대 볼 토큰이 없으면 색을 토큰과 견주지 않아요
-  if (id === "token/exists" && (kind === "none" || kind === "design-md")) return false; // 토큰 이름이 실제 CSS 변수가 아니거나 모르면 견줄 수 없어요
+  if (id === "token/exists" && (kind === "none" || kind === "design-md" || kind === "tailwind-config")) return false; // 토큰 이름이 실제 CSS 변수가 아니거나 모르면 견줄 수 없어요
   // 간격 단위는 프로젝트가 정해야 견줄 수 있어요. 토큰에서 못 읽었으면 4의 배수라고 짐작하지 않아요(Tailwind 는 기본이 4px 단위)
-  if (id === "space/scale" && cfg.spaceStep === undefined && (kind === "css" || kind === "design-md" || kind === "none")) return false;
+  if (id === "space/scale" && cfg.spaceStep === undefined && (kind === "css" || kind === "design-md" || kind === "tailwind-config" || kind === "none")) return false;
   if (id === "type/scale" && cfg.typeScale) return true; // 프로젝트가 글자 크기 단계를 정했으면 그대로 지켜요
   return presetRules(cfg.presets).has(id);
 }
 
+const scoped = new WeakMap<LintConfig, Map<TokenScope, LintConfig>>();
+
+/** 파일에서 가장 가까운 토큰 한 벌(tokenScopes)을 덮어쓴 설정. 해당하는 폴더가 없으면 cfg 그대로예요.
+ * 같은 폴더는 늘 같은 객체를 돌려줘요(프로필 캐시가 설정 객체 단위라서) */
+export function scopedConfig(file: string, cfg: LintConfig): LintConfig {
+  let best: TokenScope | undefined;
+  for (const s of cfg.tokenScopes ?? []) {
+    if ((file === s.dir || file.startsWith(`${s.dir}/`)) && (!best || s.dir.length > best.dir.length)) best = s;
+  }
+  if (!best) return cfg;
+  const byScope = scoped.get(cfg) ?? new Map<TokenScope, LintConfig>();
+  scoped.set(cfg, byScope);
+  const hit = byScope.get(best);
+  if (hit) return hit;
+  const { tokenVars: _v, tokenVarsDark: _d, tokenScopes: _s, ...rest } = cfg;
+  const next: LintConfig = {
+    ...rest,
+    tokensCss: best.tokensCss,
+    baseline: best.baseline,
+    tokenTheme: best.tokenTheme,
+    typeScale: best.typeScale,
+    typeTokens: best.typeTokens,
+    spaceStep: best.spaceStep,
+    spaceAllow: best.spaceAllow,
+  };
+  byScope.set(best, next);
+  return next;
+}
+
 /** 소스 문자열 하나를 검사한다. file 은 확장자와 보고용 이름으로만 쓴다. */
 export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG): Violation[] {
+  cfg = scopedConfig(file, cfg);
   useProfile(profileFor(cfg));
   const ext = /\.[^./\\]*$/.exec(file)?.[0] ?? "";
   const raw: RawHit[] = [];
