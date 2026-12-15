@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { RULE_BY_ID } from "../../rules/rules.ts";
 import { fixPaths, lintPaths, loadConfig, summarize, type Violation } from "./lint.ts";
 
-/** 명령줄 인자(경로, 옵션)를 받아 검사하고 종료 코드를 돌려 준다. CLI 와 tokenjig lint 가 같이 써요 */
+/** 명령줄 인자(경로, 옵션)를 받아 검사하고 종료 코드를 돌려 준다. CLI 와 fettle lint 가 같이 써요 */
 export function runLintCli(args: string[]): number {
   const flag = (n: string) => args.includes(n);
   const valueOf = (n: string) => {

@@ -38,3 +38,24 @@ describe("편집 직후 훅", () => {
     expect(second.stdout).toBe("");
   });
 });
+
+describe("스타터 훅", () => {
+  const STARTER_HOOK = join(REPO, "starter/.claude/hooks/ds-lint-feedback.mjs");
+  const stub = (report: object) => `process.stdout.write(${JSON.stringify(JSON.stringify(report))});`;
+  const starter = (report: object) => project({ "src/a.tsx": "export const A = 1;", ".harness/ds-lint.mjs": stub(report) });
+  const runStarter = (root: string, session: string) => spawnSync(process.execPath, [STARTER_HOOK], { input: JSON.stringify({ session_id: session, tool_input: { file_path: "src/a.tsx" } }), env: { ...process.env, CLAUDE_PROJECT_DIR: root }, encoding: "utf8" });
+  const v = { file: "src/a.tsx", line: 1, col: 1, rule: "color/token-only", message: "색", how: "토큰으로", fixable: false };
+
+  it("위반 메시지에 기준 줄을 넣어요", () => {
+    const r = runStarter(starter({ baseline: { kind: "config", files: [".harness/tokens.css"], line: "기준: .harness/tokens.css (:root 변수, 색 9개)" }, violations: [v] }), "st-1");
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("기준: .harness/tokens.css");
+  });
+  it("기준을 못 찾으면 안내를 한 번만 넣어요", () => {
+    const root = starter({ baseline: { kind: "none", files: [], line: "기준: 찾지 못함 (색 검사 꺼짐)", help: "토큰을 찾지 못했어요" }, violations: [] });
+    const first = runStarter(root, "st-none");
+    expect(first.status).toBe(0);
+    expect(JSON.parse(first.stdout).hookSpecificOutput.additionalContext).toContain("토큰을 찾지 못했어요");
+    expect(runStarter(root, "st-none").stdout).toBe("");
+  });
+});
