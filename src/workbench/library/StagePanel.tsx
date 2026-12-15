@@ -3,7 +3,7 @@ import type { Dials } from "@/tokens/engine";
 import { useLang, useT } from "../i18n";
 import { isFromFrame, type FrameState, type ToFrame } from "../frame/protocol";
 import { assetKey, entryOf, type Asset } from "./assets";
-import { MoonIcon, ReplayIcon, SunIcon } from "./icons";
+import { CheckIcon, MoonIcon, ReplayIcon, SunIcon } from "./icons";
 
 export const WIDTHS = [390, 768, 1280] as const;
 type Width = (typeof WIDTHS)[number];
@@ -42,6 +42,16 @@ export function StagePanel({ fixed, heading, asset, title, sub, dials, onTheme, 
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [pickedWidth, setPickedWidth] = useState<Width | null>(null);
   const [replay, setReplay] = useState(0);
+  // 검사 화면의 다시 보기: 잠깐 「보는 중」 > 「다시 봤어요」 > 원래대로
+  const [again, setAgain] = useState<"idle" | "busy" | "done">("idle");
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
+  const rerun = () => {
+    if (again !== "idle") return;
+    setReplay((n) => n + 1);
+    setAgain("busy");
+    timers.current = [window.setTimeout(() => setAgain("done"), 700), window.setTimeout(() => setAgain("idle"), 1900)];
+  };
 
   useLayoutEffect(() => {
     const el = well.current;
@@ -53,11 +63,13 @@ export function StagePanel({ fixed, heading, asset, title, sub, dials, onTheme, 
   }, []);
 
   // 고르지 않았으면 판에 들어가는 가장 넓은 폭
-  const availW = Math.max(0, box.w - PAD * 2);
+  // 검사 화면은 회색 바탕에 여백 24(좁으면 16)로 프레임을 앉혀요
+  const pad = check ? (box.w < 480 ? 16 : 24) : PAD;
+  const availW = Math.max(0, box.w - pad * 2);
   const auto = [...WIDTHS].reverse().find((w) => w <= availW) ?? WIDTHS[0];
   const width = pickedWidth ?? auto;
   const scale = availW > 0 ? Math.min(1, availW / width) : 1;
-  const availH = Math.max(0, box.h - PAD * 2);
+  const availH = Math.max(0, box.h - pad * 2);
 
   const state = useMemo<FrameState>(() => ({ dials, asset: fixed ?? (asset ? assetKey(asset) : ""), replay, check, lang }), [dials, asset, fixed, replay, check, lang]);
   const latest = useRef(state);
@@ -92,7 +104,7 @@ export function StagePanel({ fixed, heading, asset, title, sub, dials, onTheme, 
         </h2>
       )}
       <div className="wb-pb wl-stage-pb">
-        <div className="wb-well wl-stage" ref={well}>
+        <div className="wb-well wl-stage" ref={well} style={check ? { padding: pad } : undefined}>
           <div className="wl-frame" style={{ width: width * scale, height: availH }}>
             <iframe ref={iframe} title={t("작품 프레임", "Work frame")} src={FRAME_SRC} className="wl-frame-doc" style={{ width, height: scale > 0 ? availH / scale : availH, transform: `scale(${scale})` }} onLoad={post} />
           </div>
@@ -116,6 +128,13 @@ export function StagePanel({ fixed, heading, asset, title, sub, dials, onTheme, 
             {t("어둡게", "Dark")}
           </button>
         </div>}
+        {check ? <span className="wl-muted ck-wnote tabular">{t(`폭 ${width}`, `Width ${width}`)}</span> : null}
+        {check ? (
+          <button type="button" className="wl-tool" onClick={rerun} disabled={again !== "idle"} aria-live="polite">
+            {again === "busy" ? <ReplayIcon spin /> : again === "done" ? <CheckIcon /> : <ReplayIcon />}
+            {again === "busy" ? t("보는 중", "Checking") : again === "done" ? t("다시 봤어요", "Done") : t("다시 보기", "Look again")}
+          </button>
+        ) : null}
         {asset && entryOf(asset) ? (
           <button type="button" className="wl-tool" onClick={() => setReplay((n) => n + 1)} title={t("움직임 다시 재생", "Replay motion")}>
             <ReplayIcon />

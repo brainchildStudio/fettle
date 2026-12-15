@@ -1,48 +1,68 @@
-/* ds-allow-file color/token-only, type/scale, space/scale: 쉘은 킬른, 핀치와 같은 도구 문법(13/11.5 글자, 4 단위가 아닌 10, 22 높이)과 다이얼과 무관한 고정 색을 쓴다. 변수는 --wb-* 하나로 모았다 */
+/* ds-allow-file color/token-only, type/scale, space/scale, touch/min-44: 쉘은 다이얼과 무관한 고정 색을 쓰고, 글자 13/12, 4 단위가 아닌 값(28 로고, 52 머리줄)은 밝은 시안 실측값이다. 변수는 --wb-* 하나로 모았다 */
 /*
- * 작업대 쉘. 킬른, 핀치 앱과 같은 값: 머리줄 40, 바깥 여백 8, 판 틈 8, 3단 232 / 가운데 / 348, 상태줄 26,
- * 판 반경 14, 컨트롤 반경 6. 면은 바탕 / 판 / 판 안 우물 세 단계.
- * 쉘 색은 Fettle 다이얼과 무관하게 고정이고, 다이얼은 나중에 작품 프레임 안만 칠해요.
- * 포인트 초록은 주 버튼 한 곳에만 써요.
+ * 작업대 쉘, 밝은 판. 검은 머리줄 52 + 검은 바탕 위에 뜬 흰 캔버스(반경 16, 좌우아래 20).
+ * 캔버스 안: 페이지 제목 줄 > 3단 상자(296 / 가운데 / 352, 틈 16, 1px 옅은 선, 반경 12) > 상태줄 32.
+ * 면은 흰색(일하는 곳) / 회색 #f4f4f4(고르는 곳) 둘, 선은 1px 하나, 그림자는 팝오버에만.
+ * 쉘 색은 Fettle 다이얼과 무관하게 고정이고, 다이얼은 작품 프레임 안만 칠해요.
+ * 포인트 초록은 머리줄 주 버튼 한 곳에만 써요. 캔버스 안 주 버튼은 먹색.
  */
 html,
 body {
   margin: 0;
-  background: #10131c;
+  background: #0b0b0b;
 }
 .wb {
-  --wb-base: #10131c;
-  --wb-panel: #181c29;
-  --wb-well: #202536;
-  --wb-line: #ffffff1f;
-  --wb-line-soft: #ffffff14;
-  --wb-tx: #eef0f6;
-  --wb-tx-2: #a9aec0;
-  --wb-tx-3: #8d93a8;
+  /* 면과 선 */
+  --wb-base: #ffffff;
+  --wb-panel: #ffffff;
+  --wb-well: #f4f4f4;
+  --wb-well-2: #ebebeb;
+  --wb-line: #e8e8e8;
+  --wb-line-soft: #f0f0f0;
+  --wb-line-strong: #a4a4a4;
+  /* 글자: 흰 면 위 대비 모두 4.5:1 이상 (tx-3 는 #ebebeb 위에 쓰지 않아요) */
+  --wb-tx: #1c1c1c;
+  --wb-tx-2: #3d3d3d;
+  --wb-tx-3: #6c6c6c;
+  /* 상태색: 빨강 / 초록 / 먹색 셋만 */
+  --wb-err: #c92f33;
+  --wb-err-bg: #fdeceb;
+  --wb-ok: #007f38;
+  --wb-ink: #1c1c1c;
+  --wb-on-ink: #ffffff;
+  /* 검은 머리줄 */
+  --wb-shell: #0b0b0b;
+  --wb-head-tx: #a8a8a8;
+  --wb-head-now: #232323;
+  --wb-head-line: #2a2a2a;
   --wb-accent: #62e8b0;
-  --wb-accent-hover: #86efc3;
-  --wb-on-accent: #04140c;
-  --wb-head: 40px;
-  --wb-bar: 26px;
-  --wb-gap: 8px;
-  --wb-r-panel: 14px;
-  --wb-r-ctl: 6px;
+  --wb-accent-hover: #7df0c0;
+  --wb-on-accent: #0b0b0b;
+  /* 치수: 로고 자리는 --wb-logo 한 곳, 누르는 칸은 --wb-ctl (터치·좁은 폭은 44) */
+  --wb-logo: 28px;
+  --wb-ctl: 32px;
+  --wb-pad: 24px;
+  --wb-head: 52px;
+  --wb-bar: 32px;
+  --wb-gap: 16px;
+  --wb-r-ctl: 8px;
+  --wb-r-panel: 12px;
+  --wb-r-canvas: 16px;
+  --wb-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --wb-ease: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 
   color: var(--wb-tx);
   background: var(--wb-base);
-  font: 450 13px / 18px "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
-  letter-spacing: -0.004em;
-  word-break: keep-all;
+  font: 400 13px / 20px "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
-  color-scheme: dark;
+  word-break: keep-all;
 }
 .wb *,
 .wb *::before,
 .wb *::after {
   box-sizing: border-box;
 }
-:where(.wb) :where(h1, h2, p, ul, ol) {
+:where(.wb) :where(h1, h2, h3, p, ul, ol, dl, dd) {
   margin: 0;
   padding: 0;
 }
@@ -57,7 +77,6 @@ body {
 .wb button {
   font: inherit;
   color: inherit;
-  letter-spacing: inherit;
   cursor: pointer;
 }
 .wb button:disabled {
@@ -68,121 +87,276 @@ body {
   flex: none;
 }
 .wb :focus-visible {
-  outline: 2px solid #ffffff99;
-  outline-offset: 1px;
+  outline: 1px solid var(--wb-line-strong);
+  outline-offset: 2px;
+}
+.wb [hidden] {
+  display: none !important;
+}
+/* 스크롤바와 입력칸은 밝은 값을 따로 지정해요 */
+.wb * {
+  scrollbar-color: #c4c4c4 transparent;
+}
+.wb textarea {
+  color: var(--wb-tx);
+  background: transparent;
+  caret-color: var(--wb-tx);
 }
 
-/* 버튼 30, 반경 6 */
+/* 버튼 32. 기본은 먹색 면(주), is-ghost 는 흰 면 + 옅은 선 */
 .wb-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 30px;
+  gap: 6px;
+  min-height: var(--wb-ctl);
   padding: 0 12px;
-  border: 0;
+  border: 1px solid var(--wb-line);
   border-radius: var(--wb-r-ctl);
-  background: var(--wb-well);
-  box-shadow: inset 0 0 0 1px var(--wb-line-soft);
-  font-weight: 600;
+  background: var(--wb-base);
+  color: var(--wb-tx);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
-  transition: background var(--wb-ease), box-shadow var(--wb-ease);
+  transition: background var(--wb-ease), border-color var(--wb-ease);
+}
+.wb-btn:hover:not(:disabled) {
+  border-color: var(--wb-line-strong);
+}
+.wb-btn:disabled {
+  color: var(--wb-tx-3);
 }
 .wb-btn.is-ghost {
+  border-color: transparent;
   background: none;
-  box-shadow: none;
-  padding: 0 10px 0 6px;
-  color: var(--wb-tx);
-}
-.wb-btn.is-ghost:hover {
-  background: var(--wb-panel);
-  box-shadow: inset 0 0 0 1px var(--wb-line-soft);
 }
 .wb-btn.is-primary {
-  background: var(--wb-accent);
-  color: var(--wb-on-accent);
-  box-shadow: none;
+  border-color: var(--wb-ink);
+  background: var(--wb-ink);
+  color: var(--wb-on-ink);
+  font-weight: 600;
 }
 .wb-btn.is-primary:hover:not(:disabled) {
-  background: var(--wb-accent-hover);
+  border-color: #000;
+  background: #000;
 }
 .wb-btn.is-primary:disabled {
-  opacity: 0.55;
+  border-color: var(--wb-line);
+  background: var(--wb-base);
+  color: var(--wb-tx-3);
 }
-/* 칩 22 */
+/* 칩 */
 .wb-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--wb-r-ctl);
-  background: var(--wb-panel);
-  box-shadow: inset 0 0 0 1px var(--wb-line-soft);
-  color: var(--wb-tx-2);
-  font-size: 11.5px;
+  gap: 6px;
+  min-height: var(--wb-ctl);
+  padding: 0 12px;
+  border: 1px solid var(--wb-head-line);
+  border-radius: 999px;
+  color: var(--wb-head-tx);
+  font-size: 13px;
   white-space: nowrap;
 }
 .wb-chip b {
-  color: var(--wb-tx);
+  color: #fff;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* 작업대 */
+/* ---------- 작업대 ---------- */
 .wb-bench {
   display: flex;
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  background: var(--wb-shell);
 }
+
+/* 머리줄: 검은 바탕 위 글자 메뉴. 현재 항목만 어두운 알약 */
 .wb-head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 24px;
   flex: none;
   height: var(--wb-head);
-  padding: 0 8px 0 12px;
+  padding: 0 20px;
+  background: var(--wb-shell);
+  color: #fff;
+}
+.wb-head :focus-visible {
+  outline-color: #8a8a8a;
 }
 .wb-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--wb-ctl);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wb-logo-chip {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-right: 2px;
-  border-radius: var(--wb-r-ctl);
+  width: var(--wb-logo);
+  height: var(--wb-logo);
+  border-radius: 8px;
+  background: #1c1c1c;
 }
-.wb-logo img {
-  border-radius: 5px;
+.wb-logo-chip img {
+  width: calc(var(--wb-logo) - 10px);
+  height: calc(var(--wb-logo) - 10px);
+  border-radius: 3px;
 }
-.wb-lane span {
-  font-size: 13px;
+.wb-menu {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
 }
-.wb-lane svg {
+.wb-menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wb-ctl);
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--wb-head-tx);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wb-menu a:hover {
+  color: #fff;
+}
+.wb-menu a[aria-current="page"] {
+  background: var(--wb-head-now);
+  color: #fff;
+}
+.wb-hr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wb-why {
+  min-width: 0;
   color: var(--wb-tx-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+/* 머리줄 주 버튼: 초록 알약 하나 */
+.wb-head .wb-btn.is-primary {
+  padding: 0 16px;
+  border-color: var(--wb-accent);
+  border-radius: 999px;
+  background: var(--wb-accent);
+  color: var(--wb-on-accent);
+}
+.wb-head .wb-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--wb-accent-hover);
+  background: var(--wb-accent-hover);
+}
+.wb-head .wb-btn.is-primary:disabled {
+  border-color: var(--wb-head-line);
+  background: none;
+  color: var(--wb-head-tx);
+}
+/* KO/EN 토글 하나 */
+.wb-tog {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--wb-ctl);
+  padding: 3px;
+  border: 1px solid var(--wb-head-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--wb-head-tx);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wb-tog b,
+.wb-tog i {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--wb-ctl) - 8px);
+  padding: 0 8px;
+  border-radius: 999px;
+  font-style: normal;
+  font-weight: 600;
+}
+.wb-tog b {
+  background: var(--wb-head-now);
+  color: #fff;
+}
+.wb-tog i {
+  color: #8a8a8a;
+}
+
+/* 검은 바탕 위 흰 캔버스 */
+.wb-canvas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 20px 20px;
+  border-radius: var(--wb-r-canvas);
+  background: var(--wb-base);
+  overflow: hidden;
+}
+/* 페이지 제목 줄: 제목, 한 줄 설명, 오른쪽에 단계 */
+.wb-pt {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px var(--wb-pad) 12px;
+}
+.wb-ptt {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.wb-pt h1 {
+  flex: none;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wb-pt p {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--wb-tx-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .wb-steps {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-left: 10px;
+  gap: 4px;
   color: var(--wb-tx-3);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .wb-steps li {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  padding: 0 8px;
 }
 .wb-steps li + li::before {
   content: "";
-  width: 5px;
-  height: 5px;
-  margin-right: 5px;
-  border-top: 1.2px solid var(--wb-tx-3);
-  border-right: 1.2px solid var(--wb-tx-3);
+  width: 4px;
+  height: 4px;
+  margin-right: 6px;
+  border-top: 1px solid var(--wb-line-strong);
+  border-right: 1px solid var(--wb-line-strong);
   transform: rotate(45deg);
 }
 .wb-steps i {
@@ -193,55 +367,41 @@ body {
   color: var(--wb-tx);
   font-weight: 600;
 }
-.wb-sp {
-  flex: 1;
-}
-.wb-stats {
-  display: flex;
-  gap: 6px;
-  margin-right: 8px;
-}
-.wb-why {
-  min-width: 0;
-  margin-right: 8px;
-  overflow: hidden;
-  color: var(--wb-tx-2);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .wb-main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr) 348px;
+  grid-template-columns: 296px minmax(0, 1fr) 352px;
   gap: var(--wb-gap);
-  padding: 4px var(--wb-gap) var(--wb-gap);
+  padding: 0 var(--wb-pad) var(--wb-gap);
 }
 .wb-panel {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--wb-panel);
+  overflow: hidden;
+  border: 1px solid var(--wb-line);
   border-radius: var(--wb-r-panel);
-  box-shadow: inset 0 0 0 1px var(--wb-line-soft);
+  background: var(--wb-panel);
 }
+/* 상자 머리 56 */
 .wb-ph {
   flex: none;
   display: flex;
   align-items: center;
-  height: 36px;
-  padding: 0 12px;
-  font-size: 13px;
-  font-weight: 650;
+  height: 56px;
+  padding: 0 var(--wb-pad);
+  border-bottom: 1px solid var(--wb-line);
+  font-size: 14px;
+  font-weight: 600;
 }
 .wb-pb {
   flex: 1;
   min-height: 0;
   display: flex;
-  padding: 0 10px 10px;
+  padding: var(--wb-pad);
 }
 .wb-well {
   flex: 1;
@@ -258,10 +418,9 @@ body {
   gap: 6px;
   max-width: 240px;
   text-align: center;
-  color: var(--wb-tx-2);
+  color: var(--wb-tx-3);
 }
 .wb-empty svg {
-  color: var(--wb-tx-3);
   margin-bottom: 2px;
 }
 .wb-empty b {
@@ -269,23 +428,24 @@ body {
   font-weight: 600;
 }
 .wb-empty p {
-  font-size: 11.5px;
-  line-height: 17px;
+  font-size: 12px;
+  line-height: 18px;
   text-wrap: balance;
 }
 
-/* 상태줄 26 */
+/* 상태줄 32 */
 .wb-status {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex: none;
   height: var(--wb-bar);
-  padding: 0 12px;
-  background: #0d1017;
-  box-shadow: inset 0 1px 0 var(--wb-line-soft);
+  padding: 0 var(--wb-pad);
+  overflow: hidden;
+  border-top: 1px solid var(--wb-line);
+  background: var(--wb-base);
   color: var(--wb-tx-3);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .wb-it {
@@ -294,31 +454,35 @@ body {
   gap: 6px;
 }
 .wb-sep {
-  padding-left: 14px;
-  box-shadow: inset 1px 0 0 var(--wb-line);
+  padding-left: 0;
+  box-shadow: none;
 }
 .wb-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--wb-tx-3);
+  background: var(--wb-ok);
 }
+.wb-dock {
+  display: none;
+}
+
+/* 입구 쪽 언어 전환(입구는 다음 차례에 화면별로 다시 해요) */
 .wb-lang {
   display: flex;
   gap: 2px;
   margin-left: auto;
 }
 .wb-lang button {
-  height: 18px;
-  padding: 0 6px;
+  position: relative;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: none;
   color: var(--wb-tx-3);
-  font-size: 11.5px;
-}
-.wb-lang button {
-  position: relative;
+  font-size: 12px;
 }
 .wb-lang button::after {
   content: "";
@@ -330,11 +494,9 @@ body {
   transform: translateY(-50%);
 }
 .wb-lang button.is-on {
-  background: var(--wb-line);
+  background: var(--wb-well);
   color: var(--wb-tx);
-}
-.wb-dock {
-  display: none;
+  font-weight: 600;
 }
 
 /* 입구 */
@@ -435,11 +597,14 @@ body {
 
 @media (max-width: 1280px) {
   .wb-main {
-    grid-template-columns: 200px minmax(0, 1fr) 300px;
+    grid-template-columns: 264px minmax(0, 1fr) 320px;
+  }
+  .wb-steps {
+    margin-left: 8px;
   }
 }
 @media (max-width: 1100px) {
-  .wb-steps {
+  .wb-chip {
     display: none;
   }
   .wb-cards {
@@ -447,71 +612,119 @@ body {
   }
 }
 
-/* 좁은 화면: 판은 한 장씩, 아래 띠로 바꿔요 */
+/* 터치 기기와 좁은 폭: 누르는 칸은 44 */
+@media (max-width: 760px), (pointer: coarse) {
+  .wb {
+    --wb-ctl: 44px;
+  }
+}
+
+/* 좁은 화면: 메뉴는 머리줄 아래 가로 줄, 상자는 한 장씩, 아래 탭으로 바꿔요 */
 @media (max-width: 760px) {
+  .wb {
+    --wb-pad: 16px;
+  }
   .wb-head {
     flex-wrap: wrap;
     height: auto;
-    padding: 4px 8px 4px 10px;
-    row-gap: 4px;
+    padding: 8px 12px 4px;
+    gap: 4px 8px;
   }
-  .wb-steps {
-    display: flex;
+  .wb-logo {
+    margin-right: auto;
+  }
+  .wb-menu {
     order: 9;
     flex: 1 0 100%;
-    margin: 0;
-    height: 22px;
+    justify-content: flex-start;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .wb-stats {
+  .wb-chip {
     display: none;
   }
-  .wb-why {
-    order: 8;
-    flex: 1 0 100%;
-    margin: 0;
-    white-space: normal;
+  /* 머리줄 버튼은 36 (터치 44 규칙의 예외, 메뉴와 탭과 행은 44 유지) */
+  .wb-head .wb-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
   }
-  .wb-lane {
-    min-width: 0;
+  .wb-tog {
+    min-height: 36px;
   }
-  .wb-lane span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .wb-tog b,
+  .wb-tog i {
+    min-height: 28px;
+  }
+  .wb-canvas {
+    margin: 0 8px 8px;
+    border-radius: 12px;
+  }
+  .wb-pt {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px var(--wb-pad) 8px;
+  }
+  .wb-pt p {
+    display: none;
+  }
+  .wb-steps {
+    width: 100%;
+  }
+  .wb-steps li {
+    padding: 0 8px 0 0;
   }
   .wb-main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
+    display: block;
+    flex: 1;
+    padding: 0 8px 8px;
   }
-  .wb-panel:not([data-on="true"]) {
+  .wb-panel {
     display: none;
+    height: 100%;
+  }
+  .wb-panel[data-on="true"] {
+    display: flex;
   }
   .wb-dock {
     display: flex;
-    gap: 4px;
     flex: none;
-    padding: 0 var(--wb-gap) var(--wb-gap);
+    border-top: 1px solid var(--wb-line);
+    background: var(--wb-base);
   }
   .wb-dock button {
+    position: relative;
     flex: 1;
     min-width: 0;
-    height: 44px;
-    border: 0;
-    border-radius: var(--wb-r-ctl);
-    background: var(--wb-panel);
-    box-shadow: inset 0 0 0 1px var(--wb-line-soft);
-    color: var(--wb-tx-2);
-    font-weight: 600;
-    white-space: nowrap;
+    min-height: 48px;
     overflow: hidden;
+    border: 0;
+    background: none;
+    color: var(--wb-tx-3);
+    font-size: 13px;
+    font-weight: 500;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .wb-dock button.is-on {
-    background: var(--wb-well);
-    box-shadow: inset 0 0 0 1px var(--wb-line);
     color: var(--wb-tx);
+    font-weight: 600;
+  }
+  .wb-dock button.is-on::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: -1px;
+    height: 2px;
+    background: var(--wb-ink);
+  }
+  .wb-status {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .wb-status .opt {
+    display: none;
   }
   .wb-etop {
     padding: 0 16px;
@@ -542,22 +755,3 @@ body {
   }
 }
 
-/* 터치 기기와 좁은 폭: 보이는 크기는 두고 누르는 영역만 44 로 넓혀요. 머리줄 버튼은 위아래로 나란히 서지 않아 겹치지 않아요 */
-@media (pointer: coarse), (max-width: 760px) {
-  .wb-btn,
-  .wb-logo,
-  .wb-brand {
-    position: relative;
-  }
-  .wb-btn::after,
-  .wb-logo::after,
-  .wb-brand::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 44px;
-    transform: translateY(-50%);
-  }
-}

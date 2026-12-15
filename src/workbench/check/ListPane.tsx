@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { EmptyMark } from "../icons";
 import { CheckIcon } from "../library/icons";
 import { useT } from "../i18n";
@@ -5,7 +6,7 @@ import { byRule, type Marked, type Report } from "./engine";
 
 type Props = { report: Report | null; marked: Marked | null; sel: number; stale: boolean; onSel: (i: number) => void };
 
-/** 왼쪽 판 「위반 목록」: 맨 위에 건수 요약, 아래에 규칙별 묶음 */
+/** 왼쪽 상자 「위반 목록」: 맨 위에 큰 점수와 규칙별 분포 막대, 아래에 규칙별 묶음 */
 export function ListPane({ report, marked, sel, stale, onSel }: Props) {
   const t = useT();
   if (!report || !marked) {
@@ -25,22 +26,43 @@ export function ListPane({ report, marked, sel, stale, onSel }: Props) {
     );
   }
   const groups = byRule(marked);
+  const curRule = sel >= 0 ? marked.items[sel]?.v.ruleId : undefined;
   return (
     <>
-      <h2 className="wb-ph">
-        {t("위반 목록", "Violations")}
-        <span className="wl-ph-n tabular">{report.violations.length}</span>
-      </h2>
-      <div className="ck-sum" data-stale={stale}>
-        <b className="tabular">{t(`${report.violations.length}건`, `${report.violations.length}`)}</b>
-        <span>
-          {t(`오류 ${report.errors} · 주의 ${report.warnings}`, `${report.errors} errors · ${report.warnings} warnings`)}
-        </span>
-        <span className="ck-sum-fix">
-          <CheckIcon />
-          {t(`자동 수정 가능 ${report.fixable}건`, `${report.fixable} auto-fixable`)}
-        </span>
+      <div className="ck-hero" data-stale={stale}>
+        <div className="ck-lab">
+          <span>{t("점수", "Score")}</span>
+          <span className="ck-lab-r">{t("규칙별 위반 분포", "Violations by rule")}</span>
+        </div>
+        <div className="ck-big tabular">
+          {report.score}
+          <small>/ 100</small>
+        </div>
+        <div className="ck-meter" role="group" aria-label={t("규칙별 위반 분포", "Violations by rule")}>
+          {groups.map((g) => (
+            <button key={g.rule.id} type="button" style={{ "--w": g.items.length } as CSSProperties} aria-pressed={g.rule.id === curRule} aria-label={t(`${g.rule.title} ${g.items.length}건`, `${g.rule.titleEn} ${g.items.length}`)} onClick={() => onSel(g.items[0].id)} />
+          ))}
+        </div>
+        <div className="ck-cap tabular">
+          <span>
+            {t("위반", "Violations")}
+            <b>{report.violations.length}</b>
+          </span>
+          <span>
+            {t("오류", "Errors")}
+            <b>{report.errors}</b>
+          </span>
+          <span>
+            {t("주의", "Warnings")}
+            <b>{report.warnings}</b>
+          </span>
+          <span className="ck-cap-ok">{t(`자동 수정 가능 ${report.fixable}건`, `${report.fixable} auto-fixable`)}</span>
+        </div>
       </div>
+      <h2 className="ck-lh">
+        {t("위반 목록", "Violations")}
+        <span className="tabular">{report.violations.length}</span>
+      </h2>
       {report.violations.length === 0 ? (
         <div className="wl-empty">
           <b>{t("어긴 곳이 없어요", "No violations")}</b>
@@ -50,7 +72,7 @@ export function ListPane({ report, marked, sel, stale, onSel }: Props) {
         <div className="ck-groups" data-stale={stale}>
           {groups.map((g) => (
             <section key={g.rule.id} aria-label={t(g.rule.title, g.rule.titleEn)}>
-              <h3 className="ck-gh">
+              <h3 className="ck-gh" data-on={g.rule.id === curRule}>
                 <span>{t(g.rule.title, g.rule.titleEn)}</span>
                 <i className="tabular">{g.items.length}</i>
               </h3>

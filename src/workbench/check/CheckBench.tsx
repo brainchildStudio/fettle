@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { APP_DIALS } from "@/tokens/engine";
 import { Bench, type BenchAction } from "../Bench";
 import { StagePanel } from "../library/StagePanel";
-import { TabBar } from "../library/TabBar";
 import { useT } from "../i18n";
 import type { Lane } from "../routes";
 import "../library/library.css";
@@ -10,6 +9,7 @@ import "./check.css";
 import { CodePane, EditorPane, ResultHead } from "./CenterPanes";
 import { DetailPane, RulesPane } from "./RightPanes";
 import { ListPane } from "./ListPane";
+import { PillTabs } from "./PillTabs";
 import { check, exampleOf, EXAMPLES, fix, mark, PASTED_NAME, type Cfg, type Core, type Example } from "./engine";
 
 const STORE = "fettle.check.text";
@@ -29,9 +29,9 @@ type CTab = "screen" | "code";
 /** 규칙으로 검사 작업대. 붙여 넣기 > 검사 > 고치기 */
 export function CheckBench({ lane }: { lane: Lane }) {
   const t = useT();
-  const RTABS: { value: RTab; label: string }[] = [
+  const RTABS: { value: RTab; label: string; n?: string }[] = [
     { value: "detail", label: t("위반 설명", "Violation") },
-    { value: "rules", label: t("규칙 12", "12 rules") },
+    { value: "rules", label: t("규칙", "Rules"), n: "12" },
   ];
   const CTABS: { value: CTab; label: string }[] = [
     { value: "screen", label: t("화면", "Screen") },
@@ -195,7 +195,7 @@ export function CheckBench({ lane }: { lane: Lane }) {
       </span>
       <span className="wb-it wb-sep">{name}</span>
       <span className="wb-it wb-sep">{report ? t(`위반 ${report.violations.length}건${stale ? " (이전 검사)" : ""}`, `${report.violations.length} violations${stale ? " (previous check)" : ""}`) : t("검사 전", "Not checked")}</span>
-      <span className="wb-it wb-sep">{t(`자동 수정 가능 ${report ? report.fixable : 0}건`, `${report ? report.fixable : 0} auto-fixable`)}</span>
+      <span className="wb-it wb-sep opt">{t(`자동 수정 가능 ${report ? report.fixable : 0}건`, `${report ? report.fixable : 0} auto-fixable`)}</span>
     </>
   );
 
@@ -217,12 +217,12 @@ export function CheckBench({ lane }: { lane: Lane }) {
           onSelect={() => undefined}
           check={checkPayload}
           onPin={pickPin}
-          head={<ResultHead rid={`${rid}-s`} tabs={CTABS} tab={ctab} onTab={setCtab} screenOk={!!screen} onEdit={() => setMode("edit")} onFinal={() => openExample("final")} finalOpen={example === "final"} />}
+          head={<ResultHead rid={`${rid}-s`} tabs={CTABS} tab={ctab} onTab={setCtab} screenOk={!!screen} onEdit={() => setMode("edit")} onFinal={() => openExample("final")} finalOpen={example === "final"} name={name} />}
         />
       </div>
       {ctab === "code" || !screen ? (
         <div className="ck-fill">
-          <ResultHead rid={`${rid}-c`} tabs={CTABS} tab="code" onTab={setCtab} screenOk={!!screen} onEdit={() => setMode("edit")} onFinal={() => openExample("final")} finalOpen={example === "final"} />
+          <ResultHead rid={`${rid}-c`} tabs={CTABS} tab="code" onTab={setCtab} screenOk={!!screen} onEdit={() => setMode("edit")} onFinal={() => openExample("final")} finalOpen={example === "final"} name={name} />
           {report && marked ? <CodePane report={report} marked={marked} sel={id} onSel={(i) => select(i)} /> : null}
         </div>
       ) : null}
@@ -233,10 +233,12 @@ export function CheckBench({ lane }: { lane: Lane }) {
 
   const right = (
     <>
-      <TabBar label={t("규칙과 고치는 법", "Rule and fix")} id={rid} tabs={RTABS} value={rtab} onChange={setRtab} />
+      <div className="wb-ph ck-ph">
+        <PillTabs label={t("규칙과 고치는 법", "Rule and fix")} id={rid} tabs={RTABS} value={rtab} onChange={setRtab} />
+      </div>
       <div className="wl-tabbody ck-right" role="tabpanel" id={`${rid}-p`} aria-labelledby={`${rid}-${rtab}`}>
         {rtab === "detail" ? (
-          <DetailPane report={report} marked={marked} item={item} stale={stale} trail={trail} canUndo={prev !== null} onUndo={undoFix} onPick={(i) => select(i)} fix={canFix ? autoFix : undefined} onManual={fresh ? fixByHand : undefined} />
+          <DetailPane report={report} marked={marked} item={item} stale={stale} canUndo={prev !== null} onUndo={undoFix} onPick={(i) => select(i)} fix={canFix ? autoFix : undefined} onManual={fresh ? fixByHand : undefined} />
         ) : (
           <RulesPane cfg={cfg} onCfg={setCfg} report={report} />
         )}
@@ -251,6 +253,7 @@ export function CheckBench({ lane }: { lane: Lane }) {
       stats={stats}
       action={action}
       jump={jump}
+      desc={report && fresh ? t(`${name} 를 규칙 12개로 검사한 결과예요.`, `Result of checking ${name} against 12 rules.`) : undefined}
       status={status}
       panes={[<ListPane key="l" report={report} marked={marked} sel={id} stale={stale} onSel={(i) => select(i, true)} />, <div key="c" className="ck-center">{center}</div>, <div key="r" className="ck-center">{right}</div>]}
     />

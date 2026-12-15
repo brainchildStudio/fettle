@@ -33,8 +33,8 @@ export const ResetIcon = () => (
     <path d="M2.4 2.2v2.6h2.6" />
   </svg>
 );
-export const ReplayIcon = () => (
-  <svg {...base}>
+export const ReplayIcon = ({ spin }: { spin?: boolean }) => (
+  <svg {...base} className={spin ? "wl-spin" : undefined}>
     <path d="M11.4 7A4.4 4.4 0 1 1 10 3.8" />
     <path d="M11.6 1.8v2.8H8.8" />
   </svg>

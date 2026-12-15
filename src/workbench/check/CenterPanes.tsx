@@ -1,27 +1,25 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { highlight } from "@/showcase/CodeBlock";
 import { useT } from "../i18n";
-import { TabBar } from "../library/TabBar";
+import { PillTabs } from "./PillTabs";
 import { spanOf, type Marked, type Report } from "./engine";
 
 type Tabs = { value: "screen" | "code"; label: string }[];
 
-/** 결과 보기의 판 머리: 화면 · 코드 탭과 아래 도구줄 */
-export function ResultHead({ rid, tabs, tab, onTab, screenOk, onEdit, onFinal, finalOpen }: { rid: string; tabs: Tabs; tab: "screen" | "code"; onTab: (t: "screen" | "code") => void; screenOk: boolean; onEdit: () => void; onFinal: () => void; finalOpen: boolean }) {
+/** 결과 보기의 상자 머리 한 줄: 화면 · 코드 알약 탭, 파일명, 코드 편집 · 고친 예시 검사 */
+export function ResultHead({ rid, tabs, tab, onTab, screenOk, onEdit, onFinal, finalOpen, name }: { rid: string; tabs: Tabs; tab: "screen" | "code"; onTab: (t: "screen" | "code") => void; screenOk: boolean; onEdit: () => void; onFinal: () => void; finalOpen: boolean; name: string }) {
   const t = useT();
   return (
-    <>
-      <TabBar label={t("검사한 코드", "Checked code")} id={rid} tabs={screenOk ? tabs : tabs.filter((t) => t.value === "code")} value={tab} onChange={onTab} />
-      <div className="ck-bar">
-        <button type="button" className="wl-tool" onClick={onEdit}>
-          {t("코드 편집", "Edit code")}
-        </button>
-        <button type="button" className="wl-tool" onClick={onFinal} disabled={finalOpen}>
-          {t("고친 예시 검사", "Check fixed example")}
-        </button>
-        {screenOk ? null : <span className="wl-muted">{t("화면은 예시 코드에서만 그려요", "The screen is drawn for example code only")}</span>}
-      </div>
-    </>
+    <div className="wb-ph ck-ph">
+      <PillTabs label={t("검사한 코드", "Checked code")} id={rid} tabs={screenOk ? tabs : tabs.filter((t) => t.value === "code")} value={tab} onChange={onTab} />
+      <span className="ck-file">{name}</span>
+      <button type="button" className="wl-tool" onClick={onEdit}>
+        {t("코드 편집", "Edit code")}
+      </button>
+      <button type="button" className="wl-tool ck-hide-s" onClick={onFinal} disabled={finalOpen}>
+        {t("고친 예시 검사", "Check fixed example")}
+      </button>
+    </div>
   );
 }
 
