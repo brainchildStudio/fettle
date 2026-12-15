@@ -23,7 +23,13 @@
 - 기준이 없으면 색·토큰 검사는 꺼지고 안내를 한 번 보여 준다(훅은 세션마다 한 번). 하네스 자신은 `ds-lint.config.json` 의 `tokens: "builtin"`.
 - 기본 규칙은 넷(색, 간격, 터치, 대비). 글 취향 규칙은 프리셋(`ko`, `brainchild`, `type`, `a11y`, `finance`, 정의는 `rules/presets.ts`)으로 두고 기본은 꺼짐.
 - `packages/harness-mcp` 는 하네스 자체 컴포넌트·설정을 더 이상 굽지 않는다. 설치한 프로젝트가 기준(`HARNESS_PROJECT_DIR`).
-- 남은 일(주말 2): Claude Code 플러그인 포장, `init`, PR 액션, 스타터 훅에 기준 줄, 설치자용 `pnpm ds-lint` 안내 문구.
+- 주말 2 끝(12-15, 로컬 커밋만, 푸시 전): 이름은 Fettle. `brand.json` 한 곳에서 이름·명령·플러그인 id·npm 이름을 정하고 `pnpm plugin:build`(`scripts/build-plugin.mjs`)가 나머지를 만든다.
+  - Claude Code 플러그인: `plugin/`(플러그인 본체, `plugin/dist/cli.mjs` 는 검사기까지 묶은 의존성 없는 파일로 커밋함), 레포 루트 `.claude-plugin/marketplace.json`. 설치 `claude plugin install fettle --marketplace brainchildStudio/harness`. PostToolUse(Write|Edit) 훅이 위반을 종료 코드 2 로 돌려준다. 소스는 `packages/cli/src`(`main`, `hook`, `init`, `check`, `brand`). `claude plugin validate` 통과(플러그인, 마켓플레이스).
+  - `init`: 토큰을 찾아 `ds-lint.config.json`, `DESIGN.md`, `llms.txt` 생성, 있는 파일은 건너뜀. `init --app` 은 자리표시(구현 안 함).
+  - PR 검사: `action/action.yml`(복합 액션, 바뀐 파일만, 댓글 하나 갱신). `design-check.yml` 과 `resolveBase` 의 `master` 폴백을 `main` 으로.
+  - 검사기: 토큰 한 벌이 둘이면 폴더별 기준(`tokenScopes`), Tailwind v3 `tailwind.config` 색(`tailwind-config.ts`), `ds-mcp` 의 `get_tokens` 가 프로젝트 토큰, 스타터 훅에 `기준:` 줄, 파이프로 넘긴 `--json` 이 잘리던 것(`process.exit`) 고침.
+  - 타입 검사는 `npx tsc -p tsconfig.node.json`(루트 `tsc --noEmit -p .` 는 `files: []` 라 아무것도 안 본다).
+  - 남은 것: 스타터 zip 은 `pnpm starter:build` 가 만들 때 새 훅이 들어간다(산출물이라 커밋 없음). 플러그인에 MCP 는 안 넣었다(번들 1.3MB, `claude mcp add` 한 줄이 따로 있음). npm 게시 안 함. `palette.ts` 의 `TW_COLOR_VAR` 와 `hit-44` 토큰 확인은 그대로 둠(`!P.custom` 일 때만 켜짐).
 
 ## 작업대 한·영 (12-07)
 - `src/workbench/i18n.ts`(`useT`, 키 `harness-lang`, `?lang=`), `labels.ts`(카탈로그·프리셋 영문). 프레임에는 `FrameState.lang` 으로 전달.
