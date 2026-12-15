@@ -1,21 +1,10 @@
 // 앱 설정(ds-lint.config.json)에서 검사 기준(Profile)을 만든다. 하네스 자기 토큰 대신 그 앱의 토큰 CSS 를 기준으로 삼는다.
-import postcss from "postcss";
 import { host } from "./host.ts";
 import { DEFAULT_PROFILE, isHex, type Profile } from "./palette.ts";
+import { normalizeColors } from "./tokens-read.ts";
 import type { LintConfig } from "./types.ts";
 
 const cache = new WeakMap<LintConfig, Profile>();
-
-/** CSS 글에서 :root 에 적힌 커스텀 속성을 모은다. 뒤에 나온 값이 앞을 덮어요 */
-export function rootVarsFromCss(css: string, into: Record<string, string> = {}, from?: string): Record<string, string> {
-  postcss.parse(css, { from }).walkRules((r) => {
-    if (!r.selector.split(",").some((s) => s.trim() === ":root")) return;
-    r.walkDecls((d) => {
-      if (d.prop.startsWith("--")) into[d.prop] = d.value.trim();
-    });
-  });
-  return into;
-}
 
 const OPAQUE_HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -37,12 +26,18 @@ function opaqueColorNames(vars: Record<string, string>, suffix?: string): string
 export function profileFor(cfg: LintConfig): Profile {
   const hit = cache.get(cfg);
   if (hit) return hit;
-  const p = build(cfg, cfg.tokenVars ?? (cfg.tokensCss ? host.readRootVars?.(cfg) : undefined));
+  // 프로젝트 토큰을 못 찾았으면 빈 기준이에요. 하네스 자기 토큰으로 되돌아가지 않아요
+  const none = cfg.baseline?.kind === "none";
+  const vars = cfg.tokenVars ?? (cfg.tokensCss ? host.readRootVars?.(cfg) : none ? {} : undefined);
+  const dark = cfg.tokenVarsDark ?? (cfg.tokenVars ? undefined : cfg.tokensCss ? host.readDarkVars?.(cfg) : undefined);
+  const p = build(cfg, vars, dark);
   cache.set(cfg, p);
   return p;
 }
 
-function build(cfg: LintConfig, vars: Record<string, string> | undefined): Profile {
+function build(cfg: LintConfig, rawVars: Record<string, string> | undefined, rawDark?: Record<string, string>): Profile {
+  const vars = rawVars && normalizeColors(rawVars);
+  const dark = rawDark && Object.keys(rawDark).length ? normalizeColors(rawDark) : undefined;
   const d = DEFAULT_PROFILE;
   const base: Profile = {
     ...d,
@@ -57,13 +52,16 @@ function build(cfg: LintConfig, vars: Record<string, string> | undefined): Profi
   if (!vars) return base;
 
   const theme = cfg.tokenTheme ?? "light";
+  // 어두운 테마가 따로 있으면 두 테마를 다 재요. 어두운 값은 밝은 값 위에 덮어써요
+  const both = dark && theme === "light";
   const names = opaqueColorNames(vars, cfg.channelSuffix);
   const pick = (re?: string) => (re ? names.filter((n) => new RegExp(re).test(n)) : names);
   const nonEmpty = (xs: string[]) => (xs.length ? xs : names);
   return {
     ...base,
-    vars: { [theme]: vars },
-    themes: [theme],
+    vars: both ? { light: vars, dark: { ...vars, ...dark } } : { [theme]: vars },
+    themes: both ? ["light", "dark"] : [theme],
+    virtual: cfg.baseline?.kind === "design-md",
     roleVars: { text: nonEmpty(pick(cfg.colorRoles?.text)), bg: nonEmpty(pick(cfg.colorRoles?.bg)), line: nonEmpty(pick(cfg.colorRoles?.line)) },
     custom: true,
   };

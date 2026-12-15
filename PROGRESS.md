@@ -1,6 +1,6 @@
 # 진행 상황
 
-다른 세션이나 Codex 가 이어받을 때 먼저 읽는 파일이다. 끝난 일은 지우고 지금 상태만 둔다. (마지막 갱신 2026-12-07)
+다른 세션이나 Codex 가 이어받을 때 먼저 읽는 파일이다. 끝난 일은 지우고 지금 상태만 둔다. (마지막 갱신 2026-12-15)
 계획 전체는 `PLAN.md`, 이 레포의 약속은 `CLAUDE.md` 에 있다.
 
 ## 지금 어디쯤
@@ -17,6 +17,13 @@
 - 틀·탭·유리 결 다듬기(12-07, 미커밋): 탭 머리를 하나로 맞춤(`TabHead` 제목+한 줄 설명, 그 아래 `.sc-stagebar` 에 섹션 칩과 무대 설명, `src/showcase/Hero.tsx`·`src/app.tsx`·`showcase.css`). 프리셋 탭은 유리가 맨 앞이고 너비(컨테이너 쿼리 350·600·940)에 따라 점·번호·설명을 접어 잘리지 않는다(`StageTabs.tsx`). 다이얼 패널은 내보내기 버튼 위로 흐려지게(`SideSheet.tsx`). 클레이 보조색 규칙을 `claySecondaryHue`(주색 + 35도, `src/tokens/clay.ts`) 하나로 모아 화면 아이콘과 3D 토큰이 같은 색이다(올리브 흠 해결, `pnpm clay tokens` 로 다시 만듦). 유리·어두운 무대 전용 덧칠은 `.sc-stage[data-finish="glass"][data-theme="dark"]` 로 건다: 아이콘 받침(`--ic-stand`), `.tb-glyph`·`.ic-stat`, 하네스 출력 판(`.hx-console`). 관심 종목 타일은 등락색 테두리와 아래 빛으로 또렷하게(`watchlist.tsx`, 엔진 `--trend-*-soft`). 남은 흠: 기준 그림에 흰 바닥이 구워진 아이콘(종 등)은 어두운 받침에서 흰 타원이 보임, 토큰 탭 「대비 보정 밝게」 판은 밝은 테마 견본이라 흰 판 그대로.
 
 - 개편 M0 (12-07, 미커밋): `/app` 작업대 쉘과 입구(`src/workbench/`, 머리줄 40·3단 232/828/348·상태줄 26, 쉘 변수 `--wb-*`). `src/main.tsx` 가 주소로 작업대(`workbench/boot`)와 쇼케이스(`boot-site`)를 갈라 불러옴. `vercel.json` 에 /app rewrite. 판 안은 빈 상태, 다음은 M1. 계획 `docs/overhaul/plan-B.md`.
+
+## 기준 읽기 (12-15, 브랜치 feat/baseline-from-project, 로컬 커밋만)
+- `ds-lint` 는 설치한 프로젝트의 토큰을 기준으로 삼는다(`tools/ds-lint/discover.ts`). 순서: config 의 `tokensCss` > 색 변수가 가장 많은 CSS(`:root`, Tailwind v4 `@theme`, `@import` 따라감) > DESIGN.md front matter(색 2개 이상) > 없음. 출력 첫 줄이 쓴 파일을 알린다(`기준: ...`).
+- 기준이 없으면 색·토큰 검사는 꺼지고 안내를 한 번 보여 준다(훅은 세션마다 한 번). 하네스 자신은 `ds-lint.config.json` 의 `tokens: "builtin"`.
+- 기본 규칙은 넷(색, 간격, 터치, 대비). 글 취향 규칙은 프리셋(`ko`, `brainchild`, `type`, `a11y`, `finance`, 정의는 `rules/presets.ts`)으로 두고 기본은 꺼짐.
+- `packages/harness-mcp` 는 하네스 자체 컴포넌트·설정을 더 이상 굽지 않는다. 설치한 프로젝트가 기준(`HARNESS_PROJECT_DIR`).
+- 남은 일(주말 2): Claude Code 플러그인 포장, `init`, PR 액션, 스타터 훅에 기준 줄, 설치자용 `pnpm ds-lint` 안내 문구.
 
 ## 작업대 한·영 (12-07)
 - `src/workbench/i18n.ts`(`useT`, 키 `harness-lang`, `?lang=`), `labels.ts`(카탈로그·프리셋 영문). 프레임에는 `FrameState.lang` 으로 전달.

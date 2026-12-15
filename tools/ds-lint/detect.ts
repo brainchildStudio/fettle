@@ -113,6 +113,13 @@ export function colorFinding(hit: ColorHit, o: ColorOpts): Finding {
   const close = near.distance <= o.maxDistance;
   const tok = v(near.name);
   const msg = `색 값 ${hit.text} 을 코드에 직접 썼어요`;
+  // DESIGN.md 머리말에서만 읽은 토큰은 CSS 변수가 아니라서 var() 로 바꿔 주지 않고 이름만 알려요
+  if (P.virtual) {
+    const key = near.name.replace(/^--color-/, "");
+    return close
+      ? { ...base, ...colorMsgEn, message: msg, how: `DESIGN.md colors 의 ${key}(${near.value}) 가 가까워요. 프로젝트에서 이 색을 쓰는 토큰이나 클래스로 바꿔요.`, howEn: `"${key}" (${near.value}) in DESIGN.md colors is close. Use the token or class your project maps it to.` }
+      : { ...base, ...colorMsgEn, message: msg, how: `DESIGN.md 의 colors 에 가까운 색이 없어요(가장 가까운 것 ${key} ${near.value}). 토큰에 없는 색이면 DESIGN.md 부터 고쳐요.`, howEn: `No close color in DESIGN.md colors (nearest "${key}" ${near.value}). If the color is not a token, add it to DESIGN.md first.` };
+  }
   if (!close) return { ...base, ...colorMsgEn, message: msg, how: `가장 가까운 토큰 ${tok}(${near.value})도 색이 많이 달라요. 토큰에 없는 색이면 토큰부터 만들고, 있으면 쓰임에 맞는 토큰을 골라요.`, howEn: `Even the nearest token ${tok} (${near.value}) is a very different color. If the color is not a token, create the token first; if it is, pick the one that fits the role.` };
   if (o.decorative && !P.custom) return { ...base, ...colorMsgEn, message: msg, how: `${tok}(${near.value}) 로 바꾸거나, 장식이면 \`// ds-decor: 사유\` 를 달아요.`, howEn: `Replace with ${tok} (${near.value}), or add \`// ds-decor: reason\` if it is decoration.` };
   return { ...base, ...colorMsgEn, message: msg, how: `${tok} 로 바꿔요 (${near.value}, 거리 ${near.distance.toFixed(2)})`, howEn: `Replace with ${tok} (${near.value}, distance ${near.distance.toFixed(2)})`, replacement: o.wrap ? o.wrap(tok) : tok };

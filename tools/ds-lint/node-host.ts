@@ -2,19 +2,28 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { host } from "./host.ts";
-import { rootVarsFromCss } from "./profile.ts";
 import { CSS_IMPORT, defsOf } from "./token-exists.ts";
+import { readCssTokens, type TokenSet } from "./tokens-read.ts";
 import type { LintConfig } from "./types.ts";
 
-/** :root 에 적힌 커스텀 속성을 파일들에서 모은다. 뒤에 나온 값이 앞을 덮어요 */
+/** 토큰 CSS 파일들을 읽는다. 상대 경로로 가져오는 CSS 를 먼저 읽고, 뒤에 나온 값이 앞을 덮어요 */
+export function readTokenSet(files: string[], root: string): TokenSet {
+  const set: TokenSet = { light: {}, dark: {}, themeVars: 0 };
+  const seen = new Set<string>();
+  const visit = (abs: string, depth: number) => {
+    if (seen.has(abs) || depth > 3 || !existsSync(abs)) return;
+    seen.add(abs);
+    const src = readFileSync(abs, "utf8");
+    for (const m of src.matchAll(CSS_IMPORT)) visit(resolve(dirname(abs), m[1]), depth + 1);
+    readCssTokens(src, set, abs);
+  };
+  for (const f of files) visit(resolve(root, f), 0);
+  return set;
+}
+
+/** :root 와 @theme 에 적힌 커스텀 속성을 파일들에서 모은다 */
 export function readRootVars(files: string[], root: string): Record<string, string> {
-  const vars: Record<string, string> = {};
-  for (const f of files) {
-    const abs = resolve(root, f);
-    if (!existsSync(abs)) continue;
-    rootVarsFromCss(readFileSync(abs, "utf8"), vars, abs);
-  }
-  return vars;
+  return readTokenSet(files, root).light;
 }
 
 /** 파일 하나와 거기서 상대 경로로 가져오는 CSS 가 정의한 이름 */
@@ -27,6 +36,7 @@ function collect(abs: string, text: string | undefined, into: Set<string>, seen:
 }
 
 host.readRootVars = (cfg: LintConfig) => readRootVars(cfg.tokensCss ?? [], cfg.root ?? process.cwd());
+host.readDarkVars = (cfg: LintConfig) => readTokenSet(cfg.tokensCss ?? [], cfg.root ?? process.cwd()).dark;
 host.readTokenNames = (cfg: LintConfig) => {
   const names = new Set<string>();
   const seen = new Set<string>();

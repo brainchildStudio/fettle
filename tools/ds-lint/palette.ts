@@ -41,6 +41,8 @@ export interface Profile {
   channelSuffix?: string;
   /** 앱 토큰을 쓰는지 */
   custom: boolean;
+  /** 토큰 이름이 실제 CSS 변수가 아니에요(DESIGN.md 머리말에서만 읽음). 자동 수정은 하지 않고 이름만 알려요 */
+  virtual?: boolean;
 }
 
 const SERIES_IDS = [1, 2, 3, 4, 5, 6];
@@ -65,7 +67,7 @@ export const DEFAULT_PROFILE: Profile = {
 
 export const P: Profile = { ...DEFAULT_PROFILE };
 export function useProfile(p: Profile) {
-  Object.assign(P, p);
+  Object.assign(P, { virtual: false }, p);
 }
 
 /** 가장 가까운 단계. 같은 거리면 큰 쪽 */

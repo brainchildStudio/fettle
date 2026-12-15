@@ -28,6 +28,18 @@ export interface Violation {
   suppressed?: boolean;
 }
 
+/** 검사 기준(토큰)을 어디서 읽었는지. loadConfig 가 채우고, 출력 첫 줄에 보여 줘요 */
+export interface Baseline {
+  /** config: 설정의 tokensCss, css: :root 변수, tailwind: @theme, design-md: DESIGN.md 머리말, builtin: 하네스 자기 토큰, none: 못 찾음 */
+  kind: "config" | "css" | "tailwind" | "design-md" | "builtin" | "none";
+  /** 검사 루트 기준 파일 */
+  files: string[];
+  /** 한 줄 설명 */
+  line: string;
+  /** none 일 때: 안내 글 */
+  help?: string;
+}
+
 export interface LintConfig {
   include: string[];
   ignore: string[];
@@ -37,7 +49,15 @@ export interface LintConfig {
   compHeights: Record<string, Record<string, number>>;
   /** 이 거리(OKLab)를 넘으면 hex 를 토큰으로 자동 수정하지 않아요 */
   maxColorDistance: number;
-  /** 아래는 앱마다 다른 기준(M4). 하나도 안 적으면 하네스 자기 토큰으로 검사해요. 경로는 검사 루트(--root) 기준 */
+  /** 켤 규칙 묶음(rules/presets.ts): ko, type, a11y, finance, brainchild. 기본은 색, 간격, 터치, 대비 넷만 */
+  presets?: string[];
+  /** auto(기본): 프로젝트의 토큰을 찾아 읽어요. builtin: 하네스 자기 토큰(하네스 레포와 작업대 시연용) */
+  tokens?: "auto" | "builtin";
+  /** loadConfig 가 채운 기준 정보. 직접 적지 않아요 */
+  baseline?: Baseline;
+  /** 어두운 테마가 덮어쓰는 토큰 값(tokenVars 와 짝). loadConfig 가 채워요 */
+  tokenVarsDark?: Record<string, string>;
+  /** 아래는 앱마다 다른 기준(M4). tokensCss 를 안 적으면 loadConfig 가 프로젝트에서 찾아요. 경로는 검사 루트(--root) 기준 */
   /** 토큰이 적힌 CSS 파일. :root 의 커스텀 속성을 읽어요 */
   tokensCss?: string[];
   /** 토큰 한 벌이 어느 테마인지 (한 테마짜리 앱). 기본 light */
@@ -75,7 +95,10 @@ export interface LintConfig {
   reportSuppressed?: boolean;
 }
 
+/** 하네스 자기 시연용(브라우저 작업대, 스냅샷, 테스트). 설치한 프로젝트는 lint.ts 의 loadConfig 가 기본을 따로 가져요 */
 export const DEFAULT_CONFIG: LintConfig = {
+  presets: ["brainchild"],
+  tokens: "builtin",
   include: ["src"],
   ignore: ["**/node_modules/**", "src/tokens/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
   hookIgnore: ["fixtures/**"],

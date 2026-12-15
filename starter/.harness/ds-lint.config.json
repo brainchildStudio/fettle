@@ -1,4 +1,5 @@
 {
+  "presets": ["brainchild"],
   "include": ["src"],
   "ignore": ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
   "hookIgnore": [],

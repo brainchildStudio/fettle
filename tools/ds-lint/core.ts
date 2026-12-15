@@ -1,5 +1,6 @@
 // Node 없이 도는 검사 핵심. 브라우저(킬른)와 CLI, 훅, MCP 가 같은 코드를 써요. 이 그래프에는 node: 를 가져오는 파일이 없어야 해요.
 // 파서는 host.ts 로 꽂아요(Node 는 lint.ts, 브라우저는 browser.ts).
+import { presetRules } from "../../rules/presets.ts";
 import { RULE_BY_ID } from "../../rules/rules.ts";
 import { scanCss } from "./css.ts";
 import { EM_DASH, emDashEdit } from "./detect.ts";
@@ -45,6 +46,20 @@ const lineIndex = (text: string) => {
   };
 };
 
+/** 이 규칙이 켜져 있는지. 설정에서 직접 고른 것이 먼저고, 그다음은 기준(토큰)이 있는지, 마지막은 기본 넷과 프리셋이에요 */
+export function ruleOn(id: string, cfg: LintConfig): boolean {
+  const mode = cfg.rules?.[id];
+  if (mode === "off") return false;
+  if (mode) return true;
+  const kind = cfg.baseline?.kind;
+  if (id === "color/token-only" && kind === "none") return false; // 맞대 볼 토큰이 없으면 색을 토큰과 견주지 않아요
+  if (id === "token/exists" && (kind === "none" || kind === "design-md")) return false; // 토큰 이름이 실제 CSS 변수가 아니거나 모르면 견줄 수 없어요
+  // 간격 단위는 프로젝트가 정해야 견줄 수 있어요. 토큰에서 못 읽었으면 4의 배수라고 짐작하지 않아요(Tailwind 는 기본이 4px 단위)
+  if (id === "space/scale" && cfg.spaceStep === undefined && (kind === "css" || kind === "design-md" || kind === "none")) return false;
+  if (id === "type/scale" && cfg.typeScale) return true; // 프로젝트가 글자 크기 단계를 정했으면 그대로 지켜요
+  return presetRules(cfg.presets).has(id);
+}
+
 /** 소스 문자열 하나를 검사한다. file 은 확장자와 보고용 이름으로만 쓴다. */
 export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG): Violation[] {
   useProfile(profileFor(cfg));
@@ -83,7 +98,7 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
   for (const h of raw) {
     const rule = RULE_BY_ID[h.ruleId];
     const mode = cfg.rules?.[h.ruleId];
-    if (mode === "off") continue;
+    if (!ruleOn(h.ruleId, cfg)) continue;
     const scope = cfg.ruleScopes?.[h.ruleId];
     if (scope && !matchesAny(file, scope)) continue;
     const { line, col } = at(h.start);
@@ -98,7 +113,7 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
       line,
       col,
       ruleId: h.ruleId,
-      severity: mode ?? rule.severity,
+      severity: mode && mode !== "off" ? mode : rule.severity,
       message: h.message,
       how: h.how,
       ...(h.messageEn ? { messageEn: h.messageEn, howEn: h.howEn } : {}),

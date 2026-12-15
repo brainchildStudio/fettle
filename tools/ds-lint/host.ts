@@ -9,6 +9,8 @@ export interface Host {
   parse?: ParseFn;
   /** tokensCss 파일들의 :root 커스텀 속성. 없으면 cfg.tokenVars 만 써요 */
   readRootVars?: (cfg: LintConfig) => Record<string, string>;
+  /** tokensCss 의 어두운 테마 덮어쓰기 값. 없으면 어두운 테마를 따로 안 재요 */
+  readDarkVars?: (cfg: LintConfig) => Record<string, string>;
   /** tokensCss 와 거기서 가져오는 CSS 가 정의한 변수 이름 */
   readTokenNames?: (cfg: LintConfig) => Set<string>;
   /** 검사 중인 파일이 상대 경로로 가져오는 CSS 가 정의한 변수 이름 */

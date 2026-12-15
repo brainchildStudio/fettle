@@ -1,7 +1,8 @@
 // MCP 왕복 시험: 서버를 자식 프로세스(stdio)로 띄우고 SDK 클라이언트로 도구와 리소스를 실제로 불러요.
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RULES } from "../../rules/rules.ts";
@@ -114,4 +115,26 @@ describe("unifiedDiff", () => {
     expect(d).toBe("--- a/x.ts\n+++ b/x.ts\n@@ -1,5 +1,5 @@\n a\n b\n-c\n+C\n d\n e\n");
     expect(unifiedDiff("x.ts", "same", "same")).toBe("");
   });
+});
+
+describe("ds-mcp 설치한 프로젝트 기준", () => {
+  it("HARNESS_PROJECT_DIR 의 토큰으로 검사하고 기준 파일을 알려 줘요", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ds-mcp-proj-"));
+    mkdirSync(join(dir, "src"));
+    writeFileSync(join(dir, "src/tokens.css"), ":root{--brand:#4f46e5;--bg:#ffffff;--fg:#111111}");
+    const c = new Client({ name: "ds-mcp-proj", version: "1.0.0" });
+    await c.connect(new StdioClientTransport({ command: process.execPath, args: [join(REPO_ROOT, "tools/ds-mcp/index.ts")], cwd: dir, env: { ...(process.env as Record<string, string>), HARNESS_PROJECT_DIR: dir }, stderr: "pipe" }));
+    try {
+      const r = await c.callTool({ name: "lint_code", arguments: { code: `export const A = () => <p style={{ color: "#4f46e5" }}>a</p>;`, filename: "a.tsx" } });
+      const out = JSON.parse((r.content as { text: string }[])[0].text);
+      expect(out.baseline).toContain("src/tokens.css");
+      expect(out.violations[0].how).toContain("var(--brand)");
+      const list = JSON.parse(((await c.callTool({ name: "list_components", arguments: {} })).content as { text: string }[])[0].text);
+      expect(list).toEqual([]);
+      const llms = await c.readResource({ uri: "ds://llms.txt" });
+      expect((llms.contents[0] as { text: string }).text).toContain("llms.txt 이 없어요");
+    } finally {
+      await c.close();
+    }
+  }, 30_000);
 });

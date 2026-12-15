@@ -38,13 +38,21 @@ function printText(vs: Violation[]) {
   }
 }
 
+const baseline = cfg.baseline;
+const baselineText = () => {
+  if (!baseline) return;
+  console.log(baseline.line);
+  if (baseline.help) console.log(baseline.help);
+};
+
 if (flag("--fix")) {
   const r = fixPaths(targets, root, cfg, { noIgnore: flag("--no-ignore") });
   const rem = filter(r.remaining);
   const s = summarize(rem);
   if (flag("--json")) {
-    console.log(JSON.stringify({ fixed: r.applied.length, applied: r.applied.map(asJson), summary: s, violations: rem.map(asJson) }, null, 2));
+    console.log(JSON.stringify({ baseline, fixed: r.applied.length, applied: r.applied.map(asJson), summary: s, violations: rem.map(asJson) }, null, 2));
   } else {
+    baselineText();
     console.log(`자동 수정 ${r.applied.length}건을 적용했어요.`);
     for (const a of r.applied) console.log(`  ${a.file}:${a.line}  ${a.ruleId}  ${a.how}`);
     if (rem.length) {
@@ -59,8 +67,9 @@ const r = lintPaths(targets, root, cfg, { noIgnore: flag("--no-ignore") });
 const vs = filter(r.violations);
 const s = summarize(vs);
 if (flag("--json")) {
-  console.log(JSON.stringify({ files: r.files, summary: s, violations: vs.map(asJson) }, null, 2));
+  console.log(JSON.stringify({ baseline, files: r.files, summary: s, violations: vs.map(asJson) }, null, 2));
 } else {
+  baselineText();
   printText(vs.filter((v) => !v.suppressed));
   console.log(s.violations ? `\n위반 ${s.violations}건 (error ${s.errors}, warn ${s.warnings}), 자동 수정 가능 ${s.fixable}건 · 검사한 파일 ${r.files}개` : `위반 없음 · 검사한 파일 ${r.files}개`);
 }

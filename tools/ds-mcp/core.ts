@@ -1,5 +1,5 @@
 // MCP 도구가 하는 일을 SDK 와 떼어 둔 순수 함수. 서버, 테스트, 하네스 탭 스냅샷이 모두 이 모듈을 써요.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GROUP_LABEL, RULES, RULE_BY_ID, type Rule } from "../../rules/rules.ts";
@@ -36,20 +36,28 @@ export function getTokens(dials: Record<string, unknown> = {}, prefix?: string) 
   };
 }
 
-/** npm 패키지(packages/harness-mcp)는 레포가 없어서 빌드 때 굳힌 데이터를 꽂아요. 안 꽂으면 늘 레포에서 읽어요. */
-export interface BakedData {
-  components: ComponentInfo[];
-  config: LintConfig;
-  docs: Record<"llms.txt" | "DESIGN.md", string>;
-}
-let baked: BakedData | null = null;
-export const setBakedData = (data: BakedData) => {
-  baked = data;
+/** 어느 프로젝트를 기준으로 답할지. 레포에서 띄우면 이 레포, npm 패키지(packages/harness-mcp)는 설치한 프로젝트를 가리켜요.
+ * 하네스 자기 컴포넌트와 설정을 번들에 굳히지 않아요. 그러면 설치한 프로젝트가 하네스 토큰으로 검사돼요. */
+let projectRoot = REPO_ROOT;
+export const setProjectRoot = (root: string) => {
+  projectRoot = resolve(root);
+  components = null;
+  cfg = null;
 };
+export const projectRootFromEnv = () => process.env.HARNESS_PROJECT_DIR || process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
 let components: ComponentInfo[] | null = null;
-const allComponents = () => (components ??= baked ? baked.components : extractComponents(REPO_ROOT));
-const config = () => (baked ? baked.config : loadConfig(REPO_ROOT));
+let cfg: LintConfig | null = null;
+// 컴포넌트 폴더(src/ui)가 없는 프로젝트는 빈 목록이에요
+const allComponents = () =>
+  (components ??= (() => {
+    try {
+      return extractComponents(projectRoot);
+    } catch {
+      return [];
+    }
+  })());
+const config = () => (cfg ??= loadConfig(projectRoot));
 
 export function listComponents() {
   return allComponents().map((c) => ({ name: c.name, file: c.file, description: c.description, props: c.props.map((p) => p.name) }));
@@ -64,16 +72,15 @@ const shape = (v: Violation) => ({ line: v.line, col: v.col, rule: v.ruleId, sev
 
 /** 코드 문자열 하나를 ds-lint 로 검사한다. 파일 이름은 확장자(.tsx, .css)와 보고용으로만 써요. */
 export function lintCode(code: string, filename = "snippet.tsx") {
-  const cfg = config();
-  const violations = lintSource(filename, code, cfg);
+  const c = config();
+  const violations = lintSource(filename, code, c);
   const s = summarize(violations);
-  return { file: filename, score: designScore(s.errors, s.warnings), summary: { violations: s.violations, errors: s.errors, warnings: s.warnings, fixable: s.fixable, byRule: s.byRule }, violations: violations.map(shape) };
+  return { file: filename, baseline: c.baseline?.line, ...(c.baseline?.help ? { help: c.baseline.help } : {}), score: designScore(s.errors, s.warnings), summary: { violations: s.violations, errors: s.errors, warnings: s.warnings, fixable: s.fixable, byRule: s.byRule }, violations: violations.map(shape) };
 }
 
 /** --fix 와 같은 자동 수정을 문자열에 적용하고 diff 로 돌려준다. 파일은 쓰지 않아요. */
 export function suggestFix(code: string, filename = "snippet.tsx") {
-  const cfg = config();
-  const r = fixSource(filename, code, cfg);
+  const r = fixSource(filename, code, config());
   const left = summarize(r.remaining);
   return {
     file: filename,
@@ -86,5 +93,8 @@ export function suggestFix(code: string, filename = "snippet.tsx") {
   };
 }
 
-/** 리소스: 레포 루트의 llms.txt, DESIGN.md */
-export const readRepoFile = (name: "llms.txt" | "DESIGN.md") => (baked ? baked.docs[name] : readFileSync(join(REPO_ROOT, name), "utf8"));
+/** 리소스: 프로젝트 루트의 llms.txt, DESIGN.md. 없으면 없다고 알려 줘요 */
+export const readRepoFile = (name: "llms.txt" | "DESIGN.md") => {
+  const p = join(projectRoot, name);
+  return existsSync(p) ? readFileSync(p, "utf8") : `이 프로젝트(${projectRoot})에는 ${name} 이 없어요.`;
+};

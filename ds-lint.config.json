@@ -1,4 +1,6 @@
 {
+  "presets": ["brainchild"],
+  "tokens": "builtin",
   "include": ["src"],
   "ignore": ["**/node_modules/**", "src/tokens/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
   "hookIgnore": ["fixtures/**"],

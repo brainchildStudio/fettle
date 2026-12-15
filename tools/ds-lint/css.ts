@@ -4,6 +4,7 @@ import type { Declaration, Rule as CssRule } from "postcss";
 import { P, worstContrast, suggestOnBg } from "./palette.ts";
 import { classFindings as _unused, closeParen, colorFinding, colorLiterals, emDashEdit, haeyoFindings as _h, sizeFinding, spaceFindingsInValue, SPACE_PROP, type Finding } from "./detect.ts";
 import { addComment, newSuppressions, type Suppressions } from "./suppress.ts";
+import { isThemeAtRule, isTokenSelector } from "./tokens-read.ts";
 import { roleOfCssProp, type RawHit } from "./ts.ts";
 import type { LintConfig } from "./types.ts";
 
@@ -81,8 +82,8 @@ export function scanCss(file: string, text: string, cfg: LintConfig): { hits: Ra
     const value = d.value;
     if (d.raws.value?.raw && d.raws.value.raw !== value) return; // 주석이 낀 값은 위치가 어긋나므로 건너뛴다
 
-    // color/token-only. :root 의 커스텀 속성은 토큰을 정의하는 자리라서 건너뛴다
-    const defines = prop.startsWith("--") && d.parent?.type === "rule" && (d.parent as CssRule).selector.split(",").some((x) => x.trim() === ":root");
+    // color/token-only. :root, 어두운 테마, @theme 의 커스텀 속성은 토큰을 정의하는 자리라서 건너뛴다
+    const defines = prop.startsWith("--") && ((d.parent?.type === "rule" && isTokenSelector((d.parent as CssRule).selector)) || isThemeAtRule(d.parent));
     if (!defines) {
       const lits = colorLiterals(value);
       const whole = lits.length === 1 && lits[0].start === 0 && lits[0].end === value.length;
