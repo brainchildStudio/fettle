@@ -15,7 +15,7 @@ export type InstallStep = {
 };
 
 export const STARTER_ZIP = "/fettle-starter.zip";
-export const DOCS_URL = "https://brainchild-studio.vercel.app/docs/works/harness-install";
+export const DOCS_URL = "https://brainchild-studio.vercel.app/docs/works/fettle-install";
 
 export const STEPS: InstallStep[] = [
   {
