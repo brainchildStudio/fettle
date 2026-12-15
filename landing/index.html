@@ -74,6 +74,32 @@
   .n.c { background: rgba(250,250,249,.92); padding: 5px 9px; border-radius: 3px; top: 16px; right: 16px; font-size: 15px; }
   .l.b { top: auto; bottom: 22px; background: rgba(250,250,249,.92); padding: 6px 11px; border-radius: 3px; max-width: calc(100% - 44px); }
 
+
+  /* 뒤집히는 타일 */
+  .t.flip { background: none; box-shadow: none; overflow: visible; perspective: 1100px; }
+  .t.flip:hover { box-shadow: none; }
+  .fl { --r: 0deg; position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(var(--r));
+    transition: transform .52s cubic-bezier(.3,.75,.2,1); }
+  .flip.is-flip .fl { --r: 180deg; }
+  .flip:active .fl { transform: scale(.955) rotateY(var(--r)); transition-duration: .12s; }
+  .face { position: absolute; inset: 0; border-radius: 4px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .face > * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .front > * { transition: visibility 0s .26s; }
+  .flip.is-flip .front > * { visibility: hidden; }
+  .front { display: block; width: 100%; height: 100%; padding: 0; border: 0; margin: 0; background: var(--tile); font: inherit; text-align: left; color: inherit; cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); -webkit-tap-highlight-color: transparent; }
+  .front:focus-visible { outline: none; }
+  .flip:has(.front:focus-visible) { outline: 1px solid #fff; outline-offset: 3px; border-radius: 4px; }
+  .back { background: var(--paper); transform: rotateY(180deg); padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+    visibility: hidden; transition: visibility 0s .26s; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+  .flip.is-flip .back { visibility: visible; transition-delay: 0s; }
+  .back .n { color: var(--ink); }
+  .bt { font-size: 17px; line-height: 1.55; color: var(--ink); font-weight: 400; word-break: keep-all; overflow-wrap: break-word; }
+  .bt .mono { font-size: .86em; color: #0b7a52; overflow-wrap: anywhere; word-break: normal; }
+  .go { margin-top: 6px; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #bdbdba; }
+  .go:hover { text-decoration-color: var(--ink); }
+  .back :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+
   /* 흰 타일 */
   .t.w { background: var(--paper); box-shadow: none; padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; }
   .t.w:hover { box-shadow: inset 0 2px 8px rgba(0,0,0,.08); }
@@ -120,6 +146,7 @@
     .nav { gap: 22px; } .nav span { display: none; } .nav b { font-size: 20px; }
     .brand { width: 150px; font-size: 24px; }
     .n { top: 14px; right: 16px; font-size: 15px; } .l { left: 16px; top: 14px; font-size: 12.5px; }
+    .back { padding: 16px; } .bt { font-size: 14.5px; }
     .t.w { padding: 16px; } .cmd { font-size: 11.5px; } .out { font-size: 10.5px; }
   }
   @media (max-width: 700px) {
@@ -140,6 +167,7 @@
     .hero .grid { grid-template-rows: auto; }
     .chips { left: 12px; right: 12px; top: 58px; bottom: auto; } .chip { font-size: 12.5px; padding: 6px 10px; }
     .n { top: 10px; right: 12px; font-size: 13px; } .n.c { top: 8px; right: 8px; font-size: 12px; padding: 3px 6px; } .l.tag { font-size: 13px; max-width: 78%; top: 10px; background: #fafaf9; padding: 4px 8px; border-radius: 3px; } .l { left: 12px; top: 10px; font-size: 11.5px; max-width: 70%; }
+    .back { padding: 12px; } .back .n { top: 10px; right: 12px; font-size: 13px; } .bt { font-size: 12px; line-height: 1.5; } .go { font-size: 12.5px; margin-top: 2px; }
     .t.w { padding: 12px; } .cmd { font-size: 10.5px; line-height: 1.5; } .out { font-size: 9.5px; line-height: 1.45; } .out p + p { margin-top: 6px; } .out .hd { margin-bottom: 6px; }
     .copy { margin-top: 8px; font-size: 12.5px; padding: 0 12px; } .req { font-size: 10.5px; margin-top: 6px; }
     .foot { padding: 24px 16px 32px; }
@@ -149,6 +177,9 @@
     .vid img.seq { display: none; } .vid img.end { display: block; }
     .chip { opacity: 1; transform: none; transition: none; }
     .t { transition: none; }
+    .fl { transition: none; transform: none !important; }
+    .back { transform: none; transition: none; z-index: 2; }
+    .front > * { transition: none; }
   }
 </style>
 </head>
@@ -178,16 +209,16 @@
             <div class="chip mono"><span>13px</span> <em>→ 14px</em></div>
           </div>
         </div>
-        <a class="t a1" href="#install"><img src="img/clay/tile-1.webp" srcset="img/clay/tile-1.webp 1x, img/clay/tile-1@2x.webp 2x" width="1024" height="1024" alt="군살이 붙은 항아리 부조" data-i18n-alt="a.t1"><span class="l b" data-i18n="l.t1">파일 87개, 위반 254건</span><span class="n">1</span></a>
-        <a class="t a2" href="#out"><img src="img/clay/tile-2.webp" srcset="img/clay/tile-2.webp 1x, img/clay/tile-2@2x.webp 2x" width="1024" height="1024" alt="다듬기 칼 부조" data-i18n-alt="a.t2"><span class="l b" data-i18n="l.t2">저장 직후 검사</span><span class="n">2</span></a>
-        <a class="t a3" href="#rules"><img src="img/clay/tile-3.webp" srcset="img/clay/tile-3.webp 1x, img/clay/tile-3@2x.webp 2x" width="1024" height="1024" alt="다듬은 항아리 부조" data-i18n-alt="a.t3"><span class="l b" data-i18n="l.t3">토큰 안으로</span><span class="n">4</span></a>
-        <a class="t a4" href="#pr"><img src="img/clay/tile-4.webp" srcset="img/clay/tile-4.webp 1x, img/clay/tile-4@2x.webp 2x" width="1024" height="1024" alt="깎여 나온 흙 리본 부조" data-i18n-alt="a.t4"><span class="l b" data-i18n="l.t4">1.5초, 73건 수정</span><span class="n">5</span></a>
+        <div class="t a1 flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-1"><img src="img/clay/tile-1.webp" srcset="img/clay/tile-1.webp 1x, img/clay/tile-1@2x.webp 2x" width="1024" height="1024" alt="군살이 붙은 항아리 부조" data-i18n-alt="a.t1"><span class="l b" data-i18n="l.t1">파일 87개, 위반 254건</span><span class="n">1</span></button><div class="face back" id="back-1"><span class="n">1</span><p class="bt" data-i18n="b1">AI가 짠 화면엔 토큰 밖 값이 군살처럼 붙어요. 우리 여행 앱 사본에서 파일 87개, 위반 254건이 나왔어요.</p><a class="go" href="#install" data-i18n="go.install">설치 보기</a></div></div></div>
+        <div class="t a2 flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-2"><img src="img/clay/tile-2.webp" srcset="img/clay/tile-2.webp 1x, img/clay/tile-2@2x.webp 2x" width="1024" height="1024" alt="다듬기 칼 부조" data-i18n-alt="a.t2"><span class="l b" data-i18n="l.t2">저장 직후 검사</span><span class="n">2</span></button><div class="face back" id="back-2"><span class="n">2</span><p class="bt" data-i18n="b2">Claude가 파일을 저장하면 그 파일만 바로 검사해요.</p><a class="go" href="#out" data-i18n="go.out">실제 출력 보기</a></div></div></div>
+        <div class="t a3 flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-4"><img src="img/clay/tile-3.webp" srcset="img/clay/tile-3.webp 1x, img/clay/tile-3@2x.webp 2x" width="1024" height="1024" alt="다듬은 항아리 부조" data-i18n-alt="a.t3"><span class="l b" data-i18n="l.t3">토큰 안으로</span><span class="n">4</span></button><div class="face back" id="back-4"><span class="n">4</span><p class="bt" data-i18n="b4">색과 크기를 그 프로젝트 토큰으로 돌려놔요. 예: <span class="mono">#999 → var(--neutral-500)</span></p><a class="go" href="#rules" data-i18n="go.rules">규칙 보기</a></div></div></div>
+        <div class="t a4 flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-5"><img src="img/clay/tile-4.webp" srcset="img/clay/tile-4.webp 1x, img/clay/tile-4@2x.webp 2x" width="1024" height="1024" alt="깎여 나온 흙 리본 부조" data-i18n-alt="a.t4"><span class="l b" data-i18n="l.t4">1.5초, 73건 수정</span><span class="n">5</span></button><div class="face back" id="back-5"><span class="n">5</span><p class="bt" data-i18n="b5"><span class="mono">--fix</span> 한 번에 1.5초, 73건을 자동으로 고쳤어요. 남은 181건은 고칠 방법을 알려 줘요.</p><a class="go" href="#pr" data-i18n="go.pr">PR 검사 보기</a></div></div></div>
       </div>
     </div>
   </section>
 
   <div class="grid main">
-    <a class="t" id="install-plug" href="#install"><img src="img/clay/plug.webp" srcset="img/clay/plug.webp 1x, img/clay/plug@2x.webp 2x" width="1024" height="1024" alt="플러그 부조" data-i18n-alt="a.plug" loading="lazy" decoding="async"><span class="l b" data-i18n="l.plug">Claude Code에 꽂기</span><span class="n">6</span></a>
+    <div class="t flip" id="install-plug"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-6"><img src="img/clay/plug.webp" srcset="img/clay/plug.webp 1x, img/clay/plug@2x.webp 2x" width="1024" height="1024" alt="플러그 부조" data-i18n-alt="a.plug" loading="lazy" decoding="async"><span class="l b" data-i18n="l.plug">Claude Code에 꽂기</span><span class="n">6</span></button><div class="face back" id="back-6"><span class="n">6</span><p class="bt" data-i18n="b6">Claude Code 플러그인 한 줄이면 끝이에요. 프로젝트에 깔 것은 없어요.</p><a class="go" href="#install" data-i18n="go.install">설치 보기</a></div></div></div>
     <div class="t w" id="install">
       <span class="l" data-i18n="i.l">설치 한 줄</span><span class="n">7</span>
       <p class="cmd mono" id="cmd">claude plugin install fettle <span class="nw">--marketplace</span> <span class="nw">brainchildStudio/fettle</span></p>
@@ -202,12 +233,12 @@
         <p>src/Probe.tsx:1<br><i>type/scale</i><br>13px <em>→ 14px</em></p>
       </div>
     </div>
-    <a class="t" id="pr" href="https://github.com/brainchildStudio/fettle" target="_blank" rel="noopener"><img src="img/clay/pr.webp" srcset="img/clay/pr.webp 1x, img/clay/pr@2x.webp 2x" width="1024" height="1024" alt="갈래 부조" data-i18n-alt="a.pr" loading="lazy" decoding="async"><span class="l b" data-i18n="l.pr">PR 검사, 바뀐 파일만</span><span class="n">9</span></a>
+    <div class="t flip" id="pr"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-9"><img src="img/clay/pr.webp" srcset="img/clay/pr.webp 1x, img/clay/pr@2x.webp 2x" width="1024" height="1024" alt="갈래 부조" data-i18n-alt="a.pr" loading="lazy" decoding="async"><span class="l b" data-i18n="l.pr">PR 검사, 바뀐 파일만</span><span class="n">9</span></button><div class="face back" id="back-9"><span class="n">9</span><p class="bt" data-i18n="b9">PR에서는 바뀐 파일만 검사하고, 새 위반이 늘었는지 댓글 하나로 알려 줘요.</p><a class="go" href="https://github.com/brainchildStudio/fettle" target="_blank" rel="noopener" data-i18n="go.gh">GitHub</a></div></div></div>
 
-    <div class="t" id="rules"><img src="img/clay/rule-color.webp" srcset="img/clay/rule-color.webp 1x, img/clay/rule-color@2x.webp 2x" width="1024" height="1024" alt="유약 견본 부조" data-i18n-alt="a.rc" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rc">색</span><span class="n c">10</span></div>
-    <div class="t"><img src="img/clay/rule-space.webp" srcset="img/clay/rule-space.webp 1x, img/clay/rule-space@2x.webp 2x" width="1024" height="1024" alt="구슬과 자 부조" data-i18n-alt="a.rs" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rs">간격</span><span class="n c">11</span></div>
-    <div class="t"><img src="img/clay/rule-touch.webp" srcset="img/clay/rule-touch.webp 1x, img/clay/rule-touch@2x.webp 2x" width="1024" height="1024" alt="손가락 자국 부조" data-i18n-alt="a.rt" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rt">터치 44px</span><span class="n c">12</span></div>
-    <div class="t"><img src="img/clay/rule-contrast.webp" srcset="img/clay/rule-contrast.webp 1x, img/clay/rule-contrast@2x.webp 2x" width="1024" height="1024" alt="반쯤 솟은 원 부조" data-i18n-alt="a.rn" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rn">대비</span><span class="n c">13</span></div>
+    <div class="t flip" id="rules"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-10"><img src="img/clay/rule-color.webp" srcset="img/clay/rule-color.webp 1x, img/clay/rule-color@2x.webp 2x" width="1024" height="1024" alt="유약 견본 부조" data-i18n-alt="a.rc" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rc">색</span><span class="n c">10</span></button><div class="face back" id="back-10"><span class="n">10</span><p class="bt" data-i18n="b10">토큰에 없는 색을 직접 쓰면 가장 가까운 토큰을 알려 줘요.</p></div></div></div>
+    <div class="t flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-11"><img src="img/clay/rule-space.webp" srcset="img/clay/rule-space.webp 1x, img/clay/rule-space@2x.webp 2x" width="1024" height="1024" alt="구슬과 자 부조" data-i18n-alt="a.rs" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rs">간격</span><span class="n c">11</span></button><div class="face back" id="back-11"><span class="n">11</span><p class="bt" data-i18n="b11">간격과 글자 크기가 정해진 단계 밖이면 가까운 단계로 바꿔요.</p></div></div></div>
+    <div class="t flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-12"><img src="img/clay/rule-touch.webp" srcset="img/clay/rule-touch.webp 1x, img/clay/rule-touch@2x.webp 2x" width="1024" height="1024" alt="손가락 자국 부조" data-i18n-alt="a.rt" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rt">터치 44px</span><span class="n c">12</span></button><div class="face back" id="back-12"><span class="n">12</span><p class="bt" data-i18n="b12">누르는 곳이 44px보다 작으면 알려 줘요.</p></div></div></div>
+    <div class="t flip"><div class="fl"><button class="face front" type="button" aria-expanded="false" aria-controls="back-13"><img src="img/clay/rule-contrast.webp" srcset="img/clay/rule-contrast.webp 1x, img/clay/rule-contrast@2x.webp 2x" width="1024" height="1024" alt="반쯤 솟은 원 부조" data-i18n-alt="a.rn" loading="lazy" decoding="async"><span class="l b" data-i18n="l.rn">대비</span><span class="n c">13</span></button><div class="face back" id="back-13"><span class="n">13</span><p class="bt" data-i18n="b13">글자와 바탕 대비가 낮으면 통과하는 값을 보여 줘요.</p></div></div></div>
   </div>
 </main>
 
@@ -219,7 +250,7 @@
 <script>
 (() => {
   const root = document.documentElement;
-  const D = {"nav.aria": ["주 메뉴", "Main menu"], "n1": ["설치", "Install"], "n1s": ["플러그인<br>터미널", "Plugin<br>Terminal"], "n2": ["규칙", "Rules"], "n2s": ["색 · 간격<br>터치 · 대비", "Color · Space<br>Touch · Contrast"], "n3": ["PR 검사", "PR check"], "n3s": ["바뀐 파일만", "Changed files only"], "lang.aria": ["언어", "Language"], "hero.aria": ["Fettle 소개", "About Fettle"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 장면", "Relief of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "l.t2": ["저장 직후 검사", "Checked right after save"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "l.t3": ["토큰 안으로", "Back inside the tokens"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "a.plug": ["플러그 부조", "Relief of a plug"], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "a.pr": ["갈래 부조", "Relief of a branching path"], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "l.rc": ["색", "Color"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "l.rs": ["간격", "Space"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.rt": ["터치 44px", "Touch 44px"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "l.rn": ["대비", "Contrast"], "i.l": ["설치 한 줄", "One-line install"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "o.l": ["실제 출력", "Real output"], "o.h": ["규칙 위반 3건 (자동 수정 2건)", "3 rule violations (2 auto-fixed)"], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
+  const D = {"nav.aria": ["주 메뉴", "Main menu"], "n1": ["설치", "Install"], "n1s": ["플러그인<br>터미널", "Plugin<br>Terminal"], "n2": ["규칙", "Rules"], "n2s": ["색 · 간격<br>터치 · 대비", "Color · Space<br>Touch · Contrast"], "n3": ["PR 검사", "PR check"], "n3s": ["바뀐 파일만", "Changed files only"], "lang.aria": ["언어", "Language"], "hero.aria": ["Fettle 소개", "About Fettle"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 장면", "Relief of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "l.t2": ["저장 직후 검사", "Checked right after save"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "l.t3": ["토큰 안으로", "Back inside the tokens"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "a.plug": ["플러그 부조", "Relief of a plug"], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "a.pr": ["갈래 부조", "Relief of a branching path"], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "l.rc": ["색", "Color"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "l.rs": ["간격", "Space"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.rt": ["터치 44px", "Touch 44px"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "l.rn": ["대비", "Contrast"], "i.l": ["설치 한 줄", "One-line install"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "o.l": ["실제 출력", "Real output"], "o.h": ["규칙 위반 3건 (자동 수정 2건)", "3 rule violations (2 auto-fixed)"], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "b1": ["AI가 짠 화면엔 토큰 밖 값이 군살처럼 붙어요. 우리 여행 앱 사본에서 파일 87개, 위반 254건이 나왔어요.", "Off-token values cling to AI-built screens like fat. A copy of our travel app had 87 files and 254 violations."], "b2": ["Claude가 파일을 저장하면 그 파일만 바로 검사해요.", "When Claude saves a file, only that file is checked right away."], "b4": ["색과 크기를 그 프로젝트 토큰으로 돌려놔요. 예: <span class=\"mono\">#999 → var(--neutral-500)</span>", "Colors and sizes go back to that project's tokens. e.g. <span class=\"mono\">#999 → var(--neutral-500)</span>"], "b5": ["<span class=\"mono\">--fix</span> 한 번에 1.5초, 73건을 자동으로 고쳤어요. 남은 181건은 고칠 방법을 알려 줘요.", "One <span class=\"mono\">--fix</span> run took 1.5 s and fixed 73 violations automatically. For the other 181, it tells you how to fix them."], "b6": ["Claude Code 플러그인 한 줄이면 끝이에요. 프로젝트에 깔 것은 없어요.", "One line for the Claude Code plugin. Nothing to install in your project."], "b9": ["PR에서는 바뀐 파일만 검사하고, 새 위반이 늘었는지 댓글 하나로 알려 줘요.", "On a PR, only changed files are checked, and one comment says whether new violations appeared."], "b10": ["토큰에 없는 색을 직접 쓰면 가장 가까운 토큰을 알려 줘요.", "Use a color that is not a token and it points to the nearest token."], "b11": ["간격과 글자 크기가 정해진 단계 밖이면 가까운 단계로 바꿔요.", "If spacing or type size is off the set steps, it snaps to the nearest step."], "b12": ["누르는 곳이 44px보다 작으면 알려 줘요.", "Tap targets smaller than 44px get flagged."], "b13": ["글자와 바탕 대비가 낮으면 통과하는 값을 보여 줘요.", "If text-to-background contrast is low, it shows a value that passes."], "go.install": ["설치 보기", "See install"], "go.out": ["실제 출력 보기", "See real output"], "go.rules": ["규칙 보기", "See rules"], "go.pr": ["PR 검사 보기", "See PR check"], "go.gh": ["GitHub", "GitHub"], "flip.hint": ["눌러서 뒤집기","Tap to flip"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
   let lang = root.lang === 'en' ? 'en' : 'ko';
   const t = key => D[key][lang === 'ko' ? 0 : 1];
   const copy = document.getElementById('copy'), cmd = document.getElementById('cmd');
@@ -241,6 +272,19 @@
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(cmd.textContent); } catch (e) {}
     copy.textContent = t('copied'); setTimeout(() => copy.textContent = t('copy'), 1600);
+  });
+
+  const flips = [...document.querySelectorAll('.flip')];
+  flips.forEach(tile => tile.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const on = !tile.classList.contains('is-flip');
+    flips.forEach(o => { o.classList.remove('is-flip'); o.querySelector('.front').setAttribute('aria-expanded', 'false'); });
+    if (on) { tile.classList.add('is-flip'); tile.querySelector('.front').setAttribute('aria-expanded', 'true'); }
+  }));
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const o = document.querySelector('.flip.is-flip'); if (!o) return;
+    o.classList.remove('is-flip'); const b = o.querySelector('.front'); b.setAttribute('aria-expanded', 'false'); b.focus();
   });
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
