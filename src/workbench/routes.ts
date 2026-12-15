@@ -16,8 +16,8 @@ export type Lane = {
   action: string;
   /** 머리줄의 점수/이슈 자리 */
   stats: [string, string][];
-  /** 왼쪽, 가운데, 오른쪽 판 */
-  panes: [Pane, Pane, Pane];
+  /** 판 둘 또는 셋(왼쪽, 가운데, 오른쪽) */
+  panes: Pane[];
 };
 
 export const LANES: Lane[] = [
@@ -42,14 +42,13 @@ export const LANES: Lane[] = [
     action: "토큰 내보내기",
     stats: [["대비 보정", "-"]],
     panes: [
-      { title: "프리셋", empty: "고른 프리셋이 없어요", hint: "프리셋을 고르면 다이얼 값이 한 번에 바뀌어요" },
       { title: "미리보기", empty: "보여 줄 화면이 없어요", hint: "다이얼을 돌리면 위젯이 바로 달라져요" },
       { title: "다이얼", empty: "조정할 값이 없어요", hint: "색, 모서리, 글자 크기를 여기서 정해요" },
     ],
   },
   {
     id: "library",
-    title: "둘러보기",
+    title: "라이브러리",
     blurb: "위젯 39개, 컴포넌트 75개, 아이콘을 열어 봐요",
     steps: ["고르기", "보기", "가져가기"],
     action: "토큰 내보내기",
@@ -98,13 +97,12 @@ const LANES_EN: Record<LaneId, LaneText> = {
     action: "Export tokens",
     stats: [["Contrast fixes", "-"]],
     panes: [
-      { title: "Presets", empty: "No preset picked", hint: "Pick a preset and every dial changes at once" },
       { title: "Preview", empty: "Nothing to show", hint: "Turn a dial and the widgets change right away" },
       { title: "Dials", empty: "No values to adjust", hint: "Set color, corners, and type size here" },
     ],
   },
   library: {
-    title: "Browse",
+    title: "Library",
     blurb: "Open 39 widgets, 75 components, and the icons",
     steps: ["Pick", "View", "Take"],
     action: "Export tokens",

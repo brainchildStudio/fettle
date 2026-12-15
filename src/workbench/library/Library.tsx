@@ -9,6 +9,7 @@ import type { Lane } from "../routes";
 import { AssetsPanel } from "./AssetsPanel";
 import { DEFAULT_ASSET, assetKey, assetTitle, entriesOf, entryOf, kindNoun, parseAsset, type Asset } from "./assets";
 import { ExportSheet } from "./ExportSheet";
+import { DownloadIcon } from "./icons";
 import { Inspector, type Tab } from "./Inspector";
 import { snapOf, summary } from "./lint";
 import { StagePanel } from "./StagePanel";
@@ -82,7 +83,7 @@ function LibraryBench({ lane }: { lane: Lane }) {
         lane={lane}
         step={step}
         stats={[[t("점수", "Score"), score], [t("이슈", "Issues"), issues]]}
-        action={{ label: t("토큰 내보내기", "Export tokens"), onClick: () => setExporting(true) }}
+        action={{ label: t("토큰 내보내기", "Export tokens"), onClick: () => setExporting(true), icon: <DownloadIcon /> }}
         status={status}
         panes={[
           <AssetsPanel key="a" asset={asset} onPick={pick} />,

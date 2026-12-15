@@ -5,10 +5,10 @@ import { LangToggle } from "./LangSwitch";
 import { linkClick } from "./router";
 import { entryHref, laneHref, type Lane, type LaneId } from "./routes";
 
-export type BenchAction = { label: string; onClick?: () => void; title?: string };
+export type BenchAction = { label: string; onClick?: () => void; title?: string; icon?: ReactNode };
 
 /** 머리줄 가운데 메뉴. 입구 + 길 넷 */
-const MENU: { id: LaneId | "entry"; ko: string; en: string }[] = [
+export const MENU: { id: LaneId | "entry"; ko: string; en: string }[] = [
   { id: "entry", ko: "입구", en: "Start" },
   { id: "check", ko: "점검", en: "Check" },
   { id: "style", ko: "스타일", en: "Style" },
@@ -25,7 +25,7 @@ type BenchProps = {
   /** 주 버튼. 없으면 눌리지 않는 자리표시 */
   action?: BenchAction;
   /** 판 셋의 속 전체. 없으면 빈 상태 */
-  panes?: [ReactNode, ReactNode, ReactNode];
+  panes?: ReactNode[];
   /** 상태줄 가운데 항목. 없으면 길 이름 */
   status?: ReactNode;
   /** 제목 줄의 한 줄 설명. 없으면 길 설명 */
@@ -34,7 +34,7 @@ type BenchProps = {
   jump?: { pane: number; n: number };
 };
 
-/** 작업대 쉘: 검은 머리줄 52, 검은 바탕 위 흰 캔버스(제목 줄, 3단 상자, 상태줄 32). 상자 속은 길마다 채워요 */
+/** 작업대 쉘: 검은 머리줄 52, 검은 바탕 위 흰 캔버스(제목 줄, 2~3단 상자, 상태줄 32). 상자 속은 길마다 채워요 */
 export function Bench({ lane, step = 0, stats = lane.stats, action, panes, status, jump, desc }: BenchProps) {
   const t = useT();
   const [pane, setPane] = useState(0);
@@ -68,6 +68,7 @@ export function Bench({ lane, step = 0, stats = lane.stats, action, panes, statu
             </span>
           ))}
           <button type="button" className="wb-btn is-primary" disabled={!action?.onClick} title={why ? undefined : (action?.title ?? (action ? undefined : t("다음 단계에서 연결해요", "Coming in a later step")))} aria-describedby={why ? "wb-why" : undefined} onClick={action?.onClick}>
+            {action?.icon}
             {action?.label ?? lane.action}
           </button>
           <LangToggle />

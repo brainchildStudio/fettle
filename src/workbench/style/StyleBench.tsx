@@ -4,6 +4,7 @@ import { activePreset, sameDials, type Dials } from "@/tokens/engine";
 import { useTokens } from "@/tokens/useTokens";
 import { Bench } from "../Bench";
 import { DialTab } from "../library/DialTab";
+import { DownloadIcon } from "../library/icons";
 import { StagePanel } from "../library/StagePanel";
 import { TabBar } from "../library/TabBar";
 import { useLang, useT, type T } from "../i18n";
@@ -35,7 +36,7 @@ function Inner({ lane }: { lane: Lane }) {
   const { dials, set, tokens, undo, redo } = useTokens();
   const [tab, setTab] = useState<Tab>("dial");
   const [picked, setPicked] = useState(false);
-  const [jump, setJump] = useState({ pane: 1, n: 1 });
+  const [jump, setJump] = useState({ pane: 1, n: 0 });
   const first = useRef(dials);
   const [trail, setTrail] = useState<Trail>(() => startTrail(dials));
   const id = "st-tabs";
@@ -52,7 +53,7 @@ function Inner({ lane }: { lane: Lane }) {
 
   const exportNow = () => {
     setTab("export");
-    setJump((j) => ({ pane: 2, n: j.n + 1 }));
+    setJump((j) => ({ pane: 1, n: j.n + 1 }));
   };
 
   const fixes = tokens.fixes.length;
@@ -74,12 +75,10 @@ function Inner({ lane }: { lane: Lane }) {
       lane={lane}
       step={step}
       stats={[[t("대비 보정", "Contrast fixes"), t(`${fixes}건`, `${fixes}`)]]}
-      action={{ label: t("토큰 내보내기", "Export tokens"), onClick: exportNow }}
+      action={{ label: t("토큰 내보내기", "Export tokens"), onClick: exportNow, icon: <DownloadIcon /> }}
       jump={jump}
       status={status}
       panes={[
-        // 두 칸 배치라 첫 판은 비워 두고 css 로 감춰요. 처음에 미리보기 판이 열리게 jump 를 1 로 시작해요
-        <Fragment key="p" />,
         <Fragment key="s">
           <PresetRail onPicked={() => setPicked(true)} />
           <StagePanel fixed={BOARD_KEY} head={<h2 className="wb-ph">{t("미리보기", "Preview")}<span className="st-sub">{preset ? presetName(lang, preset.slug, preset.name) : t("직접 조정", "Custom")}</span></h2>} dials={dials} onTheme={(theme: Dials["theme"]) => set({ theme })} onSelect={() => undefined} />

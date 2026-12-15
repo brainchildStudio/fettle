@@ -15,9 +15,9 @@ describe("작업대 주소", () => {
     expect(parseRoute("/app/check/x")).toBeNull();
     expect(parseRoute("/")).toBeNull();
   });
-  it("길마다 판 셋과 단계 셋", () => {
+  it("길마다 판 둘 또는 셋과 단계 셋", () => {
     for (const l of LANES) {
-      expect(l.panes).toHaveLength(3);
+      expect(l.panes).toHaveLength(l.id === "style" ? 2 : 3);
       expect(l.steps).toHaveLength(3);
     }
   });

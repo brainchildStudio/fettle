@@ -50,3 +50,8 @@ export const MoonIcon = () => (
     <path d="M11.4 8.2A4.8 4.8 0 0 1 5.8 2.6a4.8 4.8 0 1 0 5.6 5.6Z" />
   </svg>
 );
+export const DownloadIcon = () => (
+  <svg {...base}>
+    <path d="M7 2v7M4.2 6.4 7 9.2l2.8-2.8M2.8 11.6h8.4" />
+  </svg>
+);

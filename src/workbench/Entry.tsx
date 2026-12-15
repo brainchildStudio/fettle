@@ -1,18 +1,10 @@
 import "./entry.css";
 import { LaneIcon } from "./icons";
 import { useLang, useT } from "./i18n";
+import { MENU } from "./Bench";
 import { LangToggle } from "./LangSwitch";
 import { linkClick } from "./router";
 import { LANES, entryHref, laneHref, laneText } from "./routes";
-
-/** 머리줄 메뉴. Bench 의 MENU 와 같은 순서예요 */
-const MENU = [
-  { id: "entry", ko: "입구", en: "Start" },
-  { id: "check", ko: "점검", en: "Check" },
-  { id: "style", ko: "스타일", en: "Style" },
-  { id: "library", ko: "라이브러리", en: "Library" },
-  { id: "install", ko: "설치", en: "Install" },
-] as const;
 
 function Arrow() {
   return (

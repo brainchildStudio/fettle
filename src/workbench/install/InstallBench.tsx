@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { RULES } from "../../../rules/rules.ts";
 import { Bench } from "../Bench";
-import { CheckIcon, CopyIcon } from "../library/icons";
+import { CheckIcon, CopyIcon, DownloadIcon } from "../library/icons";
 import { linkClick } from "../router";
 import { laneHref, type Lane } from "../routes";
 import { DOCS_URL, STARTER_FILES, STARTER_ZIP, STEPS, fmtSize, roleOf, stepOf } from "./steps";
@@ -94,7 +94,7 @@ export function InstallBench({ lane }: { lane: Lane }) {
       lane={lane}
       step={step}
       stats={[[t("완료", "Done"), `${done.length}/${STEPS.length}`]]}
-      action={{ label: t("스타터 받기", "Get starter"), onClick: downloadStarter, title: t("fettle-starter.zip 내려받기", "Download fettle-starter.zip") }}
+      action={{ label: t("스타터 받기", "Get starter"), onClick: downloadStarter, title: t("fettle-starter.zip 내려받기", "Download fettle-starter.zip"), icon: <DownloadIcon /> }}
       jump={jump}
       status={status}
       panes={[

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { APP_DIALS } from "@/tokens/engine";
 import { Bench, type BenchAction } from "../Bench";
+import { CheckIcon } from "../library/icons";
 import { StagePanel } from "../library/StagePanel";
 import { useT } from "../i18n";
 import type { Lane } from "../routes";
@@ -176,7 +177,7 @@ export function CheckBench({ lane }: { lane: Lane }) {
       ? { label: t("검사", "Check"), onClick: core ? runCheck : undefined, title: loading }
       : { label: t("예시로 검사", "Check example"), onClick: core ? checkExample : undefined, title: loading };
   } else if (canFix) {
-    action = { label: t("자동 수정", "Auto fix"), onClick: autoFix };
+    action = { label: t("자동 수정", "Auto fix"), onClick: autoFix, icon: <CheckIcon /> };
   } else if (manual > 0) {
     action = mode === "result" ? { label: t(`직접 고치기 ${manual}건`, `Fix ${manual} by hand`), onClick: fixByHand } : { label: t("검사", "Check"), onClick: core ? runCheck : undefined, title: loading };
   } else {

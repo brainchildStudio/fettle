@@ -4,22 +4,16 @@
   --st-edge: rgba(0, 0, 0, 0.14);
 }
 
-/* 두 칸: 왼쪽 큰 미리보기, 오른쪽 400. 첫 판(프리셋)은 비워 두고 미리보기 판이 프리셋 줄을 품어요 */
+/* 두 칸: 왼쪽 큰 미리보기(프리셋 줄을 품어요), 오른쪽 400 */
 .wb-bench[data-lane="style"] .wb-main {
   grid-template-columns: minmax(0, 1fr) 400px;
-}
-.wb-bench[data-lane="style"] .wb-panel:first-child {
-  display: none;
-}
-.wb-bench[data-lane="style"] .wb-dock button:first-child {
-  display: none;
 }
 .wb-bench[data-lane="style"] .wb-panel {
   position: relative;
 }
 
 /* ---------- 왼쪽: 미리보기 판 (머리, 프리셋 줄, 작품, 기록) ---------- */
-.wb-bench[data-lane="style"] .wb-panel:nth-child(2) .wb-ph {
+.wb-bench[data-lane="style"] .wb-panel:first-child .wb-ph {
   order: 0;
   gap: 8px;
 }
@@ -660,5 +654,12 @@
   }
   .st-role {
     min-height: 52px;
+  }
+}
+
+/* 터치와 좁은 폭: 세그먼트 버튼도 --wb-ctl(44) */
+@media (max-width: 760px), (pointer: coarse) {
+  .wb-bench[data-lane="style"] .wl-seg button {
+    min-height: var(--wb-ctl);
   }
 }
