@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://fettle.brainchild.studio/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="img/clay/poster.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/clay/seq/t00.webp" fetchpriority="high">
 <script>try{if((localStorage.getItem("fettle-lang")||localStorage.getItem("harness-lang"))==="en")document.documentElement.lang="en"}catch(e){}</script>
 <style>
   @font-face { font-family: "Pretendard Variable"; src: url(PretendardVariable.woff2) format("woff2-variations"); font-weight: 45 920; font-display: swap; }
@@ -66,7 +66,7 @@
     background: var(--tile); transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
   }
-  .t img, .t video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .t img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
   .t:hover { transform: scale(.992); box-shadow: inset 0 2px 10px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.35); }
   .n { position: absolute; top: 22px; right: 26px; font-size: 18px; line-height: 1; color: #2b2b2b; font-weight: 300; z-index: 2; }
   .l { position: absolute; left: 26px; top: 22px; font-size: 14px; line-height: 1.35; color: #333; font-weight: 300; z-index: 2; max-width: 62%; }
@@ -146,7 +146,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .hero { height: auto; } .pin { position: static; }
-    .vid video { display: none; } .vid img.end { display: block; }
+    .vid img.seq { display: none; } .vid img.end { display: block; }
     .chip { opacity: 1; transform: none; transition: none; }
     .t { transition: none; }
   }
@@ -170,10 +170,7 @@
     <div class="pin" id="pin">
       <div class="grid">
         <div class="t vid">
-          <video id="v" muted playsinline preload="auto" poster="img/clay/poster.webp" aria-label="칼이 항아리의 군살을 깎는 부조 영상" data-i18n-aria="v.aria">
-            <source src="img/clay/trim.mp4" type="video/mp4">
-            <source src="img/clay/trim.webm" type="video/webm">
-          </video>
+          <img id="v" class="seq" src="img/clay/seq/t00.webp" width="900" height="900" alt="칼이 항아리의 군살을 깎는 부조 장면" data-i18n-alt="v.aria" fetchpriority="high">
           <img class="end" src="img/clay/end.webp" width="1024" height="1024" alt="군살을 다 깎은 항아리 부조" data-i18n-alt="end.alt">
           <span class="l tag" data-i18n="tag">AI가 짠 화면의 군살을 저장 직후 깎아요</span><span class="n">3</span>
           <div class="chips" id="chips" aria-live="polite">
@@ -222,7 +219,7 @@
 <script>
 (() => {
   const root = document.documentElement;
-  const D = {"nav.aria": ["주 메뉴", "Main menu"], "n1": ["설치", "Install"], "n1s": ["플러그인<br>터미널", "Plugin<br>Terminal"], "n2": ["규칙", "Rules"], "n2s": ["색 · 간격<br>터치 · 대비", "Color · Space<br>Touch · Contrast"], "n3": ["PR 검사", "PR check"], "n3s": ["바뀐 파일만", "Changed files only"], "lang.aria": ["언어", "Language"], "hero.aria": ["Fettle 소개", "About Fettle"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 영상", "Relief video of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "l.t2": ["저장 직후 검사", "Checked right after save"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "l.t3": ["토큰 안으로", "Back inside the tokens"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "a.plug": ["플러그 부조", "Relief of a plug"], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "a.pr": ["갈래 부조", "Relief of a branching path"], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "l.rc": ["색", "Color"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "l.rs": ["간격", "Space"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.rt": ["터치 44px", "Touch 44px"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "l.rn": ["대비", "Contrast"], "i.l": ["설치 한 줄", "One-line install"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "o.l": ["실제 출력", "Real output"], "o.h": ["규칙 위반 3건 (자동 수정 2건)", "3 rule violations (2 auto-fixed)"], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
+  const D = {"nav.aria": ["주 메뉴", "Main menu"], "n1": ["설치", "Install"], "n1s": ["플러그인<br>터미널", "Plugin<br>Terminal"], "n2": ["규칙", "Rules"], "n2s": ["색 · 간격<br>터치 · 대비", "Color · Space<br>Touch · Contrast"], "n3": ["PR 검사", "PR check"], "n3s": ["바뀐 파일만", "Changed files only"], "lang.aria": ["언어", "Language"], "hero.aria": ["Fettle 소개", "About Fettle"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 장면", "Relief of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "l.t2": ["저장 직후 검사", "Checked right after save"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "l.t3": ["토큰 안으로", "Back inside the tokens"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "a.plug": ["플러그 부조", "Relief of a plug"], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "a.pr": ["갈래 부조", "Relief of a branching path"], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "l.rc": ["색", "Color"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "l.rs": ["간격", "Space"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.rt": ["터치 44px", "Touch 44px"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "l.rn": ["대비", "Contrast"], "i.l": ["설치 한 줄", "One-line install"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "o.l": ["실제 출력", "Real output"], "o.h": ["규칙 위반 3건 (자동 수정 2건)", "3 rule violations (2 auto-fixed)"], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
   let lang = root.lang === 'en' ? 'en' : 'ko';
   const t = key => D[key][lang === 'ko' ? 0 : 1];
   const copy = document.getElementById('copy'), cmd = document.getElementById('cmd');
@@ -249,7 +246,13 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const v = document.getElementById('v'), hero = document.getElementById('hero'), pin = document.getElementById('pin');
   const chips = [...document.querySelectorAll('.chip')];
-  let cur = 0, last = -1;
+  const N = 72, frames = new Array(N);
+  const src = i => 'img/clay/seq/t' + String(i).padStart(2, '0') + '.webp';
+  const load = i => { if (frames[i]) return; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; };
+  for (let i = 0; i < N; i += 8) load(i);
+  const rest = () => { for (let i = 0; i < N; i++) load(i); };
+  ('requestIdleCallback' in window) ? requestIdleCallback(rest) : setTimeout(rest, 300);
+  let cur = 0, shown = 0;
   const progress = () => {
     const max = hero.offsetHeight - pin.offsetHeight - parseFloat(getComputedStyle(pin).top) + hero.offsetTop;
     return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
@@ -258,15 +261,16 @@
     const p = progress();
     const target = Math.min(1, p / 0.82);
     cur += (target - cur) * 0.2;
-    if (v.duration && Math.abs(cur - last) > 0.002) {
-      v.currentTime = Math.min(v.duration - 0.02, cur * v.duration);
-      last = cur;
+    let i = Math.min(N - 1, Math.round(cur * (N - 1)));
+    if (i !== shown) {
+      let j = i;
+      while (j > 0 && !(frames[j] && frames[j].complete)) j--;
+      if (j !== shown && frames[j] && frames[j].complete) { v.src = frames[j].src; shown = j; }
     }
     chips[0].classList.toggle('on', p > 0.80);
     chips[1].classList.toggle('on', p > 0.90);
     requestAnimationFrame(tick);
   };
-  v.pause();
   requestAnimationFrame(tick);
 })();
 </script>
