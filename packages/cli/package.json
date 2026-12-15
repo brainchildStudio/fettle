@@ -1,0 +1,27 @@
+{
+  "name": "@brainchildstudio/fettle",
+  "version": "0.1.0",
+  "description": "AI 가 짠 화면에서 토큰 밖 값을 깎아 내요. 저장 직후 그 프로젝트의 토큰 기준으로 위반을 돌려받아 Claude 가 스스로 고쳐요.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "lint",
+    "claude"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brainchildStudio/harness.git",
+    "directory": "packages/cli"
+  },
+  "type": "module",
+  "bin": {
+    "fettle": "dist/cli.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

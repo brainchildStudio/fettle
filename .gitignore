@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# 플러그인에 실어 보내는 번들은 올린다(pnpm plugin:build)
+!plugin/dist/
 *.local
 
 # Editor directories and files

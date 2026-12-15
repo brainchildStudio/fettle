@@ -33,6 +33,7 @@
     "starter:build": "node scripts/build-starter.mjs",
     "registry:build": "node scripts/build-registry.mjs",
     "mcp:pack": "node packages/harness-mcp/build.mjs",
+    "plugin:build": "node scripts/build-plugin.mjs",
     "figma": "node scripts/figma-sync.ts"
   },
   "dependencies": {

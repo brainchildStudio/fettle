@@ -1,0 +1,65 @@
+# PR 에서 바뀐 파일만 그 프로젝트의 토큰 기준으로 검사하고, 요약을 PR 댓글 하나로 갱신해요.
+# 쓰는 곳: .github/workflows 에서 `uses: brainchildStudio/harness/action@main`
+# 조건: actions/checkout 을 fetch-depth: 0 으로 먼저 돌리고, 워크플로 권한에 pull-requests: write 를 줘요. 대상 프로젝트에 설치할 것은 없어요.
+name: Fettle check
+description: 바뀐 파일의 토큰 밖 값을 PR 에서 알려 줘요.
+inputs:
+  base:
+    description: 비교할 기준 브랜치나 커밋. 비우면 PR 대상 브랜치, 없으면 origin/main 이에요.
+    default: ""
+  comment:
+    description: PR 댓글을 남길지 (true, false)
+    default: "true"
+  fail-on-new:
+    description: 새 위반이 늘면 실패로 끝낼지 (true, false)
+    default: "true"
+  working-directory:
+    description: 검사할 프로젝트 폴더(모노레포의 앱 폴더)
+    default: "."
+  github-token:
+    description: 댓글을 남길 토큰
+    default: ${{ github.token }}
+outputs:
+  result:
+    description: pass 또는 fail
+    value: ${{ steps.check.outputs.result }}
+  added:
+    description: 새로 생긴 위반 수
+    value: ${{ steps.check.outputs.added }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - id: check
+      shell: bash
+      run: node "${{ github.action_path }}/../plugin/dist/cli.mjs" check --soft
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_FAIL_ON_NEW: ${{ inputs.fail-on-new }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+    - name: PR 댓글 갱신
+      if: inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      uses: actions/github-script@v9
+      env:
+        COMMENT_FILE: ${{ steps.check.outputs.comment-file }}
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const fs = require("node:fs");
+          const body = fs.readFileSync(process.env.COMMENT_FILE, "utf8");
+          const marker = "<!-- design-check -->";
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+          const mine = comments.find((c) => c.body && c.body.startsWith(marker));
+          if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+          else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+    - name: 판정
+      if: steps.check.outputs.result == 'fail' && inputs.fail-on-new == 'true'
+      shell: bash
+      run: |
+        echo "새 위반이 늘었어요. PR 댓글과 요약을 확인해 주세요."
+        exit 1
