@@ -32,7 +32,7 @@ fettle: src/Probe.tsx 에 규칙 위반 3건이 있어요 (자동 수정 2건).
 
 ## 명령
 
-플러그인이 켜져 있으면 Claude 의 Bash 에서 `fettle` 을 바로 쓸 수 있습니다. 터미널에서는 `node plugin/dist/cli.mjs <명령>` 으로 같은 일을 합니다(npm 패키지 `@brainchildstudio/fettle` 은 만들어 두었고 아직 게시하지 않았습니다).
+플러그인이 켜져 있으면 Claude 의 Bash 에서 `fettle` 을 바로 쓸 수 있습니다. 터미널에서는 설치 없이 `npx @brainchildstudio/fettle <명령>` 으로 같은 일을 합니다. 계속 쓸 거면 `npm i -g @brainchildstudio/fettle` 로 깔고 `fettle <명령>` 으로 부릅니다.
 
 | 명령 | 하는 일 |
 |---|---|
