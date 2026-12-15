@@ -5,6 +5,6 @@
   "hookIgnore": [],
   "compHeights": {},
   "maxColorDistance": 0.05,
-  "tokensCss": [".harness/tokens.css"],
+  "tokensCss": [".fettle/tokens.css"],
   "tokenTheme": "light"
 }

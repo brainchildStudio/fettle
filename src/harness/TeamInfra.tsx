@@ -286,7 +286,7 @@ function Part({ title, note, children }: { title: string; note: string; children
 export function TeamInfra() {
   return (
     <div>
-      <Part title="층 도식" note="규칙을 한 곳에 적으면 편집기, 에이전트, PR 이 모두 같은 것을 읽어요. 개인 편집에서 끝나던 하네스를 팀의 PR 까지 넓혔어요.">
+      <Part title="층 도식" note="규칙을 한 곳에 적으면 편집기, 에이전트, PR 이 모두 같은 것을 읽어요. 개인 편집에서 끝나던 Fettle 를 팀의 PR 까지 넓혔어요.">
         <LayerDiagram />
       </Part>
       <Part title="디자인 시스템 MCP 서버" note="에이전트가 파일을 뒤지지 않고 도구로 규칙, 토큰, 컴포넌트를 물어요. 값은 모두 소스에서 뽑아서 늘 최신이에요.">

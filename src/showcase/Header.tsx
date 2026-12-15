@@ -9,9 +9,9 @@ import { ArrowRedo20Regular, ArrowUndo20Regular, Link20Regular, TextEditStyle20R
 
 export type Tab = "widgets" | "components" | "tokens" | "harness" | "icons" | "docs";
 export const TABS: Tab[] = ["widgets", "components", "tokens", "icons", "harness", "docs"];
-// 하네스 앱 아이콘(초록 육면체). 스튜디오 작업 목록·파비콘과 같은 그림이에요
+// Fettle 앱 아이콘(초록 육면체). 스튜디오 작업 목록·파비콘과 같은 그림이에요
 export function Logo({ size = 22 }: { size?: number }) {
-  return <img src="/brand/harness-mark.png" alt="" aria-hidden width={size} height={size} className="shrink-0 select-none" draggable={false} />;
+  return <img src="/brand/fettle-mark.png" alt="" aria-hidden width={size} height={size} className="shrink-0 select-none" draggable={false} />;
 }
 
 const ROUND = "relative inline-flex size-10 hit-44 shrink-0 cursor-pointer items-center justify-center rounded-[var(--sc-r-ctl)] border border-[var(--line-shell-strong)] bg-[var(--surface-shell-raised)] text-[var(--text-on-shell-icon)] transition-colors hover:text-[var(--text-on-shell)] disabled:cursor-default disabled:opacity-40 aria-pressed:border-[var(--shell-point)] aria-pressed:text-[var(--text-on-shell)]";

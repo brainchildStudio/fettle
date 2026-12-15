@@ -10,9 +10,6 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 
 const MAX_LINES = 12;
-const CLI = ".harness/ds-lint.mjs";
-const CONFIG = ".harness/ds-lint.config.json";
-
 async function readStdin() {
   let raw = "";
   for await (const chunk of process.stdin) raw += chunk;
@@ -41,6 +38,10 @@ try {
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd();
+// 옛 이름(.harness/)으로 깐 프로젝트도 계속 읽어요. 새 이름(.fettle/)이 먼저예요.
+const DIR = !existsSync(resolve(root, ".fettle/ds-lint.mjs")) && existsSync(resolve(root, ".harness/ds-lint.mjs")) ? ".harness" : ".fettle";
+const CLI = `${DIR}/ds-lint.mjs`;
+const CONFIG = `${DIR}/ds-lint.config.json`;
 const target = input?.tool_input?.file_path;
 if (typeof target !== "string" || !target) process.exit(0);
 

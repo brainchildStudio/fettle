@@ -38,7 +38,7 @@ export function toCss(d: Dials): string {
   sections.push(block("컴포넌트 토큰: 시맨틱 토큰을 가리켜요", rest, light.vars));
   const darkKeys = keys.filter((k) => isModeVar(k) && dark.vars[k] !== light.vars[k]);
   const preset = activePreset(d);
-  const head = `/* AI 디자인 하네스 토큰${preset ? `: ${preset.name} 프리셋` : ""}\n * 다시 만들려면 ?${dialsToQuery(d) || "preset=personal"} */\n`;
+  const head = `/* Fettle 토큰${preset ? `: ${preset.name} 프리셋` : ""}\n * 다시 만들려면 ?${dialsToQuery(d) || "preset=personal"} */\n`;
   return `${head}:root {\n${sections.filter(Boolean).join("\n")}}\n\n:root[data-theme="dark"],\n:root.dark {\n${darkKeys.map((k) => `  ${k}: ${dark.vars[k]};`).join("\n")}\n}\n`;
 }
 
@@ -66,7 +66,7 @@ export function toJson(d: Dials): string {
   const num = (v: string) => ({ $type: "number", $value: Number(v) });
   const lv = light.vars;
   const out = {
-    $description: "AI 디자인 하네스 토큰. 다이얼에서 만든 값이에요.",
+    $description: "Fettle 토큰. 다이얼에서 만든 값이에요.",
     $extensions: { dials: d, query: dialsToQuery(d) },
     color: { accent: ramp(ACCENT_STEPS, light.accent), neutral: ramp(NEUTRAL_STEPS, light.neutral) },
     semantic: {
@@ -107,7 +107,7 @@ export function toDesignMd(d: Dials): string {
   const fixes = light.fixes.length + dark.fixes.length;
   return `# DESIGN.md
 
-AI 디자인 하네스에서 내보낸 디자인 규칙이에요.
+Fettle 에서 내보낸 디자인 규칙이에요.
 화면을 새로 만드는 AI는 이 문서의 토큰만 써요. 색, 모서리, 간격을 직접 정하지 않아요.
 
 - 프리셋: ${preset ? preset.name : "직접 조정"}

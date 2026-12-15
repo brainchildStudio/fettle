@@ -1,5 +1,5 @@
 {
-  "name": "ai-design-harness",
+  "name": "fettle",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -32,7 +32,7 @@
     "motion-audit": "node scripts/motion-audit.mjs",
     "starter:build": "node scripts/build-starter.mjs",
     "registry:build": "node scripts/build-registry.mjs",
-    "mcp:pack": "node packages/harness-mcp/build.mjs",
+    "mcp:pack": "node packages/fettle-mcp/build.mjs",
     "plugin:build": "node scripts/build-plugin.mjs",
     "figma": "node scripts/figma-sync.ts"
   },

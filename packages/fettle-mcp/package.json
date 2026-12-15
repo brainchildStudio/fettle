@@ -1,13 +1,13 @@
 {
-  "name": "@brainchildstudio/harness-mcp",
+  "name": "@brainchildstudio/fettle-mcp",
   "version": "0.1.1",
   "description": "Design system MCP server: rules, tokens, components and a linter for AI-built UI.",
   "keywords": ["mcp", "model-context-protocol", "design-system", "design-tokens", "lint", "claude", "ai"],
-  "homepage": "https://harness.brainchild.studio",
+  "homepage": "https://fettle.brainchild.studio",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/brainchildStudio/harness.git", "directory": "packages/harness-mcp" },
+  "repository": { "type": "git", "url": "git+https://github.com/brainchildStudio/fettle.git", "directory": "packages/fettle-mcp" },
   "type": "module",
-  "bin": { "harness-mcp": "dist/index.js" },
+  "bin": { "fettle-mcp": "dist/index.js" },
   "files": ["dist", "README.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "scripts": { "build": "node build.mjs" }

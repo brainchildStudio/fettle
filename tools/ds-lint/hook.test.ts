@@ -51,6 +51,12 @@ describe("스타터 훅", () => {
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("기준: .harness/tokens.css");
   });
+  it("새 이름(.fettle/)의 검사기도 읽어요", () => {
+    const root = project({ "src/a.tsx": "export const A = 1;", ".fettle/ds-lint.mjs": stub({ baseline: { kind: "config", files: [".fettle/tokens.css"], line: "기준: .fettle/tokens.css" }, violations: [v] }) });
+    const r = runStarter(root, "st-fettle");
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("기준: .fettle/tokens.css");
+  });
   it("기준을 못 찾으면 안내를 한 번만 넣어요", () => {
     const root = starter({ baseline: { kind: "none", files: [], line: "기준: 찾지 못함 (색 검사 꺼짐)", help: "토큰을 찾지 못했어요" }, violations: [] });
     const first = runStarter(root, "st-none");

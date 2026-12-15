@@ -28,8 +28,8 @@ describe("작업대 주소", () => {
     expect(entryHref(false)).toBe("/app");
   });
   it("루트 접두사(app. 도메인)", () => {
-    expect(isRootHost("app.harness.brainchild.studio")).toBe(true);
-    expect(isRootHost("harness.brainchild.studio")).toBe(false);
+    expect(isRootHost("app.fettle.brainchild.studio")).toBe(true);
+    expect(isRootHost("fettle.brainchild.studio")).toBe(false);
     expect(parseRoute("/", true)?.kind).toBe("entry");
     for (const l of LANES) {
       const r = parseRoute(`/${l.id}`, true);

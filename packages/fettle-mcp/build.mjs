@@ -1,5 +1,5 @@
 // MCP 서버를 npm 패키지용 파일 하나(dist/index.js)로 묶는다. 사용: pnpm mcp:pack
-// 하네스 자기 컴포넌트, 설정, 문서는 번들에 굳히지 않아요. 실행할 때 설치한 프로젝트에서 읽어서, 그 프로젝트의 토큰이 기준이에요.
+// Fettle 자기 컴포넌트, 설정, 문서는 번들에 굳히지 않아요. 실행할 때 설치한 프로젝트에서 읽어서, 그 프로젝트의 토큰이 기준이에요.
 // oxc-parser(네이티브)는 스타터와 같은 순수 JS 파서로 바꿔 끼워서, 설치할 의존성이 하나도 없어요.
 import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -30,4 +30,4 @@ await build({
 });
 const { chmodSync, statSync } = await import("node:fs");
 chmodSync(OUT, 0o755);
-console.log(`harness-mcp dist/index.js ${(statSync(OUT).size / 1024).toFixed(0)}KB`);
+console.log(`fettle-mcp dist/index.js ${(statSync(OUT).size / 1024).toFixed(0)}KB`);

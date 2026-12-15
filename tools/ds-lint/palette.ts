@@ -21,7 +21,7 @@ export const SPACE_STEPS = [...SPACE_SCALE] as number[];
 export const TYPE_TOKEN: Record<number, string> = Object.fromEntries(TYPE_STEPS.map((s) => [s.px, `var(--text-${s.name})`]));
 
 /**
- * 검사 기준 묶음. 기본값은 하네스 자기 토큰이고, 앱 설정(ds-lint.config.json)이 있으면 그 앱의 토큰 CSS 에서 만든다.
+ * 검사 기준 묶음. 기본값은 Fettle 자기 토큰이고, 앱 설정(ds-lint.config.json)이 있으면 그 앱의 토큰 CSS 에서 만든다.
  * lintSource 가 시작할 때 useProfile 로 바꿔 끼운다. 아래 함수들은 모두 이 묶음을 읽는다.
  */
 export interface Profile {

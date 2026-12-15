@@ -118,12 +118,12 @@ describe("unifiedDiff", () => {
 });
 
 describe("ds-mcp 설치한 프로젝트 기준", () => {
-  it("HARNESS_PROJECT_DIR 의 토큰으로 검사하고 기준 파일을 알려 줘요", async () => {
+  it.each(["FETTLE_PROJECT_DIR", "HARNESS_PROJECT_DIR"])("%s 의 토큰으로 검사하고 기준 파일을 알려 줘요", async (envName) => {
     const dir = mkdtempSync(join(tmpdir(), "ds-mcp-proj-"));
     mkdirSync(join(dir, "src"));
     writeFileSync(join(dir, "src/tokens.css"), ":root{--brand:#4f46e5;--bg:#ffffff;--fg:#111111}");
     const c = new Client({ name: "ds-mcp-proj", version: "1.0.0" });
-    await c.connect(new StdioClientTransport({ command: process.execPath, args: [join(REPO_ROOT, "tools/ds-mcp/index.ts")], cwd: dir, env: { ...(process.env as Record<string, string>), HARNESS_PROJECT_DIR: dir }, stderr: "pipe" }));
+    await c.connect(new StdioClientTransport({ command: process.execPath, args: [join(REPO_ROOT, "tools/ds-mcp/index.ts")], cwd: dir, env: { ...(process.env as Record<string, string>), [envName]: dir }, stderr: "pipe" }));
     try {
       const r = await c.callTool({ name: "lint_code", arguments: { code: `export const A = () => <p style={{ color: "#4f46e5" }}>a</p>;`, filename: "a.tsx" } });
       const out = JSON.parse((r.content as { text: string }[])[0].text);

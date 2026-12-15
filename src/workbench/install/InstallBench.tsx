@@ -10,7 +10,8 @@ import { useLang, useT, type T } from "../i18n";
 import "../library/library.css";
 import "./install.css";
 
-const KEY = "harness.install.done";
+const KEY = "fettle.install.done";
+const OLD_KEY = "harness.install.done"; // 이름 바꾸기 전 저장값도 읽어요
 type Tab = "files" | "rules";
 const tabsOf = (t: T): { value: Tab; label: string }[] => [
   { value: "files", label: t("깔리는 것", "Installed") },
@@ -19,7 +20,7 @@ const tabsOf = (t: T): { value: Tab; label: string }[] => [
 
 function loadDone(): string[] {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY) ?? "[]");
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && STEPS.some((s) => s.id === x)) : [];
   } catch {
     return [];
@@ -40,7 +41,7 @@ function Rich({ text }: { text: string }) {
 function downloadStarter() {
   const a = document.createElement("a");
   a.href = STARTER_ZIP;
-  a.download = "harness-starter.zip";
+  a.download = "fettle-starter.zip";
   a.click();
 }
 
@@ -84,7 +85,7 @@ export function InstallBench({ lane }: { lane: Lane }) {
       lane={lane}
       step={step}
       stats={[[t("완료", "Done"), `${done.length}/${STEPS.length}`]]}
-      action={{ label: t("스타터 받기", "Get starter"), onClick: downloadStarter, title: t("harness-starter.zip 내려받기", "Download harness-starter.zip") }}
+      action={{ label: t("스타터 받기", "Get starter"), onClick: downloadStarter, title: t("fettle-starter.zip 내려받기", "Download fettle-starter.zip") }}
       jump={jump}
       status={status}
       panes={[
@@ -170,7 +171,7 @@ function StepDetail({ now, done, onToggle, onNext }: { now: number; done: boolea
   if (s.id === "get") {
     extra = (
       <a className="in-file" href={STARTER_ZIP} download>
-        <b>harness-starter.zip</b>
+        <b>fettle-starter.zip</b>
         <small className="tabular">{STARTER_FILES.length}{t("개 파일 · 내려받기", " files · Download")}</small>
       </a>
     );

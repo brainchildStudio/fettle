@@ -1,4 +1,4 @@
-// 하네스 탭이 보여 줄 실측 값을 모아 src/harness/data.generated.ts 로 쓴다. 사용: pnpm harness:snapshot
+// Fettle 탭이 보여 줄 실측 값을 모아 src/harness/data.generated.ts 로 쓴다. 사용: pnpm harness:snapshot
 // 규칙 원천, M0 기준선 대비 지금의 위반 수, 시연 화면 세 판의 위반 목록(요소 번호 포함)을 담는다.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseSync } from "oxc-parser";

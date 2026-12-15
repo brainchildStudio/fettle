@@ -38,7 +38,7 @@ export function Bench({ lane, step = 0, stats = lane.stats, action, panes, statu
     <div className="wb wb-bench" data-pane={pane}>
       <header className="wb-head">
         <a className="wb-logo" href={entryHref()} onClick={linkClick} aria-label={t("입구로 돌아가기", "Back to start")}>
-          <img src="/brand/harness-mark.png" alt="" width={22} height={22} />
+          <img src="/brand/fettle-mark.png" alt="" width={22} height={22} />
         </a>
         <a className="wb-btn is-ghost wb-lane" href={entryHref()} onClick={linkClick} title={t("입구로 돌아가기", "Back to start")}>
           <ChevronLeft />

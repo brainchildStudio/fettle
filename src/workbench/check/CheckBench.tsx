@@ -12,10 +12,11 @@ import { DetailPane, RulesPane } from "./RightPanes";
 import { ListPane } from "./ListPane";
 import { check, exampleOf, EXAMPLES, fix, mark, PASTED_NAME, type Cfg, type Core, type Example } from "./engine";
 
-const STORE = "harness.check.text";
+const STORE = "fettle.check.text";
+const OLD_STORE = "harness.check.text"; // 이름 바꾸기 전 저장값도 읽어요
 const first = () => {
   try {
-    return localStorage.getItem(STORE) ?? "";
+    return localStorage.getItem(STORE) ?? localStorage.getItem(OLD_STORE) ?? "";
   } catch {
     return "";
   }

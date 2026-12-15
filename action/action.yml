@@ -1,5 +1,5 @@
 # PR 에서 바뀐 파일만 그 프로젝트의 토큰 기준으로 검사하고, 요약을 PR 댓글 하나로 갱신해요.
-# 쓰는 곳: .github/workflows 에서 `uses: brainchildStudio/harness/action@main`
+# 쓰는 곳: .github/workflows 에서 `uses: brainchildStudio/fettle/action@main`
 # 조건: actions/checkout 을 fetch-depth: 0 으로 먼저 돌리고, 워크플로 권한에 pull-requests: write 를 줘요. 대상 프로젝트에 설치할 것은 없어요.
 name: Fettle check
 description: 바뀐 파일의 토큰 밖 값을 PR 에서 알려 줘요.

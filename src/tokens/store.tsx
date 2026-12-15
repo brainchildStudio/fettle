@@ -5,14 +5,15 @@ import { APP_DIALS, QUERY_KEYS, buildTokens, dialsToQuery, parseDials, presetByS
 import { record, redo as redoStep, seal, startHistory, undo as undoStep } from "./history.ts";
 import { copy } from "@/copy";
 
-const STORAGE_KEY = "harness.tokens.1";
+const STORAGE_KEY = "fettle.tokens.1";
+const OLD_STORAGE_KEY = "harness.tokens.1"; // 이름 바꾸기 전 저장값도 읽어요
 
 function readInitial(): Dials {
   if (typeof window === "undefined") return APP_DIALS;
   const q = new URLSearchParams(window.location.search);
   if (QUERY_KEYS.some((k) => q.has(k))) return parseDials(q);
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(OLD_STORAGE_KEY);
     if (raw) return parseDials(JSON.parse(raw));
   } catch {
     // 저장소가 막혀 있어도 동작한다

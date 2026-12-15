@@ -5,8 +5,9 @@ import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { setProjectRoot } from "./core.ts";
 import { createServer } from "./server.ts";
 
-// HARNESS_PROJECT_DIR 를 주면 그 프로젝트의 토큰과 컴포넌트가 기준이에요. 안 주면 이 레포예요.
-if (process.env.HARNESS_PROJECT_DIR) setProjectRoot(process.env.HARNESS_PROJECT_DIR);
+// FETTLE_PROJECT_DIR 를 주면 그 프로젝트의 토큰과 컴포넌트가 기준이에요. 안 주면 이 레포예요. 옛 이름 HARNESS_PROJECT_DIR 도 읽어요.
+const projectDir = process.env.FETTLE_PROJECT_DIR || process.env.HARNESS_PROJECT_DIR;
+if (projectDir) setProjectRoot(projectDir);
 const server = createServer();
 await server.connect(new StdioServerTransport());
 console.error("ds-mcp: 준비됐어요 (stdio)");

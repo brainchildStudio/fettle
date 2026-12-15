@@ -1,15 +1,15 @@
 // shadcn 레지스트리를 만들어 public/r/ 에 써요. 사용: pnpm registry:build
-// 받는 쪽: npx shadcn@latest add https://harness.brainchild.studio/r/<분야>-<위젯 id>.json
+// 받는 쪽: npx shadcn@latest add https://fettle.brainchild.studio/r/<분야>-<위젯 id>.json
 //
 // src/widgets/*/catalog.ts 의 위젯마다 import 를 끝까지 따라가 필요한 공용 파일을 모으고, 공용 묶음은 항목으로 나눠 registryDependencies 로 이어요.
-//   harness-theme   CSS 변수(토큰), Tailwind 이름 연결, 유틸리티, 컴포넌트 CSS
-//   harness-tokens  토큰 엔진과 useTokens(Provider 없이도 기본값으로 돌아요)
-//   harness-motion  src/motion 전체
-//   harness-ui      src/ui 컴포넌트(cn 제외)
-//   harness-cn      src/ui/cn.ts
-//   harness-format  src/format.ts
-//   harness-<분야>-shared  분야 폴더 안의 공용 파일(_shared.ts 같은 것)
-// 위젯이 늘면 다시 돌리기만 하면 따라가요. 알 수 없는 새 공용 폴더도 harness-<폴더> 항목이 저절로 생겨요.
+//   fettle-theme   CSS 변수(토큰), Tailwind 이름 연결, 유틸리티, 컴포넌트 CSS
+//   fettle-tokens  토큰 엔진과 useTokens(Provider 없이도 기본값으로 돌아요)
+//   fettle-motion  src/motion 전체
+//   fettle-ui      src/ui 컴포넌트(cn 제외)
+//   fettle-cn      src/ui/cn.ts
+//   fettle-format  src/format.ts
+//   fettle-<분야>-shared  분야 폴더 안의 공용 파일(_shared.ts 같은 것)
+// 위젯이 늘면 다시 돌리기만 하면 따라가요. 알 수 없는 새 공용 폴더도 fettle-<폴더> 항목이 저절로 생겨요.
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,12 +102,12 @@ const entryOwner = (f) => widgetByFile.get(f);
 function groupOf(f) {
   const w = entryOwner(f);
   if (w) return w.name;
-  if (f === "src/ui/cn.ts") return "harness-cn";
-  if (f === "src/format.ts") return "harness-format";
+  if (f === "src/ui/cn.ts") return "fettle-cn";
+  if (f === "src/format.ts") return "fettle-format";
   const m = /^src\/widgets\/([^/]+)\//.exec(f);
-  if (m) return `harness-${m[1]}-shared`;
+  if (m) return `fettle-${m[1]}-shared`;
   const seg = f.split("/")[1].replace(/\.tsx?$/, "");
-  return `harness-${seg}`;
+  return `fettle-${seg}`;
 }
 const groups = new Map(); // 이름 -> { files:Set, kind }
 for (const f of seen) {
@@ -117,7 +117,7 @@ for (const f of seen) {
 }
 
 // ---------- 4) 받는 쪽에서 안 부딪히게 소스 다듬기 ----------
-// 하네스의 Tailwind 이름 중 shadcn 기본과 겹치는 것(secondary, accent, text-sm 같은 글자 크기)은 hx- 를 붙여 따로 둬요.
+// Fettle 의 Tailwind 이름 중 shadcn 기본과 겹치는 것(secondary, accent, text-sm 같은 글자 크기)은 hx- 를 붙여 따로 둬요.
 // 토큰 변수 --text-xs ~ --text-3xl 은 Tailwind 기본 글자 크기 변수와 같아서 --hx-text-* 로 바꿔요.
 const CLASS_PREFIX = "text|bg|border|ring|fill|stroke|outline|from|to|via|decoration|divide|shadow|caret|accent";
 const rewrite = (s) =>
@@ -162,7 +162,7 @@ export function useTokens(): TokenCtx {
 `;
 }
 
-// ---------- 5) CSS: 한 파일(harness.css)로 실어 보내요 ----------
+// ---------- 5) CSS: 한 파일(fettle.css)로 실어 보내요 ----------
 // shadcn 의 css/cssVars 필드는 변수마다 @theme 줄을 덧붙이고 @keyframes 를 @theme 안으로 옮겨서 애니메이션이 사라져요.
 // 그래서 CSS 는 원문 그대로 파일 하나에 담고, 받는 쪽 CSS 에는 @import 한 줄만 넣어요.
 const { toCss } = await import("../src/tokens/export.ts");
@@ -188,8 +188,8 @@ stylesCss.each((n) => {
   else if (n.type === "atrule" && n.name === "container" && /\.bento\b/.test(n.toString())) extras.push(n.toString());
 });
 if (!themeLines.length) fail("src/styles.css 에서 @theme inline 을 못 찾았어요");
-const HARNESS_CSS = [
-  "/* 하네스 위젯용 CSS. 토큰 변수(밝기는 .dark), Tailwind 이름 연결, 유틸리티, 컴포넌트 클래스예요.",
+const FETTLE_CSS = [
+  "/* Fettle 위젯용 CSS. 토큰 변수(밝기는 .dark), Tailwind 이름 연결, 유틸리티, 컴포넌트 클래스예요.",
   " * shadcn 기본 이름과 겹치는 secondary, accent, 글자 크기 sm~xl 은 hx- 를 붙여 따로 뒀어요(hx-secondary, text-hx-sm). */",
   rewrite(tokensCss.replace(/^\/\*[^]*?\*\/\n/, "")),
   `@theme inline {\n${themeLines.join("\n")}\n}`,
@@ -224,14 +224,14 @@ for (const g of sorted) {
   const files = [...g.files].sort();
   const { items: deps, npm } = depsFor(files);
   const w = widgets.find((x) => x.name === g.name);
-  if (w) deps.add("harness-theme");
-  if (g.name === "harness-tokens") deps.add("harness-theme");
+  if (w) deps.add("fettle-theme");
+  if (g.name === "fettle-tokens") deps.add("fettle-theme");
   const item = {
     $schema: SCHEMA_ITEM,
     name: g.name,
     type: w ? "registry:block" : "registry:lib",
     title: w ? w.title : g.name,
-    description: w ? w.description : `하네스 공용 묶음(${g.name.replace(/^harness-/, "")}). 위젯이 끌어와요`,
+    description: w ? w.description : `Fettle 공용 묶음(${g.name.replace(/^fettle-/, "")}). 위젯이 끌어와요`,
     dependencies: [...npm].sort().map(versioned),
     registryDependencies: [...deps].sort().map((n) => itemUrl(n)),
     files: files.map(fileEntry),
@@ -246,12 +246,12 @@ for (const g of sorted) {
 
 items.push({
   $schema: SCHEMA_ITEM,
-  name: "harness-theme",
+  name: "fettle-theme",
   type: "registry:theme",
-  title: "하네스 토큰",
+  title: "Fettle 토큰",
   description: "기본 프리셋의 색, 간격, 모서리, 모션 변수와 위젯이 쓰는 Tailwind 이름, 유틸리티, 컴포넌트 CSS예요",
-  files: [{ path: "registry/harness.css", type: "registry:file", target: "src/harness/harness.css", content: HARNESS_CSS }],
-  css: { '@import "@/harness/harness.css"': {} },
+  files: [{ path: "registry/fettle.css", type: "registry:file", target: "src/fettle/fettle.css", content: FETTLE_CSS }],
+  css: { '@import "@/fettle/fettle.css"': {} },
 });
 
 // 순환과 빠진 항목 확인
@@ -286,7 +286,7 @@ for (const it of items) {
 }
 const index = {
   $schema: SCHEMA_REGISTRY,
-  name: "ai-design-harness",
+  name: "fettle",
   homepage: REGISTRY_BASE,
   items: items.map(({ $schema, files, css: _css, ...rest }) => ({ ...rest, ...(files ? { files: files.map(({ content, ...f }) => f) } : {}) })),
 };

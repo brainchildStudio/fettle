@@ -2,8 +2,8 @@
 // Figma 쪽 실행은 Figma MCP 의 use_figma(Plugin API)로 한다. 여기서는 명세와 실행할 스크립트만 만든다.
 import { ACCENT_STEPS, MOTION_META, NEUTRALS, NEUTRAL_STEPS, NUMBER_STEPS, PAIRINGS, SPACE_SCALE, TYPE_STEPS, accentScale, buildTokens, dialsToQuery, hueOf, neutralScale, type Density, type Dials, type Motion, type Pairing } from "./engine.ts";
 
-export const FIGMA_PRIMITIVE = "하네스 원시";
-export const FIGMA_SEMANTIC = "하네스 시맨틱";
+export const FIGMA_PRIMITIVE = "Fettle 원시";
+export const FIGMA_SEMANTIC = "Fettle 시맨틱";
 export const FIGMA_MODES = { light: "밝게", dark: "어둡게" } as const;
 
 export type FigmaValue = string | number | { alias: string };
@@ -185,7 +185,7 @@ for (const { variable, v, mode, modeId } of later) {
 return report;`;
 }
 
-/** 하네스 변수를 읽어 오는 스크립트. 모드 이름을 주면 그 모드, 별칭은 끝까지 풀어 돌려준다 */
+/** Fettle 변수를 읽어 오는 스크립트. 모드 이름을 주면 그 모드, 별칭은 끝까지 풀어 돌려준다 */
 export const figmaPullScript = (mode: string = FIGMA_MODES.light) => `const names = ${JSON.stringify([FIGMA_PRIMITIVE, FIGMA_SEMANTIC])};
 const want = ${JSON.stringify(mode)};
 const cols = (await figma.variables.getLocalVariableCollectionsAsync()).filter((c) => names.includes(c.name));
@@ -211,9 +211,9 @@ for (const c of cols) for (const id of c.variableIds) {
 return { collections: cols.map((c) => c.name), count: Object.keys(values).length, values };`;
 
 /**
- * 공통 컴포넌트(버튼 4종 × 2크기, 배지, 카드, 입력칸, 목록 줄, 위젯 틀)를 하네스 변수에 묶은 Figma 컴포넌트로 만든다.
+ * 공통 컴포넌트(버튼 4종 × 2크기, 배지, 카드, 입력칸, 목록 줄, 위젯 틀)를 Fettle 변수에 묶은 Figma 컴포넌트로 만든다.
  * 색, 모서리, 간격, 글자 크기가 모두 변수라서 다이얼을 바꿔 변수만 다시 넣으면 컴포넌트도 따라 바뀐다.
- * 이미 있으면 지우고 다시 만든다(이름 「하네스 컴포넌트」 섹션).
+ * 이미 있으면 지우고 다시 만든다(이름 「Fettle 컴포넌트」 섹션).
  */
 export const figmaComponentsScript = (controlHeight = 48) => `const H = ${controlHeight};
 const cols = await figma.variables.getLocalVariableCollectionsAsync();
@@ -231,10 +231,10 @@ const pad = (n, x, y) => { if (x) { n.setBoundVariable("paddingLeft", V(x)); n.s
 const text = (s, style, size, color) => { const t = figma.createText(); t.fontName = { family: FAM, style }; t.characters = s; t.setBoundVariable("fontSize", V(size)); t.fills = [paint(color)]; return t; };
 const label = (comp, node, name, value) => { const key = comp.addComponentProperty(name, "TEXT", value); node.componentPropertyReferences = { characters: key }; };
 
-for (const old of figma.currentPage.query('SECTION[name="하네스 컴포넌트"]').toArray()) old.remove();
+for (const old of figma.currentPage.query('SECTION[name="Fettle 컴포넌트"]').toArray()) old.remove();
 const right = figma.currentPage.children.reduce((e, n) => Math.max(e, n.x + n.width), 0);
 const section = figma.createSection();
-section.name = "하네스 컴포넌트";
+section.name = "Fettle 컴포넌트";
 section.x = right + 120; section.y = 0;
 section.fills = [paint("surface/canvas")];
 const made = [];
@@ -318,15 +318,15 @@ well.strokes = [paint("line/default")]; well.strokeWeight = 1; well.paddingLeft 
 tile.appendChild(well); well.layoutSizingHorizontal = "FILL"; well.layoutSizingVertical = "FILL";
 place(tile, 800, 360);
 
-const title = figma.createText(); title.fontName = { family: FAM, style: "Bold" }; title.characters = "하네스 컴포넌트"; title.fontSize = 24; title.fills = [paint("text/default")];
+const title = figma.createText(); title.fontName = { family: FAM, style: "Bold" }; title.characters = "Fettle 컴포넌트"; title.fontSize = 24; title.fills = [paint("text/default")];
 place(title, 40, 24);
 section.resizeWithoutConstraints(1220, 680);
 await section.screenshot({ scale: 1 });
 return { sectionId: section.id, font: FAM, createdNodeIds: made, components: ["Button(8)", "Badge", "TextField", "Card", "ListRow", "Widget"] };`;
 
 /**
- * 컴포넌트 탭의 자주 쓰는 것 19종을 하네스 변수에 묶은 Figma 컴포넌트로 더한다(「하네스 컴포넌트 · 추가」 섹션).
- * 버튼은 첫 묶음(「하네스 컴포넌트」)의 Button 인스턴스를 쓰므로 그 섹션이 먼저 있어야 한다.
+ * 컴포넌트 탭의 자주 쓰는 것 19종을 Fettle 변수에 묶은 Figma 컴포넌트로 더한다(「Fettle 컴포넌트 · 추가」 섹션).
+ * 버튼은 첫 묶음(「Fettle 컴포넌트」)의 Button 인스턴스를 쓰므로 그 섹션이 먼저 있어야 한다.
  * 이미 있으면 이 섹션만 지우고 다시 만든다. 첫 묶음과 그 인스턴스는 건드리지 않는다.
  */
 export const figmaComponentsExtraScript = (controlHeight = 48) => `const H = ${controlHeight};
@@ -372,10 +372,10 @@ const button = (variant, size, s) => {
   i.setProperties({ [key]: s }); return i;
 };
 
-for (const old of figma.currentPage.query('SECTION[name="하네스 컴포넌트 · 추가"]').toArray()) old.remove();
-const base = figma.currentPage.query('SECTION[name="하네스 컴포넌트"]').first();
-const right = figma.currentPage.children.filter((n) => n.type === "SECTION" && n.name === "하네스 컴포넌트" || n.name.startsWith("하네스 토큰") || n.name.startsWith("예시 위젯")).reduce((e, n) => Math.max(e, n.x + n.width), 0);
-const section = figma.createSection(); section.name = "하네스 컴포넌트 · 추가";
+for (const old of figma.currentPage.query('SECTION[name="Fettle 컴포넌트 · 추가"]').toArray()) old.remove();
+const base = figma.currentPage.query('SECTION[name="Fettle 컴포넌트"]').first();
+const right = figma.currentPage.children.filter((n) => n.type === "SECTION" && n.name === "Fettle 컴포넌트" || n.name.startsWith("Fettle 토큰") || n.name.startsWith("예시 위젯")).reduce((e, n) => Math.max(e, n.x + n.width), 0);
+const section = figma.createSection(); section.name = "Fettle 컴포넌트 · 추가";
 section.x = right + 120; section.y = 0; section.fills = [paint("surface/canvas")];
 const board = figma.createAutoLayout("HORIZONTAL"); board.name = "board"; board.fills = [];
 board.layoutWrap = "WRAP"; board.itemSpacing = 40; board.counterAxisSpacing = 48;
@@ -552,7 +552,7 @@ put(variants(["done", "current", "todo"].map((state, i) => {
   const i = button("primary", "lg", "500,000원 보내기"); c.appendChild(i); i.layoutSizingHorizontal = "FILL"; put(c);
 }
 
-const title = figma.createText(); title.fontName = { family: FAM, style: "Bold" }; title.characters = "하네스 컴포넌트 · 추가"; title.fontSize = 24; title.fills = [paint("text/default")];
+const title = figma.createText(); title.fontName = { family: FAM, style: "Bold" }; title.characters = "Fettle 컴포넌트 · 추가"; title.fontSize = 24; title.fills = [paint("text/default")];
 section.appendChild(title); title.x = 40; title.y = 32; made.push(title.id);
 section.resizeWithoutConstraints(board.width, board.height);
 // 아래는 위젯 캡처 줄이라 겹치지 않게 위로 올린다

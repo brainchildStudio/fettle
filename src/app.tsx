@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { componentCategories, componentGroups, components, domains, widgetCategories, widgets, type Entry } from "@/catalog";
 import { HARNESS } from "@/harness/data.generated";
-import { Harness, HARNESS_SECTIONS } from "@/harness/Harness";
+import { Fettle, HARNESS_SECTIONS } from "@/harness/Harness";
 import { ICON_SECTIONS, Icons } from "@/icons/Icons";
 import { activePreset } from "@/tokens/engine";
 import { useTokens } from "@/tokens/useTokens";
@@ -29,9 +29,9 @@ const FADE_IN = { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, 
 const INTRO: Record<Tab, [string, string]> = {
   widgets: ["위젯", "분야마다 위젯이 모두 같은 토큰에서 색, 모서리, 숫자 크기를 받아요. 다이얼을 돌리면 이 화면이 바로 달라져요."],
   components: ["공통 컴포넌트", "버튼부터 스위치, 슬라이더, 시트, 표, 차트까지 묶음별로 모았어요. 색과 크기를 직접 정하지 않고 토큰만 읽어요."],
-  harness: ["하네스", "디자인 규칙을 사람이 아니라 시스템이 지키게 해요."],
+  harness: ["Fettle", "디자인 규칙을 사람이 아니라 시스템이 지키게 해요."],
   icons: ["아이콘", "토큰이 지키는 클레이 3D 아이콘이에요. 지금 보이는 그림은 GPT 가 그린 기준 그림이고, Blender 도형 조합으로 옮기는 3D 재현은 실험 중이에요."],
-  docs: ["문서", "설치부터 위젯 만들기, 다이얼과 토큰, 규칙과 검사까지 이 하네스를 쓰는 방법을 모았어요."],
+  docs: ["문서", "설치부터 위젯 만들기, 다이얼과 토큰, 규칙과 검사까지 Fettle 를 쓰는 방법을 모았어요."],
   tokens: ["토큰", "원시, 시맨틱, 컴포넌트 세 층으로 쌓은 토큰을 한눈에 봐요. 글자 색은 대비를 자동으로 맞춰요."],
 };
 
@@ -57,7 +57,7 @@ const countIn = (list: Entry[], category: string, domain?: string) => list.filte
 const statsOf = (label: string, total: number, groups: [string, number], fixes: number): Stat[] => [
   { label, n: total, unit: "개" },
   { label: groups[0], n: groups[1], unit: "개" },
-  { label: "하네스 규칙", n: HARNESS.rules.length, unit: "개" },
+  { label: "Fettle 규칙", n: HARNESS.rules.length, unit: "개" },
   { label: "대비 자동 보정", n: fixes, unit: "건" },
 ];
 
@@ -175,7 +175,7 @@ export function App() {
   };
 
   const body = () => {
-    if (tab === "harness") return <Harness section={cat} onSection={pick} />;
+    if (tab === "harness") return <Fettle section={cat} onSection={pick} />;
     if (tab === "icons") return <Icons section={cat} />;
     if (tab === "tokens") return <TokenBoards section={cat} />;
     return shelfView();

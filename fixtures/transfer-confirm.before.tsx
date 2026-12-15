@@ -1,5 +1,5 @@
 // 일부러 규칙을 어긴 송금 확인 화면이에요. ds-lint 시연용이라 고치지 않아요.
-// 호스트 태그만 써서 화면의 요소 순서가 JSX 순서와 같게 둬요 (하네스 탭이 핀을 붙일 때 써요).
+// 호스트 태그만 써서 화면의 요소 순서가 JSX 순서와 같게 둬요 (Fettle 탭이 핀을 붙일 때 써요).
 export function TransferConfirmBefore() {
   return (
     <div style={{ background: "#f4f4f4", padding: "13px", width: 340, color: "#222222" }}>

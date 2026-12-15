@@ -24,7 +24,7 @@ const tabsOf = (t: T): { value: Tab; label: string }[] => [
   { value: "export", label: t("내보내기", "Export") },
 ];
 
-/** 다이얼로 스타일 작업대. 다이얼 값은 하네스 기존 저장 방식(주소 쿼리 + 브라우저 저장) 그대로예요 */
+/** 다이얼로 스타일 작업대. 다이얼 값은 Fettle 기존 저장 방식(주소 쿼리 + 브라우저 저장) 그대로예요 */
 export function StyleBench({ lane }: { lane: Lane }) {
   return <TokenProvider>{() => <Inner lane={lane} />}</TokenProvider>;
 }

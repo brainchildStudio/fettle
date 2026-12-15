@@ -11,7 +11,7 @@ import { laneText } from "./routes";
 export function WorkbenchApp() {
   const route = useRoute();
   const lang = useLang();
-  const brand = lang === "en" ? "Harness" : "AI 디자인 하네스";
+  const brand = "Fettle";
   const lane = route.kind === "lane" ? laneText(route.lane, lang) : null;
   useEffect(() => {
     document.title = lane ? `${lane.title} | ${brand}` : brand;

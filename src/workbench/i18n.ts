@@ -2,7 +2,8 @@ import { useSyncExternalStore } from "react";
 
 /** 작업대의 한·영 전환. 랜딩(landing/index.html)과 같은 localStorage 키를 써요 */
 export type Lang = "ko" | "en";
-export const LANG_KEY = "harness-lang";
+export const LANG_KEY = "fettle-lang";
+const OLD_LANG_KEY = "harness-lang"; // 이름 바꾸기 전 저장값도 읽어요
 
 const parse = (v: string | null): Lang | null => (v === "ko" || v === "en" ? v : null);
 
@@ -11,7 +12,7 @@ function initial(): Lang {
   const q = parse(new URLSearchParams(location.search).get("lang"));
   if (q) return q;
   try {
-    return parse(localStorage.getItem(LANG_KEY)) ?? "ko";
+    return parse(localStorage.getItem(LANG_KEY)) ?? parse(localStorage.getItem(OLD_LANG_KEY)) ?? "ko";
   } catch {
     return "ko";
   }

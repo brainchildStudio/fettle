@@ -1,4 +1,4 @@
-// 앱 설정(ds-lint.config.json)에서 검사 기준(Profile)을 만든다. 하네스 자기 토큰 대신 그 앱의 토큰 CSS 를 기준으로 삼는다.
+// 앱 설정(ds-lint.config.json)에서 검사 기준(Profile)을 만든다. Fettle 자기 토큰 대신 그 앱의 토큰 CSS 를 기준으로 삼는다.
 import { host } from "./host.ts";
 import { DEFAULT_PROFILE, isHex, type Profile, type Role } from "./palette.ts";
 import { detectChannelSuffix, normalizeColors } from "./tokens-read.ts";
@@ -39,7 +39,7 @@ const rolesOfName = (name: string): Set<Exclude<Role, "any">> => {
 export function profileFor(cfg: LintConfig): Profile {
   const hit = cache.get(cfg);
   if (hit) return hit;
-  // 프로젝트 토큰을 못 찾았으면 빈 기준이에요. 하네스 자기 토큰으로 되돌아가지 않아요
+  // 프로젝트 토큰을 못 찾았으면 빈 기준이에요. Fettle 자기 토큰으로 되돌아가지 않아요
   const none = cfg.baseline?.kind === "none";
   const vars = cfg.tokenVars ?? (cfg.tokensCss ? host.readRootVars?.(cfg) : none ? {} : undefined);
   const dark = cfg.tokenVarsDark ?? (cfg.tokenVars ? undefined : cfg.tokensCss ? host.readDarkVars?.(cfg) : undefined);
@@ -62,7 +62,7 @@ function build(cfg: LintConfig, rawVars: Record<string, string> | undefined, raw
     typeToken: cfg.typeTokens ? Object.fromEntries(Object.entries(cfg.typeTokens).map(([px, name]) => [Number(px), `var(${name})`])) : cfg.typeScale ? {} : d.typeToken,
     channelSuffix: cfg.channelSuffix,
     suggestDistance: Math.max(cfg.suggestColorDistance ?? d.suggestDistance, cfg.maxColorDistance),
-    // CSS 변수만 쓰는 프로젝트(css, config, design-md)는 Tailwind 클래스를 안내하지 않아요. 기준을 못 정한 기본 설정은 하네스 쪽이라 그대로 두고요
+    // CSS 변수만 쓰는 프로젝트(css, config, design-md)는 Tailwind 클래스를 안내하지 않아요. 기준을 못 정한 기본 설정은 Fettle 쪽이라 그대로 두고요
     tailwind: !cfg.baseline || cfg.baseline.kind === "builtin" || cfg.baseline.kind === "tailwind" || cfg.baseline.kind === "tailwind-config",
   };
   if (!vars) return base;

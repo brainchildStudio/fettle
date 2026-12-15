@@ -1,4 +1,4 @@
-// MCP 도구가 하는 일을 SDK 와 떼어 둔 순수 함수. 서버, 테스트, 하네스 탭 스냅샷이 모두 이 모듈을 써요.
+// MCP 도구가 하는 일을 SDK 와 떼어 둔 순수 함수. 서버, 테스트, Fettle 탭 스냅샷이 모두 이 모듈을 써요.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +24,7 @@ export function getRule(id: string): Rule | null {
 }
 
 /** 다이얼 일부만 받아 엔진으로 토큰을 계산한다. 안 준 다이얼은 기본값, 이상한 값은 버려요.
- * 설치한 프로젝트가 자기 토큰(CSS 변수, tailwind.config, DESIGN.md)을 가졌으면 그 토큰을 그대로 돌려줘요. 하네스 엔진 값을 내밀지 않아요. */
+ * 설치한 프로젝트가 자기 토큰(CSS 변수, tailwind.config, DESIGN.md)을 가졌으면 그 토큰을 그대로 돌려줘요. Fettle 엔진 값을 내밀지 않아요. */
 export function getTokens(dials: Record<string, unknown> = {}, prefix?: string) {
   const d: Dials = parseDials(dials);
   const c = config();
@@ -38,7 +38,7 @@ export function getTokens(dials: Record<string, unknown> = {}, prefix?: string) 
       source: "project" as const,
       baseline: c.baseline?.line,
       ...(c.baseline?.help ? { help: c.baseline.help } : {}),
-      note: "이 프로젝트의 토큰이에요. 다이얼은 하네스 엔진용이라 쓰지 않아요.",
+      note: "이 프로젝트의 토큰이에요. 다이얼은 Fettle 엔진용이라 쓰지 않아요.",
       count: Object.keys(vars).length,
       vars,
       ...(Object.keys(dark).length ? { dark } : {}),
@@ -56,15 +56,15 @@ export function getTokens(dials: Record<string, unknown> = {}, prefix?: string) 
   };
 }
 
-/** 어느 프로젝트를 기준으로 답할지. 레포에서 띄우면 이 레포, npm 패키지(packages/harness-mcp)는 설치한 프로젝트를 가리켜요.
- * 하네스 자기 컴포넌트와 설정을 번들에 굳히지 않아요. 그러면 설치한 프로젝트가 하네스 토큰으로 검사돼요. */
+/** 어느 프로젝트를 기준으로 답할지. 레포에서 띄우면 이 레포, npm 패키지(packages/fettle-mcp)는 설치한 프로젝트를 가리켜요.
+ * Fettle 자기 컴포넌트와 설정을 번들에 굳히지 않아요. 그러면 설치한 프로젝트가 Fettle 토큰으로 검사돼요. */
 let projectRoot = REPO_ROOT;
 export const setProjectRoot = (root: string) => {
   projectRoot = resolve(root);
   components = null;
   cfg = null;
 };
-export const projectRootFromEnv = () => process.env.HARNESS_PROJECT_DIR || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+export const projectRootFromEnv = () => process.env.FETTLE_PROJECT_DIR || process.env.HARNESS_PROJECT_DIR || process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
 let components: ComponentInfo[] | null = null;
 let cfg: LintConfig | null = null;

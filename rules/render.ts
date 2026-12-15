@@ -36,7 +36,7 @@ ${body}`;
 /** AI 가 먼저 읽는 요약. 길지 않게, 규칙 한 줄씩과 어디를 읽을지만 적는다. */
 export function llmsTxt(): string {
   const lines = RULES.map((r) => `- ${r.id}: ${r.summary.replace(/`/g, "")}`).join("\n");
-  return `# AI 디자인 하네스
+  return `# Fettle
 
 > 디자인 규칙을 사람이 아니라 시스템이 지키게 하는 작은 금융 UI 시스템이에요. 화면을 만들 때는 아래 규칙 안에서만 만들어요.
 
@@ -63,7 +63,7 @@ ${lines}
 규칙, 컴포넌트, 토큰, 검사를 도구로 바로 불러요. 파일을 풀지 않고 한 줄이면 돼요.
 
 \`\`\`bash
-claude mcp add harness -- npx -y @brainchildstudio/harness-mcp
+claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp
 \`\`\`
 
 ## 예외

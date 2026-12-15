@@ -7,10 +7,10 @@ Claude 가 `#999`, `13px` 를 쓰면 저장 직후 그 프로젝트의 토큰 �
 Claude Code 2.1.275 이상에서 한 줄입니다. Node 18 이상이 필요하고, 프로젝트에 설치할 것은 없습니다.
 
 ```bash
-claude plugin install fettle --marketplace brainchildStudio/harness
+claude plugin install fettle --marketplace brainchildStudio/fettle
 ```
 
-이전 버전은 두 줄입니다: `claude plugin marketplace add brainchildStudio/harness` 다음 `claude plugin install fettle@fettle`.
+이전 버전은 두 줄입니다: `claude plugin marketplace add brainchildStudio/fettle` 다음 `claude plugin install fettle@fettle`.
 
 ## 15초 흐름
 
@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: brainchildStudio/harness/action@main
+      - uses: brainchildStudio/fettle/action@main
 ```
 
 입력은 `base`, `comment`, `fail-on-new`, `working-directory` 입니다. 소스는 `action/action.yml` 입니다.
@@ -64,7 +64,7 @@ jobs:
 
 이름, 명령, 플러그인 id, npm 이름은 `brand.json` 한 곳에서만 정합니다. 고친 뒤 `pnpm plugin:build` 를 돌리면 플러그인 매니페스트, 마켓플레이스, 훅, `bin`, 스킬, npm 매니페스트가 다시 만들어집니다. 소스는 `packages/cli/src`, 번들은 `plugin/dist/cli.mjs`(커밋됨)입니다.
 
-## 이 레포: AI 디자인 하네스
+## 이 레포: Fettle
 
 디자인 규칙을 사람이 아니라 시스템이 지키게 하고, AI 도 그 규칙 안에서 화면을 만들게 하는 작업대입니다.
 토큰 다이얼을 돌리면 위젯과 컴포넌트가 함께 바뀌고, 코드가 규칙을 어기면 검사기가 이유와 고치는 방법을 알려 줍니다.
@@ -89,13 +89,13 @@ pnpm build    # 타입 검사와 빌드
 
 ### MCP 한 줄 설치
 
-어느 프로젝트에서든 한 줄이면 AI 가 하네스의 규칙, 컴포넌트, 토큰을 읽고 코드를 검사할 수 있습니다. Node 20 이상이 필요합니다.
+어느 프로젝트에서든 한 줄이면 AI 가 Fettle 의 규칙, 컴포넌트, 토큰을 읽고 코드를 검사할 수 있습니다. Node 20 이상이 필요합니다.
 
 ```bash
-claude mcp add harness -- npx -y @brainchildstudio/harness-mcp
+claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp
 ```
 
-Codex 는 `codex mcp add harness -- npx -y @brainchildstudio/harness-mcp` 로 붙입니다. 패키지 소스는 `packages/harness-mcp` 이고, `pnpm mcp:pack` 으로 만듭니다.
+Codex 는 `codex mcp add fettle -- npx -y @brainchildstudio/fettle-mcp` 로 붙입니다. 패키지 소스는 `packages/fettle-mcp` 이고, `pnpm mcp:pack` 으로 만듭니다.
 
 ### 문서
 

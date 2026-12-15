@@ -1,4 +1,4 @@
-/** 설치 단계 글. 「하네스 받기」 장(src/showcase/docs/content.tsx)과 같은 내용이에요. 문구는 `백틱` 으로 감싸면 코드 글자로 그려요 */
+/** 설치 단계 글. 「Fettle 받기」 장(src/showcase/docs/content.tsx)과 같은 내용이에요. 문구는 `백틱` 으로 감싸면 코드 글자로 그려요 */
 
 export type InstallStep = {
   id: string;
@@ -14,7 +14,7 @@ export type InstallStep = {
   note?: string;
 };
 
-export const STARTER_ZIP = "/harness-starter.zip";
+export const STARTER_ZIP = "/fettle-starter.zip";
 export const DOCS_URL = "https://brainchild-studio.vercel.app/docs/works/harness-install";
 
 export const STEPS: InstallStep[] = [
@@ -25,17 +25,17 @@ export const STEPS: InstallStep[] = [
     body: [
       "이 사이트의 규칙과 검사기를 내 React 프로젝트로 옮겨 오는 압축 파일이에요.",
       "규칙 문서, AI가 읽는 안내, 고친 직후 검사하는 훅, 따로 설치할 것 없는 검사기가 들어 있어요.",
-      "위쪽의 「스타터 받기」를 누르면 harness-starter.zip 이 내려와요. Node 18 이상이 필요해요.",
+      "위쪽의 「스타터 받기」를 누르면 fettle-starter.zip 이 내려와요. Node 18 이상이 필요해요.",
       "압축 파일 없이 AI에게 규칙만 읽히고 싶다면 MCP 한 줄로 붙여요. Node 20 이상이 필요해요.",
     ],
-    code: [{ file: "터미널", text: "claude mcp add harness -- npx -y @brainchildstudio/harness-mcp" }],
+    code: [{ file: "터미널", text: "claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp" }],
   },
   {
     id: "unpack",
     title: "풀기",
     short: "프로젝트 루트에서",
     body: ["프로젝트 루트에서 풀어요.", "같은 이름의 파일만 덮어써요. 이미 `.claude/` 가 있으면 파일이 섞여 들어가요."],
-    code: [{ file: "터미널", text: "unzip harness-starter.zip\ncp -R harness-starter/. . && rm -r harness-starter" }],
+    code: [{ file: "터미널", text: "unzip fettle-starter.zip\ncp -R fettle-starter/. . && rm -r fettle-starter" }],
   },
   {
     id: "merge",
@@ -53,7 +53,7 @@ export const STEPS: InstallStep[] = [
     title: "첫 검사",
     short: "위반이 나오면 성공",
     body: ["위반이 나오면 잘 붙은 거예요.", "자동으로 고칠 수 있는 것은 `--fix` 로 고쳐요."],
-    code: [{ file: "터미널", text: "node .harness/ds-lint.mjs src\nnode .harness/ds-lint.mjs --fix src" }],
+    code: [{ file: "터미널", text: "node .fettle/ds-lint.mjs src\nnode .fettle/ds-lint.mjs --fix src" }],
   },
   {
     id: "figma",
@@ -68,7 +68,7 @@ export const STEPS: InstallStep[] = [
       { file: "Figma에 넣기", text: 'pnpm figma push "?preset=blue"\n# build/figma/push.js 를 use_figma 로 실행' },
       { file: "Figma에서 가져오기", text: 'pnpm figma pull\n# build/figma/pull.js 를 use_figma 로 실행하고 결과를 pulled.json 으로 저장\npnpm figma read pulled.json "?preset=blue"' },
     ],
-    note: "이 명령은 하네스 저장소 안에서 돌려요. 스타터에는 들어 있지 않아요.",
+    note: "이 명령은 Fettle 저장소 안에서 돌려요. 스타터에는 들어 있지 않아요.",
   },
 ];
 
@@ -81,9 +81,9 @@ export const STARTER_FILES: { path: string; role: string; size: number }[] = [
   { path: ".claude/settings.snippet.json", role: "검사 훅과 권한을 settings.json 에 합칠 조각이에요", size: 374 },
   { path: ".claude/hooks/ds-lint-feedback.mjs", role: "파일을 고칠 때마다 그 파일만 검사해 위반을 Claude 에게 돌려 줘요", size: 2857 },
   { path: ".claude/skills/ds-screen/SKILL.md", role: "화면을 만들 때 규칙을 먼저 읽고 만든 뒤 검사까지 하게 하는 스킬이에요", size: 2631 },
-  { path: ".harness/ds-lint.mjs", role: "검사기 본체예요. Node 만 있으면 돌아요", size: 841475 },
-  { path: ".harness/ds-lint.config.json", role: "검사 범위와 기준 설정이에요", size: 263 },
-  { path: ".harness/tokens.css", role: "기본 토큰이에요. 허용 색을 정하는 기준이 돼요", size: 6630 },
+  { path: ".fettle/ds-lint.mjs", role: "검사기 본체예요. Node 만 있으면 돌아요", size: 841475 },
+  { path: ".fettle/ds-lint.config.json", role: "검사 범위와 기준 설정이에요", size: 263 },
+  { path: ".fettle/tokens.css", role: "기본 토큰이에요. 허용 색을 정하는 기준이 돼요", size: 6630 },
 ];
 
 /** 영문판. 단계 id 로 짝지어요 */
@@ -94,7 +94,7 @@ const STEPS_EN: Record<string, Pick<InstallStep, "title" | "short" | "body" | "n
     body: [
       "An archive that moves this site's rules and checker into your React project.",
       "It holds the rules doc, the guide AI reads, a hook that checks right after each edit, and a checker with nothing else to install.",
-      "Press Get starter above and harness-starter.zip downloads. Node 18 or later is required.",
+      "Press Get starter above and fettle-starter.zip downloads. Node 18 or later is required.",
       "To let AI read the rules without the archive, add the MCP server with one line. Node 20 or later is required.",
     ],
   },
@@ -128,7 +128,7 @@ const STEPS_EN: Record<string, Pick<InstallStep, "title" | "short" | "body" | "n
       "The Figma side is done by an AI with Figma MCP connected. Hand it the current dial address and a push script is made, and the AI runs it with `use_figma`. Variables with the same name are updated, not duplicated.",
     ],
     files: ["Push to Figma", "Pull from Figma"],
-    note: "Run these commands inside the harness repo. The starter does not include them.",
+    note: "Run these commands inside the Fettle repo. The starter does not include them.",
   },
 };
 /** 코드 블록 안 주석의 영문판 */
@@ -144,9 +144,9 @@ const STARTER_ROLE_EN: Record<string, string> = {
   ".claude/settings.snippet.json": "A piece to merge check hooks and permissions into settings.json",
   ".claude/hooks/ds-lint-feedback.mjs": "Checks only the edited file each time and sends violations back to Claude",
   ".claude/skills/ds-screen/SKILL.md": "A skill that reads the rules before building a screen and checks it afterward",
-  ".harness/ds-lint.mjs": "The checker itself. Runs with Node alone",
-  ".harness/ds-lint.config.json": "Check scope and standards settings",
-  ".harness/tokens.css": "Default tokens. They set which colors are allowed",
+  ".fettle/ds-lint.mjs": "The checker itself. Runs with Node alone",
+  ".fettle/ds-lint.config.json": "Check scope and standards settings",
+  ".fettle/tokens.css": "Default tokens. They set which colors are allowed",
 };
 
 /** 언어에 맞는 단계. 영문이 없는 칸은 한국어 그대로예요 */

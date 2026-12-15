@@ -5,7 +5,8 @@
 
 ## 지금 어디쯤
 
-- 공개 사이트: https://harness.brainchild.studio (Vercel 개인 계정, 프로젝트 `ai-design-harness`). 레포는 비공개로 둔다.
+- 이름 변경(12-15, 로컬 커밋만): 제품 이름을 하네스에서 Fettle 로 전부 바꿈. 레포 `brainchildStudio/fettle`(GitHub 이름 변경은 따로), 앱 https://app.fettle.brainchild.studio, 소개 https://fettle.brainchild.studio, MCP `@brainchildstudio/fettle-mcp`(`packages/fettle-mcp`), 스타터 `.fettle/`(옛 `.harness/` 와 `HARNESS_PROJECT_DIR` 도 계속 읽음). 내부 식별자(`src/harness/`, `HARNESS`, 탭 슬러그 `harness`)는 그대로. 얼린 포폴 판 harness-v1.brainchild.studio 는 그대로.
+- 공개 사이트: https://app.fettle.brainchild.studio 와 https://fettle.brainchild.studio (Vercel 개인 계정, 프로젝트 `ai-design-harness`). 레포는 비공개로 둔다.
 - 위젯 39개: 금융 19, 우리 앱 5, 일상 5, 일 5, 쇼핑 5. 모두 우리가 처음부터 쓴 코드다. 분야마다 `src/widgets/<분야>/catalog.ts` 로 등록한다(`docs/widget-brief.md`).
 - 받아 가는 것 셋: 토큰 내보내기, 하네스 스타터 zip(`scripts/build-starter.mjs`), 위젯별 설치 명령(shadcn 레지스트리, `scripts/build-registry.mjs`, `/r/<분야>-<id>.json`). 둘 다 `prebuild` 에서 만들어진다.
 

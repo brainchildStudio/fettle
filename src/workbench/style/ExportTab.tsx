@@ -99,7 +99,7 @@ export function ExportTab() {
           {flash === "js" ? t("복사됨", "Copied") : t("넣기 스크립트 복사", "Copy push script")}
         </button>
       </div>
-      <p className="wl-muted">{t("Figma 무료 플랜은 컬렉션 하나에 모드를 하나만 둘 수 있어서, 어두운 값은 「하네스 시맨틱 어둡게」 컬렉션에 따로 들어가요.", "The free Figma plan allows one mode per collection, so dark values go into a separate collection named \"하네스 시맨틱 어둡게\" (Harness semantic dark).")}</p>
+      <p className="wl-muted">{t("Figma 무료 플랜은 컬렉션 하나에 모드를 하나만 둘 수 있어서, 어두운 값은 「Fettle 시맨틱 어둡게」 컬렉션에 따로 들어가요.", "The free Figma plan allows one mode per collection, so dark values go into a separate collection named \"Fettle 시맨틱 어둡게\" (Fettle semantic dark).")}</p>
     </div>
   );
 }

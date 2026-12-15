@@ -1,5 +1,5 @@
 // 위의 before 파일에 ds-lint --fix 를 적용한 결과예요. 자동으로 고칠 수 없는 위반은 그대로 남아 있어요.
-// 호스트 태그만 써서 화면의 요소 순서가 JSX 순서와 같게 둬요 (하네스 탭이 핀을 붙일 때 써요).
+// 호스트 태그만 써서 화면의 요소 순서가 JSX 순서와 같게 둬요 (Fettle 탭이 핀을 붙일 때 써요).
 export function TransferConfirmAfter() {
   return (
     <div style={{ background: "var(--surface-sunken)", padding: "12px", width: 340, color: "#222222" }}>

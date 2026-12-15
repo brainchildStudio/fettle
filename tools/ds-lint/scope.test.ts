@@ -90,7 +90,7 @@ module.exports = {
   });
 });
 
-describe("프로젝트 토큰일 때 하네스 전용 이름을 쓰지 않아요", () => {
+describe("프로젝트 토큰일 때 Fettle 전용 이름을 쓰지 않아요", () => {
   const root = project({ "src/t.css": MAIN });
   it("터치 안내에 hit-44, --touch-min 이 없어요", () => {
     const cfg = loadConfig(root);
@@ -99,7 +99,7 @@ describe("프로젝트 토큰일 때 하네스 전용 이름을 쓰지 않아요
     const css = lintSource("src/a.css", ".btn{cursor:pointer;height:30px}", cfg).find((v) => v.ruleId === "touch/min-44")!;
     expect(css.how).not.toContain("--touch-min");
   });
-  it("text-heading 같은 하네스 클래스 이름을 토큰으로 되짚지 않아요", () => {
+  it("text-heading 같은 Fettle 클래스 이름을 토큰으로 되짚지 않아요", () => {
     const cfg = loadConfig(root);
     const v = lintSource("src/a.tsx", 'export const A = () => <p className="text-heading bg-canvas">가</p>;', cfg);
     expect(v.some((x) => x.ruleId === "contrast/aa")).toBe(false);

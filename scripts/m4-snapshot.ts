@@ -1,4 +1,4 @@
-// M4: docs/m4 의 측정 결과(before, after, ledger)를 하네스 탭이 읽는 src/harness/apps.generated.ts 로 만든다.
+// M4: docs/m4 의 측정 결과(before, after, ledger)를 Fettle 탭이 읽는 src/harness/apps.generated.ts 로 만든다.
 // 다시 만들기: pnpm exec node scripts/m4-snapshot.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -1,4 +1,4 @@
-// 하네스 탭 「팀 인프라」가 보여 줄 실측 값을 src/harness/infra.generated.ts 로 쓴다. 사용: pnpm infra:snapshot
+// Fettle 탭 「팀 인프라」가 보여 줄 실측 값을 src/harness/infra.generated.ts 로 쓴다. 사용: pnpm infra:snapshot
 //   MCP 도구 목록과 호출 예: 서버를 실제로 띄워 SDK 클라이언트로 불러서 얻어요.
 //   PR 댓글: 시연 파일(fixtures/pr-demo-screen.tsx)을 새 파일로 올린 PR 이라고 보고 PR 검사와 같은 함수로 만들어요.
 //   점수 추이: 커밋마다 그때의 src 를 지금 규칙으로 다시 재요.
@@ -80,7 +80,7 @@ const STAGES: [RegExp, string][] = [
   [/Claude Code|훅/, "훅 연결"],
   [/M4|실제 앱/, "실제 앱 적용"],
   [/팀 인프라/, "팀 인프라"],
-  [/하네스 탭/, "하네스 탭"],
+  [/Fettle 탭/, "Fettle 탭"],
   [/MCP/, "MCP 서버"],
   [/PR 디자인|시각 회귀|design-check/, "PR 검사"],
   [/클레이|아이콘/, "아이콘"],

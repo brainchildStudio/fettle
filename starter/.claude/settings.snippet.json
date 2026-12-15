@@ -14,6 +14,6 @@
     ]
   },
   "permissions": {
-    "allow": ["Bash(node .harness/ds-lint.mjs:*)"]
+    "allow": ["Bash(node .fettle/ds-lint.mjs:*)"]
   }
 }

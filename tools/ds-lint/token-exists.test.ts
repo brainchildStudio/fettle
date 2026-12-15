@@ -52,7 +52,7 @@ describe("token/exists", () => {
     const src = ".a{color:var(--accent)}";
     expect(fixSource("src/a.css", src, cfg()).text).toBe(src);
   });
-  it("앱 설정 없이 하네스 자기 토큰으로도 검사해요", () => {
+  it("앱 설정 없이 Fettle 자기 토큰으로도 검사해요", () => {
     expect(hits("src/a.css", ".a{color:var(--text-default)}", DEFAULT_CONFIG)).toHaveLength(0);
     expect(hits("src/a.css", ".a{color:var(--accent)}", DEFAULT_CONFIG)).toHaveLength(1);
   });

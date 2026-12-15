@@ -155,7 +155,7 @@ describe("loadConfig 기본값", () => {
   it("설정에 적은 값이 토큰에서 읽은 값보다 먼저예요", () => {
     expect(loadConfig(project({ "src/tokens.css": ROOT_CSS }, { spaceStep: 2 })).spaceStep).toBe(2);
   });
-  it('tokens: "builtin" 은 하네스 자기 토큰을 써요', () => {
+  it('tokens: "builtin" 은 Fettle 자기 토큰을 써요', () => {
     expect(loadConfig(project({ "src/tokens.css": ROOT_CSS }, { tokens: "builtin" })).baseline?.kind).toBe("builtin");
   });
   it("모르는 프리셋은 있는 이름을 알려 주며 멈춰요", () => {
@@ -172,7 +172,7 @@ describe("기준 없음", () => {
     expect(r).toContain("contrast/aa");
     expect(r).toContain("touch/min-44");
   });
-  it("프로젝트에 없는 하네스 토큰을 권하지 않아요", () => {
+  it("프로젝트에 없는 Fettle 토큰을 권하지 않아요", () => {
     const r = lintSource("src/a.css", ".a{color:var(--text-default)}", loadConfig(root));
     expect(r).toHaveLength(0);
   });

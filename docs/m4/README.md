@@ -1,6 +1,6 @@
 # M4 실제 앱 적용 수치
 
-이미 출시한 두 앱에 하네스 검사기(ds-lint)를 앱 설정만 바꿔 돌린 결과예요. 숫자는 모두 `docs/m4/*.json` 의 측정값이고, 어림하지 않았어요.
+이미 출시한 두 앱에 Fettle 검사기(ds-lint)를 앱 설정만 바꿔 돌린 결과예요. 숫자는 모두 `docs/m4/*.json` 의 측정값이고, 어림하지 않았어요.
 
 | 앱 | 처음 | 끝 | 자동 수정 | 직접 고침 | 예외 | 고친 시간 |
 |---|---:|---:|---:|---:|---:|---|
@@ -32,6 +32,6 @@
 node scripts/m4-measure.ts <앱> <before|after> --root 앱폴더   # docs/m4/<앱>-<단계>.json, .md
 node scripts/m4-shots.mjs shoot <앱> <before|after> <주소>      # docs/m4/shots/<앱>/
 node scripts/m4-shots.mjs diff <앱>
-node scripts/m4-snapshot.ts                                    # 하네스 탭 「실제 앱 적용」 데이터
+node scripts/m4-snapshot.ts                                    # Fettle 탭 「실제 앱 적용」 데이터
 node tools/ds-lint/cli.ts --root <앱폴더> --config docs/m4/configs/<앱>.json --suppressed
 ```

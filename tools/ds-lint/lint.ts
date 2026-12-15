@@ -37,14 +37,14 @@ function fillScopes(scopes: LintConfig["tokenScopes"], root: string): LintConfig
 }
 
 /** 설정 파일을 읽는다. file 을 주면 그 파일(앱 레포를 건드리지 않고 밖에서 검사할 때), 아니면 root/ds-lint.config.json.
- * 설치한 프로젝트의 기본은 프리셋 없음 + 프로젝트 토큰 자동 탐색이에요. 하네스 자기 토큰은 설정에 tokens: "builtin" 이라고 적었을 때만 써요. */
+ * 설치한 프로젝트의 기본은 프리셋 없음 + 프로젝트 토큰 자동 탐색이에요. Fettle 자기 토큰은 설정에 tokens: "builtin" 이라고 적었을 때만 써요. */
 export function loadConfig(root: string, file?: string): LintConfig {
   const p = file ? resolve(file) : join(root, "ds-lint.config.json");
   const user = existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as Partial<LintConfig>) : {};
   const cfg: LintConfig = { ...DEFAULT_CONFIG, presets: [], tokens: "auto", ...user, root };
   const bad = unknownPresets(cfg.presets);
   if (bad) throw new Error(`${relative(root, p) || p}: ${bad}`);
-  if (cfg.tokens === "builtin" && !cfg.tokensCss && !cfg.tokenVars) return { ...cfg, baseline: { kind: "builtin", files: [], line: "기준: 하네스 내장 토큰" } };
+  if (cfg.tokens === "builtin" && !cfg.tokensCss && !cfg.tokenVars) return { ...cfg, baseline: { kind: "builtin", files: [], line: "기준: Fettle 내장 토큰" } };
   const tokenScopes = fillScopes(user.tokenScopes, root);
   const finish = (c: LintConfig): LintConfig => (c.baseline ? { ...c, baseline: { ...c.baseline, line: `${c.baseline.line} · ${ruleLine(c)}` } } : c);
   if (cfg.tokensCss || cfg.tokenVars) {

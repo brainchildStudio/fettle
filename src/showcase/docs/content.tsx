@@ -48,11 +48,11 @@ export const CHAPTERS: Chapter[] = [
     id: "intro",
     label: "처음이라면",
     blocks: [
-      { kind: "text", body: "AI에게 화면을 만들어 달라고 하면 색과 간격을 그때그때 다르게 고르곤 해요. 하네스는 디자인 규칙을 미리 정해 두고, AI가 파일을 고칠 때마다 바로 검사해서 어긋난 곳을 고치게 하는 도구 모음이에요." },
+      { kind: "text", body: "AI에게 화면을 만들어 달라고 하면 색과 간격을 그때그때 다르게 고르곤 해요. Fettle 는 디자인 규칙을 미리 정해 두고, AI가 파일을 고칠 때마다 바로 검사해서 어긋난 곳을 고치게 하는 도구 모음이에요." },
       {
         kind: "video",
-        src: "/demo/harness-demo.mp4",
-        poster: "/demo/harness-demo.poster.webp",
+        src: "/demo/fettle-demo.mp4",
+        poster: "/demo/fettle-demo.poster.webp",
         caption: "80초 시연. 규칙을 안 읽힌 AI가 만든 송금 확인 화면에서 훅이 위반 23건을 돌려 주고, AI가 그 안내만 보고 0건까지 고쳐요. 이어서 브랜드 색 토큰과 다이얼로 화면 전체를 바꿔요.",
       },
       {
@@ -60,7 +60,7 @@ export const CHAPTERS: Chapter[] = [
         steps: [
           { title: "위젯 구경하기", blocks: [{ kind: "text", body: <>위젯 탭에서 위젯을 둘러봐요. 위젯 모서리의 {mono("</>")} 단추를 누르면 코드와 설치 명령이 나와요.</> }] },
           { title: "색과 모양 바꿔 보기", blocks: [{ kind: "text", body: "다이얼에서 색, 모서리, 글꼴을 바꾸면 모든 화면이 함께 바뀌어요. 마음에 들면 「토큰 내보내기」로 값을 받아 가요." }] },
-          { title: "내 프로젝트에 붙이기", blocks: [{ kind: "text", body: "같은 규칙과 검사기를 내 프로젝트에서 쓰고 싶으면 다음 장의 하네스 스타터를 받아요." }] },
+          { title: "내 프로젝트에 붙이기", blocks: [{ kind: "text", body: "같은 규칙과 검사기를 내 프로젝트에서 쓰고 싶으면 다음 장의 Fettle 스타터를 받아요." }] },
         ],
       },
       { kind: "sub", title: "자주 나오는 말" },
@@ -78,17 +78,17 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "get",
-    label: "하네스 받기",
+    label: "Fettle 받기",
     blocks: [
-      { kind: "text", body: <>이 사이트의 규칙과 검사기를 내 React 프로젝트로 옮겨 오는 압축 파일이에요. 규칙 문서, AI가 읽는 안내, 고친 직후 검사하는 훅, 따로 설치할 것 없는 검사기가 들어 있어요. <a href="/harness-starter.zip" download className="dx-link">하네스 스타터 받기</a></> },
+      { kind: "text", body: <>이 사이트의 규칙과 검사기를 내 React 프로젝트로 옮겨 오는 압축 파일이에요. 규칙 문서, AI가 읽는 안내, 고친 직후 검사하는 훅, 따로 설치할 것 없는 검사기가 들어 있어요. <a href="/fettle-starter.zip" download className="dx-link">Fettle 스타터 받기</a></> },
       { kind: "text", body: "압축 파일 없이 AI에게 규칙, 컴포넌트, 토큰을 읽히고 코드를 검사하게 하려면 MCP 한 줄로 붙여요. Node 20 이상이 필요해요." },
-      { kind: "code", body: "claude mcp add harness -- npx -y @brainchildstudio/harness-mcp" },
+      { kind: "code", body: "claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp" },
       {
         kind: "steps",
         steps: [
-          { title: "풀기", blocks: [{ kind: "text", body: "프로젝트 루트에서 풀어요. 같은 이름의 파일만 덮어써요." }, { kind: "code", body: "unzip harness-starter.zip\ncp -R harness-starter/. . && rm -r harness-starter" }] },
+          { title: "풀기", blocks: [{ kind: "text", body: "프로젝트 루트에서 풀어요. 같은 이름의 파일만 덮어써요." }, { kind: "code", body: "unzip fettle-starter.zip\ncp -R fettle-starter/. . && rm -r fettle-starter" }] },
           { title: "설정 합치기", blocks: [{ kind: "text", body: <>AI가 규칙을 읽고 검사를 돌리도록 연결하는 단계예요. {mono(".claude/settings.snippet.json")} 의 훅을 {mono(".claude/settings.json")} 에 합치고, {mono("CLAUDE.md.snippet")} 을 {mono("CLAUDE.md")} 맨 아래에 붙여요.</> }] },
-          { title: "첫 검사", blocks: [{ kind: "text", body: <>위반이 나오면 잘 붙은 거예요. 자동으로 고칠 수 있는 것은 {mono("--fix")} 로 고쳐요.</> }, { kind: "code", body: "node .harness/ds-lint.mjs src\nnode .harness/ds-lint.mjs --fix src" }] },
+          { title: "첫 검사", blocks: [{ kind: "text", body: <>위반이 나오면 잘 붙은 거예요. 자동으로 고칠 수 있는 것은 {mono("--fix")} 로 고쳐요.</> }, { kind: "code", body: "node .fettle/ds-lint.mjs src\nnode .fettle/ds-lint.mjs --fix src" }] },
         ],
       },
     ],
@@ -346,14 +346,14 @@ export function ThemeToggle() {
       {
         kind: "terms",
         rows: [
-          ["하네스 원시", "색 단계, 간격, 모서리, 글자 크기, 글꼴, 모션 시간이에요. 값만 있고 고르는 목록에는 안 나와요"],
-          ["하네스 시맨틱", "바탕, 글자, 선, 브랜드 색, 등락색, 차트 색이에요. 원시 색을 가리키고, 쓰는 자리(채우기, 글자, 선)에서만 골라져요"],
+          ["Fettle 원시", "색 단계, 간격, 모서리, 글자 크기, 글꼴, 모션 시간이에요. 값만 있고 고르는 목록에는 안 나와요"],
+          ["Fettle 시맨틱", "바탕, 글자, 선, 브랜드 색, 등락색, 차트 색이에요. 원시 색을 가리키고, 쓰는 자리(채우기, 글자, 선)에서만 골라져요"],
           ["개발 모드 이름", "변수마다 var(--accent-default) 같은 CSS 이름이 붙어서 개발 모드에서 바로 보여요"],
-          ["하네스 컴포넌트", "버튼(4종, 2크기), 배지, 입력칸, 카드, 목록 줄, 위젯 틀이에요. 색과 모서리, 간격, 글자 크기가 모두 변수에 묶여서 다이얼을 바꿔 다시 넣으면 같이 바뀌어요"],
+          ["Fettle 컴포넌트", "버튼(4종, 2크기), 배지, 입력칸, 카드, 목록 줄, 위젯 틀이에요. 색과 모서리, 간격, 글자 크기가 모두 변수에 묶여서 다이얼을 바꿔 다시 넣으면 같이 바뀌어요"],
           ["위젯 화면", "위젯 39개를 분야별로 캡처해 고칠 수 있는 레이어로 넣어요. 생김새를 참고하는 판이라 변수와는 묶이지 않아요"],
         ],
       },
-      { kind: "text", body: "Figma 무료 플랜은 컬렉션 하나에 모드를 하나만 둘 수 있어요. 그래서 어두운 테마 값은 「하네스 시맨틱 어둡게」 컬렉션에 따로 들어가요. 유료 플랜에서는 한 컬렉션 안에 밝게와 어둡게 두 모드로 들어가요." },
+      { kind: "text", body: "Figma 무료 플랜은 컬렉션 하나에 모드를 하나만 둘 수 있어요. 그래서 어두운 테마 값은 「Fettle 시맨틱 어둡게」 컬렉션에 따로 들어가요. 유료 플랜에서는 한 컬렉션 안에 밝게와 어둡게 두 모드로 들어가요." },
       { kind: "text", body: "바탕 종류, 등락색 방식, 테마처럼 Figma 변수에 없는 값은 가져올 때 지금 다이얼 그대로 둬요." },
     ],
   },

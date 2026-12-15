@@ -16,7 +16,7 @@ import "./library.css";
 
 const initialAsset = () => parseAsset(new URLSearchParams(location.search).get("asset")) ?? DEFAULT_ASSET;
 
-/** 둘러보기 작업대. 다이얼 값은 하네스 기존 저장 방식 그대로, 고른 에셋은 ?asset= 에 남겨요 */
+/** 둘러보기 작업대. 다이얼 값은 Fettle 기존 저장 방식 그대로, 고른 에셋은 ?asset= 에 남겨요 */
 export function Library({ lane }: { lane: Lane }) {
   return <TokenProvider>{() => <LibraryBench lane={lane} />}</TokenProvider>;
 }

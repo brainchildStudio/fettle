@@ -1,4 +1,4 @@
-# @brainchildstudio/harness-mcp
+# @brainchildstudio/fettle-mcp
 
 An MCP server that lets an AI read your design system's rules, tokens and components, then check the code it wrote.
 It is read-only, runs on stdio, and needs no install step beyond `npx`. Node 20 or later.
@@ -8,13 +8,13 @@ It is read-only, runs on stdio, and needs no install step beyond `npx`. Node 20 
 Claude Code:
 
 ```bash
-claude mcp add harness -- npx -y @brainchildstudio/harness-mcp
+claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp
 ```
 
 Codex:
 
 ```bash
-codex mcp add harness -- npx -y @brainchildstudio/harness-mcp
+codex mcp add fettle -- npx -y @brainchildstudio/fettle-mcp
 ```
 
 Cursor and other clients, in `mcp.json`:
@@ -22,9 +22,9 @@ Cursor and other clients, in `mcp.json`:
 ```json
 {
   "mcpServers": {
-    "harness": {
+    "fettle": {
       "command": "npx",
-      "args": ["-y", "@brainchildstudio/harness-mcp"]
+      "args": ["-y", "@brainchildstudio/fettle-mcp"]
     }
   }
 }
@@ -51,4 +51,4 @@ Typical flow: read `list_rules` and `get_component` before building a screen, ru
 - Components, lint config and docs are baked in at build time, so the server works in any project and never reads your files.
 - Rule and component text is mostly Korean.
 
-More about the harness: https://harness.brainchild.studio
+More about Fettle: https://fettle.brainchild.studio
