@@ -2,12 +2,10 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { RULES } from "../../../rules/rules.ts";
 import { Bench } from "../Bench";
 import { CheckIcon, CopyIcon } from "../library/icons";
-import { TabBar } from "../library/TabBar";
 import { linkClick } from "../router";
 import { laneHref, type Lane } from "../routes";
 import { DOCS_URL, STARTER_FILES, STARTER_ZIP, STEPS, fmtSize, roleOf, stepOf } from "./steps";
 import { useLang, useT, type T } from "../i18n";
-import "../library/library.css";
 import "./install.css";
 
 const KEY = "fettle.install.done";
@@ -26,6 +24,17 @@ function loadDone(): string[] {
     return [];
   }
 }
+
+const DownIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 2.5v7.5M4.8 7.2 8 10.4l3.2-3.2M3 13h10" />
+  </svg>
+);
+const ArrowIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 8h10M9 4l4 4-4 4" />
+  </svg>
+);
 
 const plain = (s: string) => s.replace(/`/g, "");
 
@@ -71,7 +80,7 @@ export function InstallBench({ lane }: { lane: Lane }) {
   const status = (
     <>
       <span className="wb-it">
-        <i className="wb-dot wl-ok" />
+        <i className="wb-dot" />
         {t("저장됨", "Saved")}
       </span>
       <span className="wb-it wb-sep tabular">
@@ -89,7 +98,7 @@ export function InstallBench({ lane }: { lane: Lane }) {
       jump={jump}
       status={status}
       panes={[
-        <StepList key="l" now={now} done={done} onPick={pick} onToggle={toggle} />,
+        <StepList key="l" now={now} done={done} onPick={pick} />,
         <StepDetail key="c" now={now} done={done.includes(STEPS[now].id)} onToggle={() => toggle(STEPS[now].id)} onNext={() => pick(Math.min(STEPS.length - 1, now + 1))} />,
         <Right key="r" tab={tab} onTab={setTab} />,
       ]}
@@ -97,40 +106,31 @@ export function InstallBench({ lane }: { lane: Lane }) {
   );
 }
 
-function StepList({ now, done, onPick, onToggle }: { now: number; done: string[]; onPick: (i: number) => void; onToggle: (id: string) => void }) {
+function StepList({ now, done, onPick }: { now: number; done: string[]; onPick: (i: number) => void }) {
   const t = useT();
   const lang = useLang();
   return (
-    <>
-      <h2 className="wb-ph">
-        {t("단계", "Steps")}
-        <span className="wl-ph-n tabular">
-          {done.length}/{STEPS.length}
-        </span>
-      </h2>
-      <div className="wb-pb">
-        <ol className="in-steps">
-          {STEPS.map((raw, i) => {
-            const s = stepOf(raw, lang);
-            const ok = done.includes(s.id);
-            return (
-              <li key={s.id} className="in-step" aria-current={i === now ? "step" : undefined} data-done={ok}>
-                <button type="button" role="checkbox" aria-checked={ok} aria-label={`${s.title} ${t("완료", "done")}`} className="in-check" onClick={() => onToggle(s.id)}>
-                  {ok ? <CheckIcon /> : null}
-                </button>
-                <button type="button" className="in-step-main" onClick={() => onPick(i)}>
-                  <b>
-                    <span className="tabular">{i + 1}</span> {s.title}
-                    {s.optional ? <em>{t("선택", "Optional")}</em> : null}
-                  </b>
-                  <small>{s.short}</small>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </>
+    <ol className="in-rail" aria-label={t("설치 단계", "Install steps")}>
+      {STEPS.map((raw, i) => {
+        const s = stepOf(raw, lang);
+        const ok = done.includes(s.id);
+        return (
+          <li key={s.id}>
+            <button type="button" className="in-stp" aria-current={i === now ? "step" : undefined} data-done={ok} onClick={() => onPick(i)}>
+              <span className="in-stp-top">
+                <span className="in-no tabular" aria-hidden="true">
+                  {ok ? <CheckIcon /> : i + 1}
+                </span>
+                <span className="in-tt">{s.title}</span>
+                {s.optional ? <span className="in-opt">{t("선택", "Optional")}</span> : null}
+              </span>
+              <small>{s.short}</small>
+              {ok ? <span className="in-sr">{t("완료", "done")}</span> : null}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -171,64 +171,65 @@ function StepDetail({ now, done, onToggle, onNext }: { now: number; done: boolea
   if (s.id === "get") {
     extra = (
       <a className="in-file" href={STARTER_ZIP} download>
-        <b>fettle-starter.zip</b>
-        <small className="tabular">{STARTER_FILES.length}{t("개 파일 · 내려받기", " files · Download")}</small>
+        <DownIcon />
+        <span className="in-ft">
+          <b>fettle-starter.zip</b>
+          <small className="tabular">{STARTER_FILES.length}{t("개 파일 · 내려받기", " files · Download")}</small>
+        </span>
+        <ArrowIcon />
       </a>
     );
   } else if (s.id === "check") {
     extra = (
       <a className="in-link" href={laneHref("check")} onClick={linkClick}>
-        <b>{t("규칙으로 검사해 보기", "Try the check")}</b>
-        <small>{t("내 코드를 붙여 넣으면 이 사이트에서도 같은 규칙으로 검사해요", "Paste your code and this site checks it with the same rules")}</small>
+        <span className="in-ft">
+          <b>{t("규칙으로 검사해 보기", "Try the check")}</b>
+          <small>{t("내 코드를 붙여 넣으면 이 사이트에서도 같은 규칙으로 검사해요", "Paste your code and this site checks it with the same rules")}</small>
+        </span>
+        <ArrowIcon />
       </a>
     );
   }
   return (
-    <>
-      <h2 className="wb-ph">
-        {t("명령", "Commands")}
-        <span className="wl-ph-sub">
-          <b>
-            {now + 1}. {s.title}
-          </b>
-          {s.optional ? <i>{t("선택", "Optional")}</i> : null}
-        </span>
-      </h2>
-      <div className="wb-pb in-detail-pb">
-        <div className="wb-well in-detail">
-          <h3 className="in-h">{s.title}</h3>
-          {s.body.map((p, i) => (
-            <p key={i} className="in-p">
-              <Rich text={p} />
-            </p>
-          ))}
-          {s.code?.map((c) => (
-            <CodeBlock key={c.file} {...c} />
-          ))}
-          {s.note ? (
-            <p className="in-note">
-              <Rich text={s.note} />
-            </p>
-          ) : null}
-          {extra}
-          <div className="in-foot">
-            <button type="button" className="wb-btn" role="checkbox" aria-checked={done} onClick={onToggle}>
-              <CheckIcon />
-              {done ? t("완료했어요", "Done") : t("완료로 표시", "Mark as done")}
+    <div className="in-guide">
+      <div className="in-detail">
+        <p className="in-kick tabular">
+          {now + 1} / {STEPS.length}
+          {s.optional ? ` · ${t("선택", "Optional")}` : ""}
+        </p>
+        <h2 className="in-h">{s.title}</h2>
+        {s.body.map((p, i) => (
+          <p key={i} className="in-p">
+            <Rich text={p} />
+          </p>
+        ))}
+        {s.code?.map((c) => (
+          <CodeBlock key={c.file} {...c} />
+        ))}
+        {s.note ? (
+          <p className="in-note">
+            <Rich text={s.note} />
+          </p>
+        ) : null}
+        {extra}
+        <div className="in-foot">
+          <button type="button" className="wb-btn" role="checkbox" aria-checked={done} onClick={onToggle}>
+            <CheckIcon />
+            {done ? t("완료했어요", "Done") : t("완료로 표시", "Mark as done")}
+          </button>
+          {last ? (
+            <a className="wb-btn is-ghost" href={DOCS_URL} target="_blank" rel="noreferrer">
+              {t("설치 문서 열기", "Open install docs")}
+            </a>
+          ) : (
+            <button type="button" className="wb-btn is-ghost" onClick={onNext}>
+              {t("다음 단계", "Next step")}
             </button>
-            {last ? (
-              <a className="wb-btn is-ghost" href={DOCS_URL} target="_blank" rel="noreferrer">
-                {t("설치 문서 열기", "Open install docs")}
-              </a>
-            ) : (
-              <button type="button" className="wb-btn is-ghost" onClick={onNext}>
-                {t("다음 단계", "Next step")}
-              </button>
-            )}
-          </div>
+          )}
+          <span className="in-hint">{t("끝낸 단계는 이 브라우저에 남아요", "Finished steps stay in this browser")}</span>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -237,17 +238,25 @@ function Right({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const id = "in-tabs";
   return (
     <>
-      <TabBar label={t("설치 안내", "Install guide")} id={id} tabs={tabsOf(t)} value={tab} onChange={onTab} />
-      <div className="wl-tabbody" role="tabpanel" id={`${id}-p`} aria-labelledby={`${id}-${tab}`}>
-        {tab === "files" ? <Files /> : <RuleList />}
-        <p className="wl-muted in-doc">
-          {t("자세한 순서는", "Full steps are in the")}{" "}
-          <a href={DOCS_URL} target="_blank" rel="noreferrer">
-            {t("스튜디오 문서", "studio docs")}
-          </a>
-          {t("에 있어요.", ".")}
-        </p>
+      <div className="in-tabhead">
+        <div className="in-tabs" role="tablist" aria-label={t("설치 안내", "Install guide")}>
+          {tabsOf(t).map((x) => (
+            <button key={x.value} type="button" role="tab" id={`${id}-${x.value}`} aria-selected={tab === x.value} aria-controls={`${id}-p`} tabIndex={tab === x.value ? 0 : -1} onClick={() => onTab(x.value)}>
+              {x.label}
+            </button>
+          ))}
+        </div>
       </div>
+      <div className="in-tabbody" role="tabpanel" id={`${id}-p`} aria-labelledby={`${id}-${tab}`}>
+        {tab === "files" ? <Files /> : <RuleList />}
+      </div>
+      <p className="in-doc">
+        {t("자세한 순서는", "Full steps are in the")}{" "}
+        <a href={DOCS_URL} target="_blank" rel="noreferrer">
+          {t("스튜디오 문서", "studio docs")}
+        </a>
+        {t("에 있어요.", ".")}
+      </p>
     </>
   );
 }
@@ -256,44 +265,44 @@ function Files() {
   const t = useT();
   const lang = useLang();
   return (
-    <div className="wl-pad">
-      <div className="wl-line">
-        <b>{t("스타터 안 파일", "Files in the starter")}</b>
-        <span className="wl-n tabular">{STARTER_FILES.length}{t("개", "")}</span>
+    <>
+      <div className="in-sh">
+        <span>{t("스타터 안 파일", "Files in the starter")}</span>
+        <span className="tabular">{STARTER_FILES.length}{t("개", "")}</span>
       </div>
-      <ul className="wl-list-plain">
+      <ul>
         {STARTER_FILES.map((f) => (
           <li key={f.path} className="in-item">
             <span className="in-item-h">
               <code>{f.path}</code>
-              <span className="wl-n tabular">{fmtSize(f.size)}</span>
+              <span className="in-sz tabular">{fmtSize(f.size)}</span>
             </span>
             <small>{roleOf(f, lang)}</small>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
 function RuleList() {
   const t = useT();
   return (
-    <div className="wl-pad">
-      <div className="wl-line">
-        <b>{t("검사하는 규칙", "Rules checked")}</b>
-        <span className="wl-n tabular">{RULES.length}{t("개", "")}</span>
+    <>
+      <div className="in-sh">
+        <span>{t("검사하는 규칙", "Rules checked")}</span>
+        <span className="tabular">{RULES.length}{t("개", "")}</span>
       </div>
-      <ul className="wl-list-plain">
+      <ul>
         {RULES.map((r) => (
           <li key={r.id} className="in-item">
             <span className="in-item-h">
-              <b>{r.title}</b>
+              <b className="in-rt">{r.title}</b>
             </span>
             <small>{plain(r.summary)}</small>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }

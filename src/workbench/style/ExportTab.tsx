@@ -66,7 +66,7 @@ export function ExportTab() {
           {flash === kind ? <CheckIcon /> : <CopyIcon />}
           {flash === kind ? t("복사됨", "Copied") : t("복사", "Copy")}
         </button>
-        <button type="button" className="wb-btn" onClick={download}>
+        <button type="button" className="wb-btn is-primary" onClick={download}>
           {t("파일 받기", "Download file")}
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { TokenProvider } from "@/tokens/store";
 import { activePreset, sameDials, type Dials } from "@/tokens/engine";
 import { useTokens } from "@/tokens/useTokens";
@@ -11,7 +11,7 @@ import { presetName } from "../labels";
 import type { Lane } from "../routes";
 import { BOARD_KEY } from "./boardKey";
 import { ExportTab } from "./ExportTab";
-import { PresetsPanel } from "./PresetsPanel";
+import { PresetRail, TrailBar } from "./PresetsPanel";
 import { TokensTab } from "./TokensTab";
 import { follow, startTrail, type Trail } from "./trail";
 import "../library/library.css";
@@ -35,7 +35,7 @@ function Inner({ lane }: { lane: Lane }) {
   const { dials, set, tokens, undo, redo } = useTokens();
   const [tab, setTab] = useState<Tab>("dial");
   const [picked, setPicked] = useState(false);
-  const [jump, setJump] = useState({ pane: 2, n: 0 });
+  const [jump, setJump] = useState({ pane: 1, n: 1 });
   const first = useRef(dials);
   const [trail, setTrail] = useState<Trail>(() => startTrail(dials));
   const id = "st-tabs";
@@ -61,7 +61,7 @@ function Inner({ lane }: { lane: Lane }) {
   const status = (
     <>
       <span className="wb-it">
-        <i className="wb-dot wl-ok" />
+        <i className="wb-dot" />
         {t("저장됨", "Saved")}
       </span>
       <span className="wb-it wb-sep">{preset ? presetName(lang, preset.slug, preset.name) : t("직접 조정함", "Custom")}</span>
@@ -78,8 +78,13 @@ function Inner({ lane }: { lane: Lane }) {
       jump={jump}
       status={status}
       panes={[
-        <PresetsPanel key="p" trail={trail} onJump={go} onPicked={() => setPicked(true)} />,
-        <StagePanel key="s" fixed={BOARD_KEY} heading={t("미리보기", "Preview")} title={t("다이얼 결과", "Dial result")} sub={preset ? presetName(lang, preset.slug, preset.name) : t("직접 조정", "Custom")} dials={dials} onTheme={(theme: Dials["theme"]) => set({ theme })} onSelect={() => undefined} />,
+        // 두 칸 배치라 첫 판은 비워 두고 css 로 감춰요. 처음에 미리보기 판이 열리게 jump 를 1 로 시작해요
+        <Fragment key="p" />,
+        <Fragment key="s">
+          <PresetRail onPicked={() => setPicked(true)} />
+          <StagePanel fixed={BOARD_KEY} head={<h2 className="wb-ph">{t("미리보기", "Preview")}<span className="st-sub">{preset ? presetName(lang, preset.slug, preset.name) : t("직접 조정", "Custom")}</span></h2>} dials={dials} onTheme={(theme: Dials["theme"]) => set({ theme })} onSelect={() => undefined} />
+          <TrailBar trail={trail} onJump={go} />
+        </Fragment>,
         <RightPane key="r" id={id} tab={tab} onTab={setTab} />,
       ]}
     />

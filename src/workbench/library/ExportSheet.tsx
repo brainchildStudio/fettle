@@ -62,7 +62,7 @@ export function ExportSheet({ dials, onClose, onDone }: Props) {
 
   return (
     <div className="wl-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="wl-dialog" role="dialog" aria-modal="true" aria-labelledby="wl-export-t" ref={box}>
+      <div className="wl-dialog wb" role="dialog" aria-modal="true" aria-labelledby="wl-export-t" ref={box}>
         <div className="wl-dialog-h">
           <h2 id="wl-export-t">{t("토큰 내보내기", "Export tokens")}</h2>
           <button type="button" className="wl-icon" onClick={onClose} aria-label={t("닫기", "Close")}>
