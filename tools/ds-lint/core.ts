@@ -3,6 +3,7 @@
 import { presetRules } from "../../rules/presets.ts";
 import { RULE_BY_ID } from "../../rules/rules.ts";
 import { scanCss } from "./css.ts";
+import { host } from "./host.ts";
 import { EM_DASH, emDashEdit } from "./detect.ts";
 import { scanHtml } from "./html.ts";
 import { useProfile } from "./palette.ts";
@@ -61,14 +62,64 @@ export function ruleOn(id: string, cfg: LintConfig): boolean {
 }
 
 const scoped = new WeakMap<LintConfig, Map<TokenScope, LintConfig>>();
+const headerScopes = new WeakMap<LintConfig, Map<string, TokenScope | null>>();
 
-/** 파일에서 가장 가까운 토큰 한 벌(tokenScopes)을 덮어쓴 설정. 해당하는 폴더가 없으면 cfg 그대로예요.
- * 같은 폴더는 늘 같은 객체를 돌려줘요(프로필 캐시가 설정 객체 단위라서) */
-export function scopedConfig(file: string, cfg: LintConfig): LintConfig {
-  let best: TokenScope | undefined;
-  for (const s of cfg.tokenScopes ?? []) {
-    if ((file === s.dir || file.startsWith(`${s.dir}/`)) && (!best || s.dir.length > best.dir.length)) best = s;
+/** 파일 머리의 주석에서 `ds-tokens: 경로` 를 찾는다. 코드가 시작하기 전의 주석만 봐요(디렉티브 문자열은 건너뜀) */
+export function headerTokensPath(text: string): string | null {
+  let inBlock = false;
+  let n = 0;
+  for (const raw of text.split("\n")) {
+    if (++n > 30) break;
+    const line = raw.trim();
+    if (!inBlock && (line === "" || /^["']use [\w ]+["'];?$/.test(line))) continue;
+    if (!inBlock && line.startsWith("/*")) inBlock = true;
+    if (!inBlock && !line.startsWith("//") && !line.startsWith("<!--")) break;
+    const m = line.match(/ds-tokens:\s*([^\s*]+)/);
+    if (m && !m[1].startsWith("-->")) return m[1];
+    if (inBlock && line.includes("*/")) inBlock = false;
   }
+  return null;
+}
+
+/** 머리말 경로를 검사 루트 기준 경로로. ./ 와 ../ 로 시작하면 파일이 있는 폴더 기준이에요 */
+function resolveHeaderPath(file: string, p: string): string {
+  if (!p.startsWith("./") && !p.startsWith("../")) return p.replace(/^\//, "");
+  const parts = file.split("/").slice(0, -1);
+  for (const seg of p.split("/")) {
+    if (seg === "." || seg === "") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+/** 파일이 쓸 토큰 한 벌을 고른다. 순서: 머리말 주석 `ds-tokens: 경로`, 파일 글롭(files), 가장 깊은 폴더(dir). 없으면 undefined */
+function scopeOf(file: string, cfg: LintConfig, text?: string): TokenScope | undefined {
+  if (text && host.scopeFromFiles) {
+    const hdr = headerTokensPath(text);
+    if (hdr) {
+      const path = resolveHeaderPath(file, hdr);
+      const cache = headerScopes.get(cfg) ?? new Map<string, TokenScope | null>();
+      headerScopes.set(cfg, cache);
+      if (!cache.has(path)) cache.set(path, host.scopeFromFiles([path], cfg.root ?? "."));
+      const hit = cache.get(path);
+      if (hit) return hit;
+    }
+  }
+  const scopes = cfg.tokenScopes ?? [];
+  const byFile = scopes.find((s) => s.files && matchesAny(file, s.files));
+  if (byFile) return byFile;
+  let best: TokenScope | undefined;
+  for (const s of scopes) {
+    if (s.dir !== undefined && (file === s.dir || file.startsWith(`${s.dir}/`)) && (!best || s.dir.length > best.dir!.length)) best = s;
+  }
+  return best;
+}
+
+/** 파일에서 가장 가까운 토큰 한 벌(tokenScopes, 머리말 주석)을 덮어쓴 설정. 해당하는 게 없으면 cfg 그대로예요.
+ * 같은 한 벌은 늘 같은 객체를 돌려줘요(프로필 캐시가 설정 객체 단위라서) */
+export function scopedConfig(file: string, cfg: LintConfig, text?: string): LintConfig {
+  const best = scopeOf(file, cfg, text);
   if (!best) return cfg;
   const byScope = scoped.get(cfg) ?? new Map<TokenScope, LintConfig>();
   scoped.set(cfg, byScope);
@@ -78,7 +129,7 @@ export function scopedConfig(file: string, cfg: LintConfig): LintConfig {
   const next: LintConfig = {
     ...rest,
     tokensCss: best.tokensCss,
-    baseline: best.baseline,
+    baseline: best.baseline ?? cfg.baseline,
     tokenTheme: best.tokenTheme,
     typeScale: best.typeScale,
     typeTokens: best.typeTokens,
@@ -90,8 +141,8 @@ export function scopedConfig(file: string, cfg: LintConfig): LintConfig {
 }
 
 /** 소스 문자열 하나를 검사한다. file 은 확장자와 보고용 이름으로만 쓴다. */
-export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG): Violation[] {
-  cfg = scopedConfig(file, cfg);
+export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG, blocked: Set<string> = new Set()): Violation[] {
+  cfg = scopedConfig(file, cfg, text);
   useProfile(profileFor(cfg));
   const ext = /\.[^./\\]*$/.exec(file)?.[0] ?? "";
   const raw: RawHit[] = [];
@@ -122,6 +173,8 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
     (raw[raw.length - 1] as RawHit & { editStart?: number; editEnd?: number }).editEnd = e.end;
   }
 
+  demoteMerges(raw, blocked);
+
   const at = lineIndex(text);
   const out: Violation[] = [];
   const seen = new Set<string>();
@@ -147,6 +200,7 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
       message: h.message,
       how: h.how,
       ...(h.messageEn ? { messageEn: h.messageEn, howEn: h.howEn } : {}),
+      ...(h.suggest ? { suggest: true } : {}),
       fix: !suppressed && !(plainJs && h.ruleId === "color/token-only") && h.replacement !== undefined && rule.fix !== "manual" && rule.fix !== "suggest" ? { start: ex.editStart ?? h.start, end: ex.editEnd ?? h.end, text: h.replacement } : undefined,
       snippet: text.slice(h.start, Math.min(h.end, h.start + 60)).replace(/\s+/g, " "),
       ...(suppressed ? { suppressed: true } : {}),
@@ -155,11 +209,39 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
   return out.sort((a, b) => a.line - b.line || a.col - b.col || a.ruleId.localeCompare(b.ruleId));
 }
 
+/** 같은 파일에서 서로 다른 색 둘 이상이 한 토큰으로 모이면, 원래 색과 거의 같지 않은 쪽은 자동 수정에서 빼요.
+ * 합치면 두 색의 차이가 사라지기 때문이에요. blocked 는 fixSource 가 반복 사이에 들고 가요(먼저 바뀐 쪽이 사라져도 판단이 남게) */
+function demoteMerges(raw: RawHit[], blocked: Set<string>) {
+  const byTo = new Map<string, Set<string>>();
+  for (const h of raw) {
+    if (h.replacement === undefined || !h.colorTo || !h.colorFrom) continue;
+    (byTo.get(h.colorTo) ?? byTo.set(h.colorTo, new Set()).get(h.colorTo)!).add(h.colorFrom);
+  }
+  for (const [to, froms] of byTo) if (froms.size > 1) for (const f of froms) blocked.add(`${to}|${f}`);
+  for (const h of raw) {
+    if (h.replacement === undefined || !h.colorTo || !h.colorFrom || h.exact) continue;
+    if (!blocked.has(`${h.colorTo}|${h.colorFrom}`)) continue;
+    const others = [...(byTo.get(h.colorTo) ?? [])].filter((c) => c !== h.colorFrom);
+    h.replacement = undefined;
+    h.suggest = true;
+    h.how += ` 같은 파일의 다른 색${others.length ? `(${others.join(", ")})` : ""}도 이 토큰으로 모여서 자동으로 바꾸지 않아요.`;
+    if (h.howEn) h.howEn += ` Another color in this file${others.length ? ` (${others.join(", ")})` : ""} also maps to this token, so it is not changed automatically.`;
+  }
+}
+
 function scanCommentsOnly(text: string) {
   const sup = { file: new Set<string>(), lines: new Map<number, Set<string>>() };
   const m = text.match(/ds-allow-file\s+([\w/,-]+)/);
   if (m) m[1].split(",").forEach((x) => sup.file.add(x));
   return sup;
+}
+
+/** 위반 한 줄 끝에 붙는 꼬리표: 자동으로 고쳐지는지, 직접 고쳐야 하는지, 바꿀 값만 제안하는지 */
+export function fixLabel(v: Violation): string {
+  const mode = RULE_BY_ID[v.ruleId]?.fix;
+  if (v.fix) return "[자동 수정]";
+  if (mode === "manual") return "[직접 고침]";
+  return v.suggest || mode === "suggest" ? "[제안만]" : "";
 }
 
 /** 겹치지 않는 수정만 모아 뒤에서부터 적용한다 */
@@ -185,14 +267,15 @@ export function applyFixes(text: string, violations: Violation[]): { text: strin
 export function fixSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG): { text: string; applied: Violation[]; remaining: Violation[] } {
   let cur = text;
   const applied: Violation[] = [];
+  const blocked = new Set<string>();
   for (let i = 0; i < 4; i++) {
-    const vs = lintSource(file, cur, cfg);
+    const vs = lintSource(file, cur, cfg, blocked);
     const r = applyFixes(cur, vs);
     if (r.applied.length === 0) break;
     cur = r.text;
     applied.push(...r.applied);
   }
-  return { text: cur, applied, remaining: lintSource(file, cur, cfg) };
+  return { text: cur, applied, remaining: lintSource(file, cur, cfg, blocked) };
 }
 
 export function summarize(all: Violation[]) {

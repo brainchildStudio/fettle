@@ -33,7 +33,7 @@ describe("core 는 Node 없이 돈다", () => {
     expect(typeof fixSource).toBe("function");
     expect(typeof summarize).toBe("function");
     expect(designScore(1, 1)).toBe(93);
-    expect(DEFAULT_CONFIG.maxColorDistance).toBe(0.14);
+    expect(DEFAULT_CONFIG.maxColorDistance).toBe(0.05);
   });
 
   it("tokenVars 로 토큰을 값으로 받는다(파일을 읽지 않는다)", () => {
@@ -62,6 +62,8 @@ describe("HTML 검사", () => {
 
   it("<style> 블록, style 속성, class 속성, 긴 줄표를 찾고 위치가 원문 기준이다", () => {
     for (const v of vs) {
+      // 색이 토큰과 멀면 알리기만 하고 고칠 위치를 주지 않는다
+      if (v.ruleId === "color/token-only" && !v.fix) continue;
       expect(v.fix, `${v.ruleId} ${v.snippet}`).toBeDefined();
       // 긴 줄표 수정은 앞뒤 공백까지 바꾸므로 그 글자가 범위 안에 들어 있는지만 본다
       expect(html.slice(v.fix!.start, v.fix!.end)).toContain(v.ruleId === "copy/no-emdash" ? "—" : v.snippet!);
@@ -81,12 +83,12 @@ describe("HTML 검사", () => {
     expect(vs.some((v) => v.line === 10 || v.line === 11)).toBe(false);
   });
 
-  it("자동 수정이 원문 위치에 맞게 적용되고 남는 위반이 없다", () => {
+  it("자동 수정이 원문 위치에 맞게 적용되고, 색이 먼 것은 제안으로 남는다", () => {
     const r = fixSource("a.html", html);
-    expect(r.remaining).toHaveLength(0);
-    expect(r.text).toContain('style="padding: 8px; color: var(--text-muted)">송금, 확인</p>');
+    expect(r.remaining.map((v) => v.snippet).sort()).toEqual(["#123456", "#ff0000"]);
+    expect(r.text).toContain('style="padding: 8px; color: #123456">송금, 확인</p>');
     expect(r.text).toContain('class="p-2 text-[14px] bg-[var(--surface-canvas)]"');
-    expect(r.text).toContain("color: var(--trend-up-text); font-size: var(--text-xs);");
+    expect(r.text).toContain("color: #ff0000; font-size: var(--text-xs);");
     expect(r.text).toContain("background: #00ff00;");
     expect(r.text).toContain("<script>const s = '<p style=\"padding:7px\">';</script>");
   });

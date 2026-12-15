@@ -1,7 +1,7 @@
 // 앱 설정(ds-lint.config.json)에서 검사 기준(Profile)을 만든다. 하네스 자기 토큰 대신 그 앱의 토큰 CSS 를 기준으로 삼는다.
 import { host } from "./host.ts";
-import { DEFAULT_PROFILE, isHex, type Profile } from "./palette.ts";
-import { normalizeColors } from "./tokens-read.ts";
+import { DEFAULT_PROFILE, isHex, type Profile, type Role } from "./palette.ts";
+import { detectChannelSuffix, normalizeColors } from "./tokens-read.ts";
 import type { LintConfig } from "./types.ts";
 
 const cache = new WeakMap<LintConfig, Profile>();
@@ -22,6 +22,19 @@ function opaqueColorNames(vars: Record<string, string>, suffix?: string): string
   }
   return names;
 }
+
+// 설정(colorRoles)이 없으면 토큰 이름의 낱말(-로 나눈 조각)로 쓰임을 짐작해요. 예: --ink-2, --text-muted 는 글자, --card, --accent-bg 는 바탕, --line 은 선
+const NAME_ROLES: Record<Exclude<Role, "any">, Set<string>> = {
+  text: new Set(["text", "ink", "fg", "foreground"]),
+  bg: new Set(["bg", "background", "card", "paper", "surface", "soft", "canvas", "panel"]),
+  line: new Set(["line", "border", "divider", "stroke", "outline"]),
+};
+const rolesOfName = (name: string): Set<Exclude<Role, "any">> => {
+  const parts = name.replace(/^--(?:color-)?/, "").split(/[-_]/);
+  const out = new Set<Exclude<Role, "any">>();
+  for (const r of ["text", "bg", "line"] as const) if (parts.some((p) => NAME_ROLES[r].has(p))) out.add(r);
+  return out;
+};
 
 export function profileFor(cfg: LintConfig): Profile {
   const hit = cache.get(cfg);
@@ -48,15 +61,36 @@ function build(cfg: LintConfig, rawVars: Record<string, string> | undefined, raw
     scalePx: cfg.typeScale ? [...cfg.typeScale].sort((a, b) => a - b) : d.scalePx,
     typeToken: cfg.typeTokens ? Object.fromEntries(Object.entries(cfg.typeTokens).map(([px, name]) => [Number(px), `var(${name})`])) : cfg.typeScale ? {} : d.typeToken,
     channelSuffix: cfg.channelSuffix,
+    suggestDistance: Math.max(cfg.suggestColorDistance ?? d.suggestDistance, cfg.maxColorDistance),
+    // CSS 변수만 쓰는 프로젝트(css, config, design-md)는 Tailwind 클래스를 안내하지 않아요. 기준을 못 정한 기본 설정은 하네스 쪽이라 그대로 두고요
+    tailwind: !cfg.baseline || cfg.baseline.kind === "builtin" || cfg.baseline.kind === "tailwind" || cfg.baseline.kind === "tailwind-config",
   };
   if (!vars) return base;
 
   const theme = cfg.tokenTheme ?? "light";
   // 어두운 테마가 따로 있으면 두 테마를 다 재요. 어두운 값은 밝은 값 위에 덮어써요
   const both = dark && theme === "light";
-  const names = opaqueColorNames(vars, cfg.channelSuffix);
+  const channelSuffix = cfg.channelSuffix ?? detectChannelSuffix(vars);
+  const names = opaqueColorNames(vars, channelSuffix);
   const pick = (re?: string) => (re ? names.filter((n) => new RegExp(re).test(n)) : names);
   const nonEmpty = (xs: string[]) => (xs.length ? xs : names);
+  // 쓰임을 직접 적은 쪽은 그 이름만 보고, 안 적은 쪽은 이름으로 짐작해 맞는 묶음부터 봐요(맞는 이름, 어느 쓰임도 아닌 이름, 다른 쓰임의 이름)
+  const roleNames: Record<"text" | "bg" | "line", string[]> = { text: [], bg: [], line: [] };
+  const tiers: NonNullable<Profile["tiers"]> = {};
+  let inferred = false;
+  for (const r of ["text", "bg", "line"] as const) {
+    const re = cfg.colorRoles?.[r];
+    if (re) {
+      roleNames[r] = nonEmpty(pick(re));
+      continue;
+    }
+    inferred = true;
+    const own = names.filter((n) => rolesOfName(n).has(r));
+    const neutral = names.filter((n) => rolesOfName(n).size === 0);
+    const rest = names.filter((n) => rolesOfName(n).size > 0 && !rolesOfName(n).has(r));
+    roleNames[r] = own.length ? own : names;
+    tiers[r] = [own, neutral, rest].filter((t) => t.length);
+  }
   return {
     ...base,
     vars: both ? { light: vars, dark: { ...vars, ...dark } } : { [theme]: vars },
@@ -64,7 +98,10 @@ function build(cfg: LintConfig, rawVars: Record<string, string> | undefined, raw
     virtual: cfg.baseline?.kind === "design-md" || cfg.baseline?.kind === "tailwind-config",
     ...(cfg.baseline?.kind === "design-md" ? { virtualSource: "DESIGN.md 머리말의 colors", virtualFile: cfg.baseline.files[0] ?? "DESIGN.md" } : {}),
     ...(cfg.baseline?.kind === "tailwind-config" ? { virtualSource: `${cfg.baseline.files[0] ?? "tailwind.config"} 의 colors`, virtualFile: cfg.baseline.files[0] ?? "tailwind.config" } : {}),
-    roleVars: { text: nonEmpty(pick(cfg.colorRoles?.text)), bg: nonEmpty(pick(cfg.colorRoles?.bg)), line: nonEmpty(pick(cfg.colorRoles?.line)) },
+    roleVars: roleNames,
+    channelSuffix,
+    rolesInferred: inferred,
+    tiers: inferred ? tiers : undefined,
     custom: true,
   };
 }

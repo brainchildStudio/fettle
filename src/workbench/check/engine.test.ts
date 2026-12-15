@@ -10,12 +10,12 @@ host.parse = parseSync as never;
 const cfg = { tone: "haeyo" as const, off: [] as string[] };
 
 describe("검사 작업대 계산", () => {
-  it("예시 송금 확인 화면이 42 → 14 → 0 이에요", () => {
+  it("예시 송금 확인 화면이 42 → 18 → 0 이에요", () => {
     const b = check(core, EXAMPLES.before.text, cfg);
     expect(b.violations).toHaveLength(42);
     const f = fix(core, b.text, cfg);
     const a = check(core, f.text, cfg);
-    expect(a.violations).toHaveLength(14);
+    expect(a.violations).toHaveLength(18);
     expect(check(core, EXAMPLES.final.text, cfg).violations).toHaveLength(0);
   });
 

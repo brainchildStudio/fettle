@@ -22,6 +22,8 @@ export interface Violation {
   howEn?: string;
   /** --fix 가 적용할 수정. 없으면 직접 고쳐야 해요. */
   fix?: Edit;
+  /** 바꿀 값은 알지만 자동으로는 안 바꾸고 확인을 부탁하는 경우. 출력에 [제안만] 으로 보여요 */
+  suggest?: boolean;
   /** 잘린 원문 */
   snippet?: string;
   /** 주석 예외(ds-allow, ds-decor)로 건너뛴 위반. reportSuppressed 일 때만 나와요 */
@@ -40,13 +42,17 @@ export interface Baseline {
   help?: string;
 }
 
-/** 폴더마다 다른 토큰 한 벌. 한 레포에 토큰 파일이 둘 이상일 때, 파일에서 가장 가까운 쪽을 기준으로 삼아요 */
+/** 폴더나 파일마다 다른 토큰 한 벌. 한 레포에 토큰 파일이 둘 이상일 때, 파일에서 가장 가까운 쪽을 기준으로 삼아요.
+ * 파일 하나가 자기 토큰 파일을 고르는 방법은 셋이에요: 머리말 주석 `ds-tokens: 경로`(가장 먼저), `files` 글롭, `dir` 폴더 */
 export interface TokenScope {
   /** 검사 루트 기준 폴더 (예: "src/design"). 이 안의 파일에만 적용해요 */
-  dir: string;
-  /** 이 폴더의 토큰 CSS */
+  dir?: string;
+  /** 검사 루트 기준 파일 글롭 (예: ["src/legacy/**"]). 폴더보다 먼저 맞춰 봐요 */
+  files?: string[];
+  /** 이 폴더(파일)의 토큰 CSS */
   tokensCss: string[];
-  baseline: Baseline;
+  /** 안 적으면 loadConfig 가 읽어서 채워요 */
+  baseline?: Baseline;
   tokenTheme?: "light" | "dark";
   typeScale?: number[];
   typeTokens?: Record<string, string>;
@@ -61,8 +67,10 @@ export interface LintConfig {
   hookIgnore: string[];
   /** 컴포넌트의 눈에 보이는 높이(px). import 경로에 /ui/ 가 들어간 것만 */
   compHeights: Record<string, Record<string, number>>;
-  /** 이 거리(OKLab)를 넘으면 hex 를 토큰으로 자동 수정하지 않아요 */
+  /** 이 거리(OKLab) 안이고 색 계열이 같을 때만 hex 를 토큰으로 자동 수정해요 */
   maxColorDistance: number;
+  /** 자동 수정은 안 해도 가까운 토큰을 제안하는 거리의 끝(기본 0.10). 이 위는 달라 보여서 알리기만 해요 */
+  suggestColorDistance?: number;
   /** 켤 규칙 묶음(rules/presets.ts): ko, type, a11y, finance, brainchild. 기본은 색, 간격, 터치, 대비 넷만 */
   presets?: string[];
   /** auto(기본): 프로젝트의 토큰을 찾아 읽어요. builtin: 하네스 자기 토큰(하네스 레포와 작업대 시연용) */
@@ -119,5 +127,5 @@ export const DEFAULT_CONFIG: LintConfig = {
   ignore: ["**/node_modules/**", "src/tokens/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
   hookIgnore: ["fixtures/**"],
   compHeights: {},
-  maxColorDistance: 0.14,
+  maxColorDistance: 0.05,
 };

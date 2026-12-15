@@ -3,10 +3,10 @@
 // 토큰 CSS 가 둘 이상이면 가장 큰 쪽이 기본이고, 다른 쪽을 가져오는 폴더는 그 폴더에서만 따로 써요(tokenScopes).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import { readTokenSet } from "./node-host.ts";
+import { buildScope, readTokenSet } from "./node-host.ts";
 import { tailwindConfigColors } from "./tailwind-config.ts";
 import { defsOf } from "./token-exists.ts";
-import { colorToHex, deriveScales, designMdTokens, normalizeColors, type DerivedScales, type TokenSet } from "./tokens-read.ts";
+import { colorCount, deriveScales, describeTokens, designMdTokens, normalizeColors, type DerivedScales, type TokenSet } from "./tokens-read.ts";
 import type { Baseline, TokenScope } from "./types.ts";
 
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "public", "vendor", "storybook-static"]);
@@ -25,6 +25,8 @@ export interface Discovery {
   scales: DerivedScales;
   /** 기본과 다른 토큰 CSS 를 쓰는 폴더 */
   scopes?: TokenScope[];
+  /** 기준으로 고르지 않은 다른 토큰 CSS(검사 루트 기준). 하나라도 있으면 init 이 크게 알려요 */
+  candidates?: string[];
 }
 
 const rel = (root: string, abs: string) => relative(root, abs).split(sep).join("/");
@@ -60,19 +62,12 @@ function walk(root: string): { css: string[]; md: string[]; tw: string[] } {
   return { css, md, tw };
 }
 
-const colorCount = (vars: Record<string, string>) => Object.values(vars).filter((v) => colorToHex(v) !== null).length;
 const depthOf = (p: string) => p.split(sep).length;
-
-function describe(files: string[], set: TokenSet, kind: "css" | "tailwind" | "config", n: number): string {
-  const what = kind === "tailwind" ? "Tailwind @theme" : ":root 변수";
-  const dark = Object.keys(set.dark).length ? ", 어두운 테마 있음" : "";
-  return `기준: ${files.join(", ")} (${what}, 색 ${n}개${dark})`;
-}
 
 /** 설정이 직접 가리킨 토큰 CSS 를 설명한다 */
 export function describeConfigured(files: string[], root: string): Baseline {
   const set = readTokenSet(files, root);
-  return { kind: "config", files, line: describe(files, set, "config", colorCount(set.light)) };
+  return { kind: "config", files, line: describeTokens(files, set, "config", colorCount(set.light)) };
 }
 
 export const NO_BASELINE_HELP =
@@ -95,6 +90,7 @@ export function discoverBaseline(root: string): Discovery {
   const ranked = [...usable].sort((a, b) => score(b) - score(a) || Number(/token/i.test(rel(root, b.abs))) - Number(/token/i.test(rel(root, a.abs))) || byDepth(a.abs, b.abs));
   const picked = ranked.slice(0, 1);
   const others = ranked.slice(1, 3).map((r) => rel(root, r.abs));
+  const candidates = ranked.slice(1).map((r) => rel(root, r.abs));
   if (picked.length) {
     const files = picked.map((r) => rel(root, r.abs));
     const set = readTokenSet(files, root);
@@ -104,11 +100,12 @@ export function discoverBaseline(root: string): Discovery {
     const scopeNote = scopes.length ? ` · 폴더별 기준 ${scopes.map((s) => `${s.dir} -> ${s.tokensCss[0]}`).join(", ")}` : "";
     const otherNames = others.filter((o) => !scopes.some((s) => s.tokensCss[0] === o));
     return {
-      baseline: { kind, files, line: describe(files, set, kind, colorCount(set.light)) + scopeNote + (otherNames.length ? ` · 다른 후보 ${otherNames.join(", ")}` : "") },
+      baseline: { kind, files, line: describeTokens(files, set, kind, colorCount(set.light)) + scopeNote + (otherNames.length ? ` · 다른 후보 ${otherNames.join(", ")}` : "") },
       tokensCss: files,
       tokenTheme: set.scheme === "dark" && !Object.keys(set.dark).length ? "dark" : undefined,
       scales: deriveScales(light),
       ...(scopes.length ? { scopes } : {}),
+      ...(candidates.length ? { candidates } : {}),
     };
   }
 
@@ -188,20 +185,8 @@ function scopesFor(root: string, primary: string, others: Cand[]): TokenScope[] 
     if (targets.size !== 1 || dir === root) continue;
     const [abs] = [...targets];
     if (abs === primary) continue;
-    const file = rel(root, abs);
-    const set = readTokenSet([file], root);
-    const kind = set.themeVars > 0 ? "tailwind" : "css";
-    const scales = deriveScales(normalizeColors(set.light));
-    scopes.push({
-      dir: rel(root, dir),
-      tokensCss: [file],
-      baseline: { kind, files: [file], line: `${describe([file], set, kind, colorCount(set.light))} · ${rel(root, dir)} 안에서만` },
-      ...(set.scheme === "dark" && !Object.keys(set.dark).length ? { tokenTheme: "dark" as const } : {}),
-      ...(scales.typeScale ? { typeScale: scales.typeScale } : {}),
-      ...(scales.typeTokens ? { typeTokens: scales.typeTokens } : {}),
-      ...(scales.spaceStep !== undefined ? { spaceStep: scales.spaceStep } : {}),
-      ...(scales.spaceAllow ? { spaceAllow: scales.spaceAllow } : {}),
-    });
+    const sc = buildScope([rel(root, abs)], root, `${rel(root, dir)} 안에서만`);
+    if (sc) scopes.push({ ...sc, dir: rel(root, dir) });
   }
   return scopes;
 }

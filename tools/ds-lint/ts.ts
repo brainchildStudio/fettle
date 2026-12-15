@@ -1,8 +1,9 @@
 // TS, TSX 정적 검사. oxc 파서로 구문 트리를 만들어 JSX 속성, 스타일 객체, 문자열을 훑는다.
 import { parseSource } from "./host.ts";
 import { RULE_BY_ID } from "../../rules/rules.ts";
-import { P, TW_COLOR_VAR, worstContrast, suggestOnBg, normHex, type Role } from "./palette.ts";
-import { buttonNounFinding, classFindings, colorFinding, colorLiterals, haeyoFindings, hapsyoFindings, sizeFinding, spaceFindingsInValue, spaceMessage, SPACE_PROP, hasHangul, type Finding } from "./detect.ts";
+import { P, TW_COLOR_VAR, normHex, type Role } from "./palette.ts";
+import { contrastGuide, isLargeText, weightOf } from "./contrast-guide.ts";
+import { buttonNounFinding, classFindings, colorFinding, colorLiterals, haeyoFindings, hapsyoFindings, sizeFinding, spaceFindingsInValue, spaceMessage, SPACE_PROP, hasHangul, TOUCH_SCOPE_HINT, TOUCH_SCOPE_HINT_EN, TW_LINE_PX, TW_SIZE_PX, type Finding } from "./detect.ts";
 import { addComment, newSuppressions, type Suppressions } from "./suppress.ts";
 import type { LintConfig } from "./types.ts";
 
@@ -88,7 +89,15 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
 
   // ---- 문자열 한 조각 ----
   const onText = (value: string, base: number, safe: boolean, ctx: Ctx, kind: "string" | "jsx") => {
-    const fixable = (f: Finding): Finding => (safe && !(f.ruleId === "color/token-only" && ctx.key && !ctx.inStyle && !ctx.attr) ? f : { ...f, replacement: undefined });
+    // 자동 수정을 못 하는 자리면 replacement 를 떼요. 바꿀 토큰은 알고 있으니 제안만 남겨요(colorTo 가 있을 때)
+    const strip = (f: Finding): Finding => {
+      if (f.replacement === undefined) return f;
+      const { colorFrom: _a, colorTo: _b, ...rest } = f;
+      return { ...rest, replacement: undefined, suggest: f.colorTo !== undefined ? true : f.suggest };
+    };
+    // --x: #fff 같은 CSS 변수 값은 토큰을 정의하는 자리라서 var() 로 바꾸면 자기 자신을 가리킬 수 있어요
+    const defining = ctx.key?.startsWith("--") ?? false;
+    const fixable = (f: Finding): Finding => (safe && !defining && !(f.ruleId === "color/token-only" && ctx.key && !ctx.inStyle && !ctx.attr) ? f : strip(f));
     // Tailwind 클래스 안의 대괄호 값, 이름 단계
     if (value.length > 3) for (const f of classFindings(value, ctx.cls, cfg.maxColorDistance)) push(fixable(f), base);
     // 색 값을 직접 받는 자리
@@ -100,7 +109,7 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
         if (!forced && !(whole && hit.kind === "hex") && !(hit.kind === "fn")) continue;
         if (!forced && hit.kind === "hex" && !whole) continue;
         const gradient = /gradient\(/.test(value);
-        const f = colorFinding(hit, { role: forced ? roleOfKey(forced) : "any", maxDistance: cfg.maxColorDistance, wholeValue: whole, decorative: gradient || (!whole && !forced) || (forced !== null && !whole) });
+        const f = colorFinding(hit, { role: forced ? roleOfKey(forced) : "any", maxDistance: cfg.maxColorDistance, wholeValue: whole, decorative: gradient || (!whole && !forced) || (forced !== null && !whole), gradient });
         push(fixable(f), base);
       }
     }
@@ -192,6 +201,63 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
     return Math.max(h ?? 0, minH ?? 0);
   };
 
+  /** 글자 크기(px). Tailwind 이름·대괄호 값, style.fontSize 에서 읽어요 */
+  const fontPxOf = (tokens: string[], style: Map<string, N>): number | null => {
+    let px: number | null = null;
+    for (const t of tokens) {
+      if (t.includes(":")) continue;
+      const m = t.match(/^text-(?:(xs|sm|base|lg|xl|[2-9]xl)|\[(\d+(?:\.\d+)?)px\])$/);
+      if (m) px = m[1] ? TW_SIZE_PX[m[1]] : parseFloat(m[2]);
+    }
+    const sf = numOf(style.get("fontSize")) ?? (strOf(style.get("fontSize")) ? parseFloat(strOf(style.get("fontSize"))!) : null);
+    return sf !== null && !Number.isNaN(sf) ? sf : px;
+  };
+  const weightOfEl = (tokens: string[], style: Map<string, N>): number | null => {
+    let w: number | null = null;
+    for (const t of tokens) {
+      if (t.includes(":")) continue;
+      if (t === "font-bold") w = 700;
+      else if (t === "font-extrabold") w = 800;
+      else if (t === "font-black") w = 900;
+      else if (t === "font-semibold") w = 600;
+      else if (t === "font-medium") w = 500;
+    }
+    return weightOf(numOf(style.get("fontWeight")) ?? strOf(style.get("fontWeight"))) ?? w;
+  };
+
+  /** 높이를 안 적은 요소의 높이 어림: 위아래 안쪽 여백 + 글자 크기 × 줄 높이. 여백과 글자 크기를 둘 다 알 때만 */
+  const estimateHeightTw = (tokens: string[], style: Map<string, N>): number | null => {
+    let top: number | null = null;
+    let bottom: number | null = null;
+    let named: string | null = null;
+    let leading: number | null = null;
+    for (const t of tokens) {
+      if (t.includes(":")) continue;
+      let m = t.match(/^(p|py|pt|pb)-(.+)$/);
+      if (m) {
+        const px = twPx(m[2]);
+        if (px !== null) {
+          if (m[1] !== "pb") top = px;
+          if (m[1] !== "pt") bottom = px;
+        }
+      }
+      m = t.match(/^text-(xs|sm|base|lg|xl|[2-9]xl)$/);
+      if (m) named = m[1];
+      m = t.match(/^leading-(none|tight|snug|normal|relaxed|loose|\d+)$/);
+      if (m) leading = { none: 1, tight: 1.25, snug: 1.375, normal: 1.5, relaxed: 1.625, loose: 2 }[m[1]] ?? -parseFloat(m[1]) * 4;
+    }
+    const pt = numOf(style.get("paddingTop")) ?? numOf(style.get("padding"));
+    const pb = numOf(style.get("paddingBottom")) ?? numOf(style.get("padding"));
+    if (pt !== null) top = pt;
+    if (pb !== null) bottom = pb;
+    const fs = fontPxOf(tokens, style);
+    if ((top === null && bottom === null) || fs === null) return null;
+    const lh = numOf(style.get("lineHeight"));
+    // leading 이 음수면 px 로 정해진 줄 높이(leading-6 = 24px)
+    const line = lh !== null ? (lh < 8 ? fs * lh : lh) : leading !== null ? (leading < 0 ? -leading : fs * leading) : named ? TW_LINE_PX[named] : fs * 1.2;
+    return (top ?? 0) + (bottom ?? 0) + line;
+  };
+
   const colorOfTw = (tokens: string[], prefix: "text" | "bg"): string | null => {
     let out: string | null = null;
     for (const t of tokens) {
@@ -268,14 +334,20 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
     const hasHit = tokens.some((t) => t === "hit-44" || t === "hit-44-items");
     const pressable = intrinsic && (baseTag === "button" || baseTag === "a" || (role !== null && PRESS_ROLES.has(role)) || attrs.some((a) => a.type === "JSXAttribute" && ["onClick", "onPointerDown", "onMouseDown"].includes(nameOf(a.name) ?? "")));
     if (pressable && !hasHit && P.touchMinPx > 0) {
-      const h = heightOf(tokens, style);
-      if (h !== null && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `누르는 요소 <${tag}> 의 높이가 ${h}px 예요 (44px 미만)`, P.custom ? "높이를 44px 이상(`min-h-11`)으로 올리거나, 보이는 크기는 두고 누르는 영역만 44px 로 넓혀요" : "높이를 `min-h-11` 로 올리거나, 보이는 크기는 두고 `hit-44` 로 누르는 영역만 넓혀요", undefined, { messageEn: `Tap target <${tag}> is ${h}px tall (under 44px)`, howEn: P.custom ? "Raise the height to 44px or more (`min-h-11`), or keep the visible size and widen only the tap area to 44px" : "Raise the height to `min-h-11`, or keep the visible size and widen only the tap area with `hit-44`" });
+      const given = heightOf(tokens, style);
+      const est = given === null ? estimateHeightTw(tokens, style) : null;
+      const h = given ?? est;
+      if (h !== null && h < P.touchMinPx) {
+        const shown = `${est !== null ? "약 " : ""}${est !== null ? Math.round(h) : Math.round(h * 10) / 10}px`;
+        const tw = P.tailwind || tokens.some((t) => /^(h|min-h|size|p|px|py|pt|pb)-/.test(t));
+        pushAt("touch/min-44", open.start, open.end, `버튼 높이가 ${shown} 라 손가락으로 누르기 어려워요`, `${P.touchMinPx}px 이상으로 키우거나, 보이는 크기는 두고 ${P.custom ? "::after 로 누르는 영역만" : "`hit-44` 로 누르는 영역만"} ${P.touchMinPx}px 로 넓혀요.${tw ? " (`min-h-11`)" : ""} ${TOUCH_SCOPE_HINT}`, undefined, { messageEn: `The button is ${est !== null ? "about " : ""}${est !== null ? Math.round(h) : Math.round(h * 10) / 10}px tall, which is hard to press with a finger`, howEn: `Raise it to ${P.touchMinPx}px or more, or keep the visible size and widen only the tap area to ${P.touchMinPx}px${P.custom ? " with ::after" : " with `hit-44`"}.${tw ? " (`min-h-11`)" : ""} ${TOUCH_SCOPE_HINT_EN}` });
+      }
     }
     const src = imports.get(tag.split(".")[0]);
     if (src && src.includes("/ui/") && cfg.compHeights[tag] && !hasHit) {
       const sizeAttr = strOf(attrByName("size")?.value) ?? "default";
       const h = cfg.compHeights[tag][sizeAttr] ?? cfg.compHeights[tag].default;
-      if (h !== undefined && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `${tag}(size=${sizeAttr}) 의 눈에 보이는 높이가 ${h}px 예요 (44px 미만)`, P.custom ? "누르는 영역을 44px 로 넓혀요" : `\`hit-44\` 를 className 에 더해 누르는 영역을 44px 로 넓혀요`, undefined, { messageEn: `The visible height of ${tag}(size=${sizeAttr}) is ${h}px (under 44px)`, howEn: P.custom ? "Widen the tap area to 44px" : "Add `hit-44` to className to widen the tap area to 44px" });
+      if (h !== undefined && h < P.touchMinPx) pushAt("touch/min-44", open.start, open.end, `${tag}(size=${sizeAttr}) 의 눈에 보이는 높이가 ${h}px 라 손가락으로 누르기 어려워요`, `${P.custom ? "누르는 영역을 44px 로 넓혀요." : "`hit-44` 를 className 에 더해 누르는 영역을 44px 로 넓혀요."} ${TOUCH_SCOPE_HINT}`, undefined, { messageEn: `The visible height of ${tag}(size=${sizeAttr}) is ${h}px (under 44px)`, howEn: `${P.custom ? "Widen the tap area to 44px." : "Add `hit-44` to className to widen the tap area to 44px."} ${TOUCH_SCOPE_HINT_EN}` });
     }
 
     // a11y/label
@@ -298,11 +370,11 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
     if (fgExpr) {
       const isLiteral = (e: string) => normHex(e) !== null;
       const bgs = bgExpr ? [bgExpr] : isLiteral(fgExpr) ? ["var(--surface-raised)", "var(--surface-canvas)"] : [];
+      const large = isLargeText(fontPxOf(tokens, style), weightOfEl(tokens, style));
       for (const bg of bgs) {
-        const w = worstContrast(fgExpr, bg);
-        if (w && w.ratio < 4.5) {
-          const sug = suggestOnBg(w.fg, w.bg);
-          pushAt("contrast/aa", open.start, open.end, `글자 ${fgExpr} 와 바탕 ${bg} 의 대비가 ${w.ratio.toFixed(2)}:1 이에요 (${w.theme === "dark" ? "어두운" : "밝은"} 모드, 기준 4.5:1)`, `글자를 ${sug} 쯤으로 바꾸거나 토큰(--text-muted 등)을 써요`, undefined, { messageEn: `Text ${fgExpr} on background ${bg} has a contrast of ${w.ratio.toFixed(2)}:1 (${w.theme === "dark" ? "dark" : "light"} mode, needs 4.5:1)`, howEn: `Change the text to about ${sug}, or use a token such as --text-muted` });
+        const g = contrastGuide(fgExpr, bg, large);
+        if (g) {
+          pushAt("contrast/aa", open.start, open.end, g.message, g.how, undefined, { messageEn: g.messageEn, howEn: g.howEn });
           break;
         }
       }

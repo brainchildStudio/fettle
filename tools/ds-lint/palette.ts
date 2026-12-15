@@ -41,6 +41,14 @@ export interface Profile {
   channelSuffix?: string;
   /** 앱 토큰을 쓰는지 */
   custom: boolean;
+  /** 자동 수정은 못 해도 가까운 토큰으로 제안은 하는 색 거리의 끝. 이 위는 알리기만 해요 */
+  suggestDistance: number;
+  /** 쓰임(글자, 바탕, 선)을 설정이 아니라 토큰 이름으로 짐작했는지. 짐작이면 쓰임에 맞는 토큰을 먼저 보고, 안 맞으면 넓혀요 */
+  rolesInferred: boolean;
+  /** 쓰임별로 볼 토큰 묶음 순서(맞는 이름, 이름 없는 것, 다른 쓰임의 이름). rolesInferred 일 때만 있어요 */
+  tiers?: Partial<Record<Role, string[][]>>;
+  /** Tailwind 를 쓰는 프로젝트인지. 안내에 min-h-11 같은 클래스를 말해도 되는지 정해요 */
+  tailwind: boolean;
   /** 토큰 이름이 실제 CSS 변수가 아니에요(DESIGN.md 머리말에서만 읽음). 자동 수정은 하지 않고 이름만 알려요 */
   virtual?: boolean;
   /** virtual 일 때 어디서 읽었는지(안내 글에 써요). 예: "DESIGN.md 머리말의 colors" */
@@ -67,6 +75,10 @@ export const DEFAULT_PROFILE: Profile = {
   spaceStep: 4,
   spaceAllow: [],
   custom: false,
+  suggestDistance: 0.1,
+  rolesInferred: false,
+  tiers: undefined,
+  tailwind: true,
 };
 
 export const P: Profile = { ...DEFAULT_PROFILE };
@@ -172,19 +184,41 @@ export function colorDistance(a: string, b: string): number {
   return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
 }
 
-/** 쓰임에 맞는 토큰 중 가장 가까운 것 (밝은 테마 값 기준) */
-export function nearestToken(hex: string, role: Role, accept?: (name: string) => boolean): { name: string; value: string; distance: number } | null {
+// 채도가 이만큼 넘는 색은 색상(hue)도 견줘요. 회색에 가까운 색은 색상이 불안정해서 거리만 봐요
+const SATURATED = 0.03;
+const TINTED = 0.015;
+const HUE_GAP_MAX = 15;
+
+/** 두 색이 같은 계열인지. 채도 있는 색은 색상 차이가 15도 이내여야 해요(자동 수정 판단용) */
+export function sameFamily(a: string, b: string): boolean {
+  const x = hexToOklch(a);
+  const y = hexToOklch(b);
+  if (Math.max(x.c, y.c) < SATURATED) return true;
+  if (Math.min(x.c, y.c) < TINTED) return false;
+  const gap = Math.abs(x.h - y.h) % 360;
+  return Math.min(gap, 360 - gap) <= HUE_GAP_MAX;
+}
+
+/** 쓰임에 맞는 토큰 중 가장 가까운 것 (밝은 테마 값 기준).
+ * 쓰임을 이름으로 짐작한 경우(P.tiers)는 맞는 이름 먼저, 이름 없는 것, 다른 쓰임 순으로 봐요. 앞 묶음에서 autoMax 안, 같은 색 계열인 것이 나오면 거기서 끝내고, 없으면 전체에서 가장 가까운 것이에요 */
+export function nearestToken(hex: string, role: Role, accept?: (name: string) => boolean, autoMax?: number): { name: string; value: string; distance: number } | null {
   const norm = normHex(hex);
   if (!norm) return null;
-  let best: { name: string; value: string; distance: number } | null = null;
-  for (const name of roleVars(role)) {
-    if (accept && !accept(name)) continue;
-    const value = resolveVar(name, P.themes[0]);
-    if (!value) continue;
-    const distance = colorDistance(norm, value);
-    if (!best || distance < best.distance) best = { name, value, distance };
+  let overall: { name: string; value: string; distance: number } | null = null;
+  for (const names of P.tiers?.[role] ?? [roleVars(role)]) {
+    let best: { name: string; value: string; distance: number } | null = null;
+    for (const name of names) {
+      if (accept && !accept(name)) continue;
+      const value = resolveVar(name, P.themes[0]);
+      if (!value) continue;
+      const distance = colorDistance(norm, value);
+      if (!best || distance < best.distance) best = { name, value, distance };
+    }
+    if (!best) continue;
+    if (autoMax !== undefined && best.distance <= autoMax && sameFamily(norm, best.value)) return best;
+    if (!overall || best.distance < overall.distance) overall = best;
   }
-  return best;
+  return overall;
 }
 
 /** 두 색의 대비를 밝은·어두운 테마 양쪽에서 잰다. 최악의 값을 돌려준다. */

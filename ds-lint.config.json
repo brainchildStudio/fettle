@@ -5,6 +5,5 @@
   "ignore": ["**/node_modules/**", "src/tokens/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
   "hookIgnore": ["fixtures/**"],
   "compHeights": {},
-  "maxColorDistance": 0.14,
   "tokenAllow": ["--radius", "--glow-angle", "--beam-*", "--_track", "--sc-r-*", "--wb-*"]
 }

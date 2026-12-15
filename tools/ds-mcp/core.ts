@@ -42,7 +42,7 @@ export function getTokens(dials: Record<string, unknown> = {}, prefix?: string) 
       count: Object.keys(vars).length,
       vars,
       ...(Object.keys(dark).length ? { dark } : {}),
-      ...(c.tokenScopes?.length ? { scopes: c.tokenScopes.map((s) => ({ dir: s.dir, files: s.tokensCss })) } : {}),
+      ...(c.tokenScopes?.length ? { scopes: c.tokenScopes.map((s) => ({ ...(s.dir !== undefined ? { dir: s.dir } : {}), ...(s.files ? { globs: s.files } : {}), files: s.tokensCss })) } : {}),
     };
   }
   const t = buildTokens(d);

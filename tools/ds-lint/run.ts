@@ -3,8 +3,7 @@
 //   --root: 다른 폴더(앱)를 검사해요. 경로와 설정 안의 경로가 그 폴더 기준이에요.
 //   --config: 앱 레포 밖에 둔 설정 파일을 써요. --suppressed: 주석 예외로 건너뛴 위반도 세요.
 import { resolve } from "node:path";
-import { RULE_BY_ID } from "../../rules/rules.ts";
-import { fixPaths, lintPaths, loadConfig, summarize, type Violation } from "./lint.ts";
+import { fixLabel, fixPaths, lintPaths, loadConfig, summarize, type Violation } from "./lint.ts";
 
 /** 명령줄 인자(경로, 옵션)를 받아 검사하고 종료 코드를 돌려 준다. CLI 와 fettle lint 가 같이 써요 */
 export function runLintCli(args: string[]): number {
@@ -35,7 +34,7 @@ export function runLintCli(args: string[]): number {
       }
       const tag = v.severity === "error" ? "error" : "warn ";
       console.log(`  ${String(v.line).padStart(4)}:${String(v.col).padEnd(3)} ${tag}  ${v.ruleId.padEnd(18)} ${v.message}`);
-      console.log(`  ${" ".repeat(9)}  -> ${v.how}${v.fix ? "  [자동 수정]" : RULE_BY_ID[v.ruleId].fix === "manual" ? "  [직접 고침]" : v.fix === undefined && RULE_BY_ID[v.ruleId].fix !== "auto" ? "  [제안만]" : ""}`);
+      console.log(`  ${" ".repeat(9)}  -> ${v.how}${fixLabel(v) ? `  ${fixLabel(v)}` : ""}`);
     }
   }
 
@@ -72,7 +71,7 @@ export function runLintCli(args: string[]): number {
   } else {
     baselineText();
     printText(vs.filter((v) => !v.suppressed));
-    console.log(s.violations ? `\n위반 ${s.violations}건 (error ${s.errors}, warn ${s.warnings}), 자동 수정 가능 ${s.fixable}건 · 검사한 파일 ${r.files}개` : `위반 없음 · 검사한 파일 ${r.files}개`);
+    console.log(s.violations ? `\n위반 ${s.violations}건 (오류 ${s.errors}, 경고 ${s.warnings}), 자동 수정 가능 ${s.fixable}건 · 검사한 파일 ${r.files}개` : `위반 없음 · 검사한 파일 ${r.files}개`);
   }
   return s.violations ? 1 : 0;
 }

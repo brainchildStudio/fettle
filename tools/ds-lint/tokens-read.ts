@@ -230,3 +230,32 @@ export function designMdTokens(md: string): DesignMdTokens | null {
   if (!scales.typeScale) delete scales.typeScale;
   return { vars, scales };
 }
+
+/** 색으로 읽히는 변수 수 */
+export const colorCount = (vars: Record<string, string>) => Object.values(vars).filter((v) => colorToHex(v) !== null).length;
+
+/** 기준 한 줄 설명: 파일, 종류, 색 개수, 어두운 테마 */
+export function describeTokens(files: string[], set: TokenSet, kind: "css" | "tailwind" | "config", n: number): string {
+  const what = kind === "tailwind" ? "Tailwind @theme" : ":root 변수";
+  const dark = Object.keys(set.dark).length ? ", 어두운 테마 있음" : "";
+  return `기준: ${files.join(", ")} (${what}, 색 ${n}개${dark})`;
+}
+
+/** `--ink-rgb: 16 19 26` 처럼 색 변수(--ink)와 같은 색을 채널 세 개로 적어 둔 변수를 찾아 이름 꼬리(-rgb)를 돌려줘요. 없으면 undefined */
+export function detectChannelSuffix(vars: Record<string, string>): string | undefined {
+  const counts = new Map<string, number>();
+  for (const [name, raw] of Object.entries(vars)) {
+    const m = raw.trim().match(/^(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})$/);
+    if (!m) continue;
+    const want = `#${[m[1], m[2], m[3]].map((n) => Math.min(255, Number(n)).toString(16).padStart(2, "0")).join("")}`;
+    for (const [base, value] of Object.entries(vars)) {
+      if (base === name || !name.startsWith(base)) continue;
+      const suffix = name.slice(base.length);
+      if (!/^[-_][a-z]+$/i.test(suffix)) continue;
+      if (colorToHex(value)?.toLowerCase() === want) counts.set(suffix, (counts.get(suffix) ?? 0) + 1);
+    }
+  }
+  let best: string | undefined;
+  for (const [suffix, n] of counts) if (!best || n > counts.get(best)!) best = suffix;
+  return best;
+}

@@ -1,7 +1,7 @@
 // 문자열 한 조각에서 규칙 위반을 찾는 순수 함수 모음. TSX, CSS 검사기가 함께 쓴다.
 // 반환하는 start, end 는 넘긴 문자열 안의 위치예요. 호출한 쪽이 원본 위치를 더해요.
 import { BUTTON_NOUN, HAEYO_HINT, HAPSYO_HINT } from "../../rules/rules.ts";
-import { P, isHex, nearestStep, nearestToken, normHex, round4, type Role, v } from "./palette.ts";
+import { P, isHex, nearestStep, nearestToken, normHex, resolveVar, round4, sameFamily, type Role, v } from "./palette.ts";
 
 export interface Finding {
   ruleId: string;
@@ -12,6 +12,12 @@ export interface Finding {
   messageEn?: string;
   howEn?: string;
   replacement?: string;
+  /** 바꿀 토큰은 있지만 자동으로는 안 바꾸는 경우(확인 뒤 직접). 출력에 [제안만] 으로 보여요 */
+  suggest?: boolean;
+  /** 색을 토큰으로 바꾸는 후보일 때 원래 색(#rrggbb), 가리키는 토큰 이름, 거의 같은 색인지. 같은 파일에서 다른 색 둘이 한 토큰으로 모이는지 보는 데 써요 */
+  colorFrom?: string;
+  colorTo?: string;
+  exact?: boolean;
 }
 
 // ---------- 색 ----------
@@ -68,6 +74,10 @@ export interface ColorOpts {
   wholeValue: boolean;
   /** 그라데이션, 그림자 안이라 자동 수정하지 않는 자리 */
   decorative: boolean;
+  /** 그라데이션 안의 색. 앱 토큰 모드에서도 자동으로 바꾸지 않아요 */
+  gradient?: boolean;
+  /** 이 값을 적고 있는 변수 이름(--card: #fff). 자기 자신을 가리키는 치환은 후보에서 빼요 */
+  self?: string;
   /** 바꿀 때 감쌀 방법: Tailwind 대괄호 값이면 [color:var(--x)] 꼴로 */
   wrap?: (token: string) => string;
 }
@@ -89,40 +99,72 @@ function parseAlphaColor(text: string): { hex: string; alpha: number } | null {
 
 export const alphaText = (a: number) => String(Math.round(a * 1000) / 1000).replace(/^0\./, ".");
 
+type Tier = "auto" | "suggest" | "far";
+
+/** 가까운 토큰까지의 거리와 색 계열로 자동, 제안, 알림만 중 어디인지 가려요 */
+function tierOf(hex: string, near: { value: string; distance: number }, autoMax: number): Tier {
+  if (near.distance <= autoMax && sameFamily(hex, near.value)) return "auto";
+  return near.distance <= Math.max(autoMax, P.suggestDistance) ? "suggest" : "far";
+}
+
+const SHADOW_TOKEN = /^--(shadow|elevation)/;
+
 export function colorFinding(hit: ColorHit, o: ColorOpts): Finding {
   const base = { ruleId: "color/token-only", start: hit.start, end: hit.end };
-  const colorMsgEn = { messageEn: `Color value ${hit.text} is written directly in code` };
+  const msg = `토큰에 없는 색 ${hit.text} 를 직접 썼어요`;
+  const colorMsgEn = { message: msg, messageEn: `Color value ${hit.text} is written directly in code` };
   const alphaForm = hit.kind === "fn" || normHex(hit.text) === null || hit.text.length === 9 || hit.text.length === 5;
   if (alphaForm) {
     // 알파 색: 앱이 rgb 채널 토큰(--이름-rgb)을 갖고 있으면 그걸로 옮긴다
     const al = P.channelSuffix ? parseAlphaColor(hit.text) : null;
     if (al) {
-      const near = nearestToken(al.hex, o.role, al.alpha >= 1 ? undefined : (n) => P.vars[P.themes[0]]?.[`${n}${P.channelSuffix}`] !== undefined);
-      if (near && near.distance <= o.maxDistance) {
+      const hasChan = (n: string) => P.vars[P.themes[0]]?.[`${n}${P.channelSuffix}`] !== undefined;
+      const near = nearestToken(al.hex, o.role, (n) => n !== o.self && (al.alpha >= 1 || hasChan(n)), o.maxDistance);
+      if (near && near.distance <= Math.max(o.maxDistance, P.suggestDistance) && (al.alpha >= 1 || hasChan(near.name))) {
         const chan = `${near.name}${P.channelSuffix}`;
         const tok = al.alpha >= 1 ? v(near.name) : `rgb(var(${chan}) / ${alphaText(al.alpha)})`;
-        if (al.alpha >= 1 || P.vars[P.themes[0]]?.[chan] !== undefined) {
-          return { ...base, ...colorMsgEn, message: `색 값 ${hit.text} 을 코드에 직접 썼어요`, how: `${tok} 로 바꿔요 (${near.value}, 거리 ${near.distance.toFixed(2)})`, howEn: `Replace with ${tok} (${near.value}, distance ${near.distance.toFixed(2)})`, replacement: o.wrap ? o.wrap(tok) : tok };
-        }
+        const tier = tierOf(al.hex, near, o.maxDistance);
+        const meta = { colorFrom: al.hex, colorTo: near.name, exact: near.distance < 0.005 };
+        const lead = `투명도가 든 색 ${hit.text}는 ${tok}로 써요.`;
+        const leadEn = `Write the color with alpha ${hit.text} as ${tok}.`;
+        if (tier === "auto") return { ...base, ...colorMsgEn, how: `${lead} 눈으로는 거의 같아요.`, howEn: `${leadEn} It looks almost the same.`, replacement: o.wrap ? o.wrap(tok) : tok, ...meta };
+        if (tier === "suggest") return { ...base, ...colorMsgEn, how: `${lead} 조금 달라 보여요. 확인 뒤 바꿔요.`, howEn: `${leadEn} It looks a little different. Check before changing.`, suggest: true };
       }
     }
-    return { ...base, ...colorMsgEn, message: `색 값 ${hit.text} 을 코드에 직접 썼어요`, how: "알파가 있는 색은 토큰으로 바로 옮길 수 없어요. 그림자, 스크림은 토큰(`--shadow-*`, `--scrim`)을 쓰고, 장식이면 `// ds-decor: 사유` 를 달아요.", howEn: "A color with alpha cannot map straight to a token. Use a token (`--shadow-*`, `--scrim`) for shadows and scrims, and add `// ds-decor: reason` if it is decoration." };
+    const shadow = Object.keys(P.vars[P.themes[0]] ?? {}).find((n) => SHADOW_TOKEN.test(n));
+    const ex = al ? alphaText(al.alpha) : ".5";
+    return {
+      ...base,
+      ...colorMsgEn,
+      how: `투명도가 든 색은 토큰 값에 채널 변수(예: --ink-rgb: 16 19 26)를 두고 rgb(var(--ink-rgb) / ${ex})로 써요. ${shadow ? `그림자는 var(${shadow})를 쓰고, ` : ""}장식이면 \`// ds-decor: 사유\` 를 달아요.`,
+      howEn: `Put a channel variable in the token file (for example --ink-rgb: 16 19 26) and write rgb(var(--ink-rgb) / ${ex}). ${shadow ? `Use var(${shadow}) for shadows, and ` : ""}add \`// ds-decor: reason\` if it is decoration.`,
+    };
   }
-  const near = nearestToken(hit.text, o.role);
-  if (!near) return { ...base, ...colorMsgEn, message: `색 값 ${hit.text} 을 코드에 직접 썼어요`, how: "쓰임에 맞는 토큰을 골라 `var(--...)` 로 바꿔요.", howEn: "Pick a token that fits the role and replace it with `var(--...)`." };
-  const close = near.distance <= o.maxDistance;
+  const norm = normHex(hit.text)!;
+  const near = nearestToken(hit.text, o.role, o.self ? (n) => n !== o.self : undefined, o.maxDistance);
+  if (!near) return { ...base, ...colorMsgEn, how: "쓰임에 맞는 토큰을 골라 `var(--...)` 로 바꿔요.", howEn: "Pick a token that fits the role and replace it with `var(--...)`." };
+  const tier = tierOf(norm, near, o.maxDistance);
   const tok = v(near.name);
-  const msg = `색 값 ${hit.text} 을 코드에 직접 썼어요`;
   // DESIGN.md 머리말이나 tailwind.config 에서만 읽은 토큰은 CSS 변수가 아니라서 var() 로 바꿔 주지 않고 이름만 알려요
   if (P.virtual) {
     const key = near.name.replace(/^--color-/, "");
-    return close
-      ? { ...base, ...colorMsgEn, message: msg, how: `${P.virtualSource} 의 ${key}(${near.value}) 가 가까워요. 프로젝트에서 이 색을 쓰는 토큰이나 클래스로 바꿔요.`, howEn: `"${key}" (${near.value}) in ${P.virtualFile} is close. Use the token or class your project maps it to.` }
-      : { ...base, ...colorMsgEn, message: msg, how: `${P.virtualSource} 에 가까운 색이 없어요(가장 가까운 것 ${key} ${near.value}). 토큰에 없는 색이면 ${P.virtualFile} 부터 고쳐요.`, howEn: `No close color in ${P.virtualFile} (nearest "${key}" ${near.value}). If the color is not a token, add it to ${P.virtualFile} first.` };
+    return tier !== "far"
+      ? { ...base, ...colorMsgEn, how: `${P.virtualSource} 의 ${key}(${near.value}) 가 가까워요. 프로젝트에서 이 색을 쓰는 토큰이나 클래스로 바꿔요.`, howEn: `"${key}" (${near.value}) in ${P.virtualFile} is close. Use the token or class your project maps it to.` }
+      : { ...base, ...colorMsgEn, how: `${P.virtualSource} 에 가까운 색이 없어요(가장 가까운 것 ${key} ${near.value}). 토큰에 없는 색이면 ${P.virtualFile} 부터 고쳐요.`, howEn: `No close color in ${P.virtualFile} (nearest "${key}" ${near.value}). If the color is not a token, add it to ${P.virtualFile} first.` };
   }
-  if (!close) return { ...base, ...colorMsgEn, message: msg, how: `가장 가까운 토큰 ${tok}(${near.value})도 색이 많이 달라요. 토큰에 없는 색이면 토큰부터 만들고, 있으면 쓰임에 맞는 토큰을 골라요.`, howEn: `Even the nearest token ${tok} (${near.value}) is a very different color. If the color is not a token, create the token first; if it is, pick the one that fits the role.` };
-  if (o.decorative && !P.custom) return { ...base, ...colorMsgEn, message: msg, how: `${tok}(${near.value}) 로 바꾸거나, 장식이면 \`// ds-decor: 사유\` 를 달아요.`, howEn: `Replace with ${tok} (${near.value}), or add \`// ds-decor: reason\` if it is decoration.` };
-  return { ...base, ...colorMsgEn, message: msg, how: `${tok} 로 바꿔요 (${near.value}, 거리 ${near.distance.toFixed(2)})`, howEn: `Replace with ${tok} (${near.value}, distance ${near.distance.toFixed(2)})`, replacement: o.wrap ? o.wrap(tok) : tok };
+  if (tier === "far") return { ...base, ...colorMsgEn, how: `가장 가까운 토큰은 ${tok}(${near.value})예요. 달라 보여서 자동으로 바꾸지 않아요. 토큰에 없는 색이면 토큰부터 만들고, 있으면 쓰임에 맞는 토큰을 골라요.`, howEn: `The nearest token is ${tok} (${near.value}), but it looks different, so it is not changed automatically. If the color is not a token, create the token first; if it is, pick the one that fits the role.` };
+  if (o.decorative && (!P.custom || o.gradient)) return { ...base, ...colorMsgEn, how: `${tok}(${near.value})로 바꾸거나, 장식이면 \`// ds-decor: 사유\` 를 달아요.`, howEn: `Replace with ${tok} (${near.value}), or add \`// ds-decor: reason\` if it is decoration.`, suggest: true };
+  if (tier === "suggest") return { ...base, ...colorMsgEn, how: `가장 가까운 토큰은 ${tok}(${near.value})예요. 조금 달라 보여요. 확인 뒤 바꿔요.`, howEn: `The nearest token is ${tok} (${near.value}). It looks a little different. Check before changing.`, suggest: true };
+  return { ...base, ...colorMsgEn, how: `${tok}(${near.value})로 바꿔요. 눈으로는 거의 같아요.`, howEn: `Replace with ${tok} (${near.value}). It looks almost the same.`, replacement: o.wrap ? o.wrap(tok) : tok, colorFrom: norm, colorTo: near.name, exact: near.distance < 0.005 };
+}
+
+/** 문장 앞 30자까지만 따와요. 낱말 중간에서는 자르지 않아요 */
+export function quoteHead(text: string, max = 30): string {
+  const t = text.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const head = t[max] === " " ? cut : cut.includes(" ") ? cut.slice(0, cut.lastIndexOf(" ")) : cut;
+  return `${head.trimEnd()}…`;
 }
 
 // ---------- 글자 크기 ----------
@@ -137,10 +179,18 @@ export function sizeMessage(px: number): { message: string; messageEn: string; s
   return { message, messageEn, step };
 }
 
+/** 글자 크기 단계의 토큰. 앱 토큰 모드에서는 실제로 정의된 것만 말해요 */
+function typeTokenFor(step: number): string | undefined {
+  const tok = P.typeToken[step];
+  if (!tok || !P.custom) return tok;
+  const name = tok.match(/^var\((--[\w-]+)\)$/)?.[1];
+  return name && P.themes.some((t) => resolveVar(name, t) !== null || P.vars[t]?.[name] !== undefined) ? tok : undefined;
+}
+
 export function sizeFinding(px: number, start: number, end: number, form: "css" | "tw" | "plain" | "number"): Finding | null {
   const r = sizeMessage(px);
   if (!r) return null;
-  const tok = P.typeToken[r.step];
+  const tok = typeTokenFor(r.step);
   let replacement: string;
   if (form === "css") replacement = tok ?? `${r.step}px`;
   else if (form === "tw") replacement = `text-[${r.step}px]`;
@@ -149,7 +199,14 @@ export function sizeFinding(px: number, start: number, end: number, form: "css" 
   return { ruleId: "type/scale", start, end, message: r.message, messageEn: r.messageEn, how: `${r.step}px${tok ? `(${tok})` : ""} 로 바꿔요`, howEn: `Replace with ${r.step}px${tok ? ` (${tok})` : ""}`, replacement };
 }
 
-const TW_SIZE_PX: Record<string, number> = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20, "2xl": 24, "3xl": 30, "4xl": 36, "5xl": 48, "6xl": 60, "7xl": 72, "8xl": 96, "9xl": 128 };
+export const TW_SIZE_PX: Record<string, number> = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20, "2xl": 24, "3xl": 30, "4xl": 36, "5xl": 48, "6xl": 60, "7xl": 72, "8xl": 96, "9xl": 128 };
+
+/** Tailwind 이름 글자 크기의 기본 줄 높이(px) */
+export const TW_LINE_PX: Record<string, number> = { xs: 16, sm: 20, base: 24, lg: 28, xl: 28, "2xl": 32, "3xl": 36, "4xl": 40, "5xl": 48, "6xl": 60, "7xl": 72, "8xl": 96, "9xl": 128 };
+
+/** 누르는 요소가 작다는 안내 마지막에 붙는 한 줄: 규칙을 일부 폴더에만 걸거나 끄는 법 */
+export const TOUCH_SCOPE_HINT = '이 규칙이 안 맞는 화면이면 ds-lint.config.json 의 ruleScopes 에 {"touch/min-44": ["src/mobile/**"]} 처럼 적용할 폴더만 적어요.';
+export const TOUCH_SCOPE_HINT_EN = 'If this rule does not fit a screen, list only the folders it should apply to in ruleScopes of ds-lint.config.json, for example {"touch/min-44": ["src/mobile/**"]}.';
 
 // ---------- 간격 ----------
 
@@ -210,7 +267,7 @@ export function classFindings(s: string, named: boolean, maxDistance: number): F
     const whole = lits.length === 1 && lits[0].start === 0 && lits[0].end === inner.length;
     for (const hit of lits) {
       const abs = { start: start + prefix.length + 2 + hit.start, end: start + prefix.length + 2 + hit.end };
-      const f = colorFinding(hit, { role: role?.[1] ?? "any", maxDistance, wholeValue: whole, decorative: gradient || shadowLike });
+      const f = colorFinding(hit, { role: role?.[1] ?? "any", maxDistance, wholeValue: whole, decorative: gradient || shadowLike, gradient });
       f.start = abs.start;
       f.end = abs.end;
       if (f.replacement !== undefined) {
@@ -219,7 +276,12 @@ export function classFindings(s: string, named: boolean, maxDistance: number): F
           f.start = start;
           f.end = end;
           f.replacement = `${prefix}-[${role[2] ? "color:" : ""}${f.replacement}]`;
-        } else delete f.replacement;
+        } else {
+          delete f.replacement;
+          delete f.colorFrom;
+          delete f.colorTo;
+          f.suggest = true;
+        }
       }
       out.push(f);
     }
@@ -300,7 +362,7 @@ export function haeyoFindings(text: string): Finding[] {
     if (!bad) continue;
     const hint = HAEYO_HINT.find(([re]) => re.test(piece))?.[1] ?? "~해요, ~예요 로 끝내요";
     const lead = m[0].length - m[0].trimStart().length;
-    out.push({ ruleId: "copy/haeyo", start: m.index! + lead, end: m.index! + m[0].trimEnd().length, message: `설명 문장 「${piece.trim().slice(-14)}」이 해요체가 아니에요`, messageEn: `The sentence ending "${piece.trim().slice(-14)}" is not in the haeyo style`, how: hint, howEn: "End it with a haeyo ending (-haeyo, -yeyo)" });
+    out.push({ ruleId: "copy/haeyo", start: m.index! + lead, end: m.index! + m[0].trimEnd().length, message: `설명 문장 「${quoteHead(piece)}」이 해요체가 아니에요`, messageEn: `The sentence ending "${quoteHead(piece)}" is not in the haeyo style`, how: hint, howEn: "End it with a haeyo ending (-haeyo, -yeyo)" });
   }
   return out;
 }
@@ -315,7 +377,7 @@ export function hapsyoFindings(text: string): Finding[] {
     if (!/(어요|아요|해요|에요|예요|세요|네요|군요|래요|돼요|워요|려요|까요|지요|죠)[.!?]?$/.test(piece)) continue;
     const hint = HAPSYO_HINT.find(([re]) => re.test(piece))?.[1] ?? "~합니다, ~입니다 로 끝내요";
     const lead = m[0].length - m[0].trimStart().length;
-    out.push({ ruleId: "copy/hapsyo", start: m.index! + lead, end: m.index! + m[0].trimEnd().length, message: `설명 문장 「${piece.trim().slice(-14)}」이 합쇼체가 아니에요`, messageEn: `The sentence ending "${piece.trim().slice(-14)}" is not in the hapsyo style`, how: hint, howEn: "End it with a hapsyo ending (-hamnida, -imnida)" });
+    out.push({ ruleId: "copy/hapsyo", start: m.index! + lead, end: m.index! + m[0].trimEnd().length, message: `설명 문장 「${quoteHead(piece)}」이 합쇼체가 아니에요`, messageEn: `The sentence ending "${quoteHead(piece)}" is not in the hapsyo style`, how: hint, howEn: "End it with a hapsyo ending (-hamnida, -imnida)" });
   }
   return out;
 }
