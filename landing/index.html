@@ -67,6 +67,7 @@
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
   }
   .t img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .t img.lt { opacity: 0; pointer-events: none; will-change: opacity; }
   .t:hover { transform: scale(.992); box-shadow: inset 0 2px 10px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.35); }
   .n { position: absolute; top: 22px; right: 26px; font-size: 18px; line-height: 1; color: #2b2b2b; font-weight: 300; z-index: 2; }
   .l { position: absolute; left: 26px; top: 22px; font-size: 14px; line-height: 1.35; color: #333; font-weight: 300; z-index: 2; max-width: 62%; }
@@ -288,6 +289,76 @@
   });
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* 빛 따라오기: 첫 그림이 뜬 뒤 늦게 받는다. L1 은 기존 타일 그림 */
+  (() => {
+    const tiles = [['.a1', 1], ['.a2', 2], ['.a3', 3], ['.a4', 4]].map(([q, n]) => [document.querySelector(q + ' .front'), n]);
+    const KEYS = ['L2', 'C', 'R1', 'R2'];
+    const STOP = [0, .186, .5, .814, 1];            // 방위각 168 139 90 41 12 도에 비례
+    const REST = STOP[1];
+    let layers = null, cur = REST, target = REST, mode = 'none', raf = 0;
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const make = () => {
+      if (layers) return;
+      layers = tiles.map(([btn, n]) => {
+        const base = btn.querySelector('img');
+        return KEYS.map(k => {
+          const im = document.createElement('img');
+          im.className = 'lt'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.decoding = 'async';
+          im.width = 1024; im.height = 1024;
+          im.srcset = 'img/clay/light/t' + n + '-' + k + '.webp 1x, img/clay/light/t' + n + '-' + k + '@2x.webp 2x';
+          im.src = 'img/clay/light/t' + n + '-' + k + '.webp';
+          base.after(im);
+          return im;
+        });
+      });
+      // 순서 정리: 각 타일의 lt 를 L2, C, R1, R2 순으로 base 뒤에
+      layers.forEach((ims, i) => { const base = tiles[i][0].querySelector('img'); let ref = base; ims.forEach(im => { ref.after(im); ref = im; }); });
+      kick();
+    };
+    const apply = () => {
+      const p = cur, o = [0, 0, 0, 0];
+      if (p < STOP[1]) o[0] = 1 - p / STOP[1];
+      else if (p < STOP[2]) o[1] = (p - STOP[1]) / (STOP[2] - STOP[1]);
+      else if (p < STOP[3]) { o[1] = 1; o[2] = (p - STOP[2]) / (STOP[3] - STOP[2]); }
+      else { o[1] = 1; o[2] = 1; o[3] = (p - STOP[3]) / (STOP[4] - STOP[3]); }
+      layers.forEach(ims => ims.forEach((im, k) => { im.style.opacity = o[k] < .002 ? 0 : o[k].toFixed(3); }));
+    };
+    const step = () => {
+      raf = 0;
+      if (mode === 'scroll') {
+        const h = document.getElementById('hero'); const m = h.offsetHeight - innerHeight;
+        target = REST + .3 * Math.min(1, Math.max(0, m > 0 ? scrollY / m : 0));
+      }
+      cur += (target - cur) * .1;
+      if (Math.abs(target - cur) < .0008) cur = target;
+      if (layers) apply();
+      if (cur !== target || mode === 'scroll') raf = requestAnimationFrame(step);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || mode === 'tilt') return;
+      mode = 'ptr'; target = Math.min(1, Math.max(0, e.clientX / innerWidth)); kick();
+    }, { passive: true });
+    const onTilt = e => {
+      if (e.gamma == null) return;
+      mode = 'tilt'; target = Math.min(1, Math.max(0, .5 + e.gamma / 60)); kick();
+    };
+    let asked = false;
+    const ask = () => {
+      if (asked || !coarse) return; asked = true;
+      const D = window.DeviceOrientationEvent;
+      if (!D) return;
+      if (typeof D.requestPermission === 'function') {
+        D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onTilt); }).catch(() => {});
+      } else addEventListener('deviceorientation', onTilt);
+    };
+    if (coarse) {
+      mode = 'scroll'; addEventListener('scroll', kick, { passive: true });
+      document.addEventListener('click', ask, { once: true });
+    }
+    const start = () => setTimeout(() => { make(); }, 900);
+    document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+  })();
   const v = document.getElementById('v'), hero = document.getElementById('hero'), pin = document.getElementById('pin');
   const chips = [...document.querySelectorAll('.chip')];
   const N = 72, frames = new Array(N);
