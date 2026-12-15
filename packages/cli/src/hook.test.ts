@@ -17,6 +17,13 @@ describe("플러그인 훅", () => {
     expect(r.stderr).toContain("fettle lint --fix src/App.tsx");
   });
 
+  it("자동으로 고치는 것과 제안만 하는 것을 구분해 적어요", () => {
+    const root = project({ ...APP, "src/App.tsx": 'export const A = () => <p style={{ color: "#707070", background: "#7c7c7c" }}>x</p>;\n' });
+    const r = runHook(payload(root, "src/App.tsx"), { CLAUDE_PROJECT_DIR: root });
+    expect(r.stderr).toContain("[자동 수정]");
+    expect(r.stderr).toContain("[제안만]");
+  });
+
   it("깨끗하면 0 이고 아무것도 출력하지 않아요", () => {
     const root = project({ ...APP, "src/App.tsx": 'export const A = () => <p style={{ color: "var(--fg)" }}>x</p>;\n' });
     const r = runHook(payload(root, "src/App.tsx"), { CLAUDE_PROJECT_DIR: root });

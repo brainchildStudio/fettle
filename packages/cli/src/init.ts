@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { discoverBaseline, type Discovery } from "../../../tools/ds-lint/discover.ts";
 import { readTokenSet } from "../../../tools/ds-lint/node-host.ts";
-import { colorToHex, normalizeColors } from "../../../tools/ds-lint/tokens-read.ts";
+import { colorToHex, detectChannelSuffix, normalizeColors } from "../../../tools/ds-lint/tokens-read.ts";
 import "../../../tools/ds-lint/lint.ts";
 import { CLI } from "./brand.ts";
 
@@ -21,6 +21,8 @@ export interface InitResult {
   skipped: string[];
   /** 만들지 못한 이유 등 알릴 말 */
   notes: string[];
+  /** 크게 알릴 주의: 기준 후보가 둘 이상일 때 등 */
+  warnings: string[];
 }
 
 export const CONFIG_FILE = "ds-lint.config.json";
@@ -129,7 +131,7 @@ function llmsTxt(name: string, d: Discovery): string {
 export function runInit(dir: string, opts: InitOptions = {}): InitResult {
   const root = resolve(dir);
   const d = discoverBaseline(root);
-  const result: InitResult = { root, baseline: d.baseline.line, created: [], skipped: [], notes: [] };
+  const result: InitResult = { root, baseline: d.baseline.line, created: [], skipped: [], notes: [], warnings: [] };
   const name = projectName(root);
 
   const put = (file: string, text: string) => {
@@ -144,11 +146,30 @@ export function runInit(dir: string, opts: InitOptions = {}): InitResult {
     result.created.push(file);
   };
 
+  const others = d.candidates ?? [];
+  if (others.length) {
+    result.warnings.push(
+      `주의: 토큰 CSS 가 ${others.length + 1}개예요. 기준은 ${d.baseline.files[0]} 로 잡았고, 다른 것(${others.slice(0, 3).join(", ")}${others.length > 3 ? ` 외 ${others.length - 3}개` : ""})은 기준이 아니에요.`,
+      `파일마다 기준이 다르면 그 파일 맨 위에 /* ds-tokens: 경로 */ 를 달거나, ${CONFIG_FILE} 의 tokenScopes 에 files 로 파일 패턴을 적어요.`,
+    );
+  }
   const include = SOURCE_DIRS.filter((s) => existsSync(join(root, s)));
+  const rawVars = d.tokenVars ?? (d.tokensCss ? readTokenSet(d.tokensCss, root).light : {});
+  const channelSuffix = detectChannelSuffix(rawVars);
   put(
     CONFIG_FILE,
-    JSON.stringify({ include: include.length ? include : ["src"], ignore: ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"], hookIgnore: [] }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        include: include.length ? include : ["src"],
+        ignore: ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
+        hookIgnore: [],
+        ...(channelSuffix ? { channelSuffix } : {}),
+      },
+      null,
+      2,
+    ) + "\n",
   );
+  if (channelSuffix) result.notes.push(`투명도용 채널 변수(${channelSuffix})를 찾아 channelSuffix 로 적었어요.`);
 
   const colors = d.baseline.kind === "none" ? [] : readColors(root, d);
   if (d.baseline.kind === "none" || colors.length === 0) {

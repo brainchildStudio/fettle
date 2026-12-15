@@ -61,4 +61,30 @@ describe("init", () => {
     expect(r.created).toContain("DESIGN.md");
     expect(readFileSync(join(root, "DESIGN.md"), "utf8")).toContain('brand: "#ff0000"');
   });
+
+  it("투명도용 채널 변수(-rgb)가 있으면 channelSuffix 를 설정에 적어요", () => {
+    const root = project({ ...APP, "src/index.css": ":root{--brand:#ff0000;--ink:#10131a;--ink-rgb: 16 19 26}" });
+    const r = runInit(root);
+    expect(JSON.parse(readFileSync(join(root, "ds-lint.config.json"), "utf8")).channelSuffix).toBe("-rgb");
+    expect(r.notes.join("\n")).toContain("channelSuffix");
+  });
+
+  it("채널 변수가 없으면 channelSuffix 를 적지 않아요", () => {
+    const root = project(APP);
+    runInit(root);
+    expect(JSON.parse(readFileSync(join(root, "ds-lint.config.json"), "utf8"))).not.toHaveProperty("channelSuffix");
+  });
+
+  it("토큰 CSS 가 둘 이상이면 눈에 띄게 알리고 고르는 법을 안내해요", () => {
+    const root = project({ ...APP, "src/other.css": ":root{--brand:#00aa00;--bg:#ffffff;--fg:#111111;--muted:#666666;--line:#dddddd}" });
+    const r = runInit(root);
+    expect(r.warnings).toHaveLength(2);
+    expect(r.warnings[0]).toMatch(/^주의: 토큰 CSS 가 2개예요\./);
+    expect(r.warnings[1]).toContain("/* ds-tokens: 경로 */");
+    expect(r.warnings[1]).toContain("tokenScopes");
+  });
+
+  it("토큰 CSS 가 하나면 주의를 내지 않아요", () => {
+    expect(runInit(project(APP)).warnings).toEqual([]);
+  });
 });

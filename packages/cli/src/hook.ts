@@ -3,10 +3,10 @@
 // 깨끗하면 아무것도 출력하지 않고 0 으로 끝난다. 단 프로젝트에서 토큰을 못 찾았으면 세션당 한 번 그 안내를 컨텍스트에 넣는다(막지 않아요).
 // 위반 메시지 둘째 줄은 어느 토큰 파일을 기준으로 검사했는지다. 검사기는 플러그인 안에 묶여 있어서 대상 프로젝트에 tools/ds-lint 가 없어도 돼요.
 import { createHash } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
-import { lintPaths, loadConfig, matchesAny, scopedConfig } from "../../../tools/ds-lint/lint.ts";
+import { fixLabel, lintPaths, loadConfig, matchesAny, scopedConfig } from "../../../tools/ds-lint/lint.ts";
 import { CLI } from "./brand.ts";
 
 const MAX_LINES = 12;
@@ -48,7 +48,7 @@ export function runHook(raw: string, env: NodeJS.ProcessEnv = process.env, cwd: 
   } catch (e) {
     return done(0, "", `${CLI} 를 실행하지 못했어요: ${String((e as Error).message).slice(0, 300)}\n`);
   }
-  const baseline = scopedConfig(rel, cfg).baseline;
+  const baseline = scopedConfig(rel, cfg, readFileSync(abs, "utf8")).baseline;
 
   // 기준을 못 찾았다는 안내는 세션당 한 번만
   const helpOnce = () => {
@@ -69,7 +69,7 @@ export function runHook(raw: string, env: NodeJS.ProcessEnv = process.env, cwd: 
   }
 
   const fixable = found.filter((v) => v.fix).length;
-  const lines = found.slice(0, MAX_LINES).map((v) => `- ${v.file}:${v.line} ${v.ruleId} ${v.message} -> ${v.how}${v.fix ? " [자동 수정]" : ""}`);
+  const lines = found.slice(0, MAX_LINES).map((v) => `- ${v.file}:${v.line} ${v.ruleId} ${v.message} -> ${v.how}${fixLabel(v) ? ` ${fixLabel(v)}` : ""}`);
   const more = found.length > MAX_LINES ? `\n- 그 밖에 ${found.length - MAX_LINES}건 더 있어요. \`${CLI} lint ${rel}\` 로 전체를 봐요.` : "";
   const help = helpOnce();
   return done(

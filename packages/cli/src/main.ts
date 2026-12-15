@@ -24,6 +24,7 @@ function init(args: string[]): number {
   const dryRun = args.includes("--dry-run");
   const r = runInit(dir, { dryRun });
   console.log(r.baseline);
+  if (r.warnings.length) console.log(`\n${"=".repeat(60)}\n${r.warnings.join("\n")}\n${"=".repeat(60)}\n`);
   for (const f of r.created) console.log(`${dryRun ? "만들 파일" : "만들었어요"}: ${f}`);
   for (const f of r.skipped) console.log(`건너뜀(이미 있어요): ${f}`);
   for (const n of r.notes) console.log(n);
