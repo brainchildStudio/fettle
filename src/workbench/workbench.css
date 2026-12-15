@@ -9,21 +9,21 @@
 html,
 body {
   margin: 0;
-  background: #0b0b0b;
+  background: #0c0c0b;
 }
 .wb {
   /* 면과 선 */
-  --wb-base: #ffffff;
-  --wb-panel: #ffffff;
-  --wb-well: #f4f4f4;
-  --wb-well-2: #ebebeb;
-  --wb-line: #e8e8e8;
-  --wb-line-soft: #f0f0f0;
+  --wb-base: #fafaf9;
+  --wb-panel: #fafaf9;
+  --wb-well: #f1f1ef;
+  --wb-well-2: #e9e9e7;
+  --wb-line: #e4e4e2;
+  --wb-line-soft: #ececea;
   --wb-line-strong: #a4a4a4;
   /* 글자: 흰 면 위 대비 모두 4.5:1 이상 (tx-3 는 #ebebeb 위에 쓰지 않아요) */
   --wb-tx: #1c1c1c;
   --wb-tx-2: #3d3d3d;
-  --wb-tx-3: #6c6c6c;
+  --wb-tx-3: #5f5f5e;
   /* 상태색: 빨강 / 초록 / 먹색 셋만 */
   --wb-err: #c92f33;
   --wb-err-bg: #fdeceb;
@@ -31,10 +31,10 @@ body {
   --wb-ink: #1c1c1c;
   --wb-on-ink: #ffffff;
   /* 검은 머리줄 */
-  --wb-shell: #0b0b0b;
-  --wb-head-tx: #a8a8a8;
-  --wb-head-now: #232323;
-  --wb-head-line: #2a2a2a;
+  --wb-shell: #0c0c0b;
+  --wb-head-tx: rgba(255, 255, 255, 0.62);
+  --wb-head-now: rgba(255, 255, 255, 0.88);
+  --wb-head-line: rgba(255, 255, 255, 0.3);
   --wb-accent: #62e8b0;
   --wb-accent-hover: #7df0c0;
   --wb-on-accent: #0b0b0b;
@@ -42,12 +42,12 @@ body {
   --wb-logo: 28px;
   --wb-ctl: 32px;
   --wb-pad: 24px;
-  --wb-head: 52px;
+  --wb-head: 72px;
   --wb-bar: 32px;
-  --wb-gap: 16px;
+  --wb-gap: 8px;
   --wb-r-ctl: 8px;
-  --wb-r-panel: 12px;
-  --wb-r-canvas: 16px;
+  --wb-r-panel: 6px;
+  --wb-r-canvas: 6px;
   --wb-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --wb-ease: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -69,6 +69,10 @@ body {
 .wb ul,
 .wb ol {
   list-style: none;
+}
+.wb b,
+.wb strong {
+  font-weight: 500;
 }
 .wb a {
   color: inherit;
@@ -116,7 +120,7 @@ body {
   background: var(--wb-base);
   color: var(--wb-tx);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   transition: background var(--wb-ease), border-color var(--wb-ease);
 }
@@ -134,7 +138,7 @@ body {
   border-color: var(--wb-ink);
   background: var(--wb-ink);
   color: var(--wb-on-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .wb-btn.is-primary:hover:not(:disabled) {
   border-color: #000;
@@ -145,22 +149,19 @@ body {
   background: var(--wb-base);
   color: var(--wb-tx-3);
 }
-/* 칩 */
+/* 머리줄 점수·이슈: 테두리 없는 글자 */
 .wb-chip {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
-  min-height: var(--wb-ctl);
-  padding: 0 12px;
-  border: 1px solid var(--wb-head-line);
-  border-radius: 999px;
   color: var(--wb-head-tx);
   font-size: 13px;
+  font-weight: 300;
   white-space: nowrap;
 }
 .wb-chip b {
-  color: #fff;
-  font-weight: 600;
+  color: var(--wb-head-now);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -174,71 +175,67 @@ body {
   background: var(--wb-shell);
 }
 
-/* 머리줄: 검은 바탕 위 글자 메뉴. 현재 항목만 어두운 알약 */
+/* 머리줄: 랜딩 값(72, 좌우 24, 간격 32). 바탕색 위에 글자만 */
 .wb-head {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 32px;
   flex: none;
   height: var(--wb-head);
-  padding: 0 20px;
+  padding: 0 24px;
   background: var(--wb-shell);
-  color: #fff;
+  color: var(--wb-head-now);
 }
 .wb-head :focus-visible {
-  outline-color: #8a8a8a;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 .wb-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: var(--wb-ctl);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--wb-head-now);
+  font-size: 24px;
+  font-weight: 300;
   letter-spacing: -0.01em;
 }
-.wb-logo-chip {
-  display: grid;
-  place-items: center;
-  width: var(--wb-logo);
-  height: var(--wb-logo);
-  border-radius: 8px;
-  background: #1c1c1c;
-}
-.wb-logo-chip img {
-  width: calc(var(--wb-logo) - 10px);
-  height: calc(var(--wb-logo) - 10px);
-  border-radius: 3px;
+.wb-logo small {
+  color: var(--wb-head-tx);
+  font-size: 12.5px;
+  letter-spacing: 0;
 }
 .wb-menu {
   display: flex;
   flex: 1;
-  justify-content: center;
-  gap: 4px;
+  gap: 8px;
+  margin-left: 8px;
 }
 .wb-menu a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: var(--wb-ctl);
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   color: var(--wb-head-tx);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 300;
   white-space: nowrap;
+  transition: color 0.2s, background 0.2s;
 }
 .wb-menu a:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 .wb-menu a[aria-current="page"] {
-  background: var(--wb-head-now);
   color: #fff;
+  font-weight: 400;
 }
 .wb-hr {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 .wb-why {
   min-width: 0;
@@ -246,53 +243,56 @@ body {
   font-size: 12px;
   line-height: 16px;
 }
-/* 머리줄 주 버튼: 초록 알약 하나 */
+/* 머리줄 주 버튼: 밝은 판 색 알약 하나 */
 .wb-head .wb-btn.is-primary {
-  padding: 0 16px;
-  border-color: var(--wb-accent);
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
   border-radius: 999px;
-  background: var(--wb-accent);
-  color: var(--wb-on-accent);
+  background: var(--wb-base);
+  color: var(--wb-ink);
+  font-size: 15px;
+  font-weight: 400;
+  transition: transform 0.2s;
 }
 .wb-head .wb-btn.is-primary:hover:not(:disabled) {
-  border-color: var(--wb-accent-hover);
-  background: var(--wb-accent-hover);
+  background: var(--wb-base);
+  transform: translateY(-1px);
 }
 .wb-head .wb-btn.is-primary:disabled {
-  border-color: var(--wb-head-line);
   background: none;
+  box-shadow: inset 0 0 0 1px var(--wb-head-line);
   color: var(--wb-head-tx);
 }
-/* KO/EN 토글 하나 */
+/* KO/EN: 글자 둘, 눌린 쪽이 더 밝아요 */
 .wb-tog {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  min-height: var(--wb-ctl);
-  padding: 3px;
-  border: 1px solid var(--wb-head-line);
-  border-radius: 999px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
   background: none;
-  color: var(--wb-head-tx);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 300;
 }
 .wb-tog b,
 .wb-tog i {
   display: grid;
   place-items: center;
-  min-height: calc(var(--wb-ctl) - 8px);
-  padding: 0 8px;
-  border-radius: 999px;
+  min-width: 40px;
+  min-height: 44px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 300;
 }
 .wb-tog b {
-  background: var(--wb-head-now);
-  color: #fff;
+  color: var(--wb-head-now);
 }
 .wb-tog i {
-  color: #8a8a8a;
+  color: var(--wb-head-tx);
+}
+.wb-tog:hover b,
+.wb-tog:hover i {
+  color: #fff;
 }
 
 /* 검은 바탕 위 흰 캔버스 */
@@ -301,7 +301,7 @@ body {
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  margin: 0 20px 20px;
+  margin: 0 8px 8px;
   border-radius: var(--wb-r-canvas);
   background: var(--wb-base);
   overflow: hidden;
@@ -313,7 +313,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px var(--wb-pad) 12px;
+  padding: 16px var(--wb-pad) 8px;
 }
 .wb-ptt {
   display: flex;
@@ -323,10 +323,10 @@ body {
 }
 .wb-pt h1 {
   flex: none;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
 }
 .wb-pt p {
   min-width: 0;
@@ -365,7 +365,7 @@ body {
 }
 .wb-steps .is-now {
   color: var(--wb-tx);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .wb-main {
@@ -374,7 +374,7 @@ body {
   display: grid;
   grid-template-columns: 296px minmax(0, 1fr) 352px;
   gap: var(--wb-gap);
-  padding: 0 var(--wb-pad) var(--wb-gap);
+  padding: 0 var(--wb-gap) var(--wb-gap);
 }
 .wb-panel {
   display: flex;
@@ -395,7 +395,7 @@ body {
   padding: 0 var(--wb-pad);
   border-bottom: 1px solid var(--wb-line);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .wb-pb {
   flex: 1;
@@ -425,7 +425,7 @@ body {
 }
 .wb-empty b {
   color: var(--wb-tx);
-  font-weight: 600;
+  font-weight: 500;
 }
 .wb-empty p {
   font-size: 12px;
@@ -496,7 +496,7 @@ body {
 .wb-lang button.is-on {
   background: var(--wb-well);
   color: var(--wb-tx);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 @media (max-width: 1280px) {
@@ -508,7 +508,8 @@ body {
   }
 }
 @media (max-width: 1100px) {
-  .wb-chip {
+  .wb-chip,
+  .wb-logo small {
     display: none;
   }
 }
@@ -525,46 +526,65 @@ body {
   .wb {
     --wb-pad: 16px;
   }
+  .wb {
+    --wb-gap: 4px;
+  }
+  /* 머리줄은 두 줄: 로고와 버튼 44, 메뉴 한 줄 40(누르는 면은 44) */
   .wb-head {
     flex-wrap: wrap;
     height: auto;
-    padding: 8px 12px 4px;
-    gap: 4px 8px;
+    padding: 0 12px;
+    gap: 0 4px;
   }
   .wb-logo {
     margin-right: auto;
+    font-size: 22px;
+  }
+  .wb-hr {
+    gap: 0;
   }
   .wb-menu {
     order: 9;
     flex: 1 0 100%;
-    justify-content: flex-start;
+    gap: 0;
+    margin: 0 -12px;
+    padding: 0 6px;
+    justify-content: space-between;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .wb-menu a {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+  .wb-menu a::after {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
   }
   .wb-chip {
     display: none;
   }
-  /* 머리줄 버튼은 36 (터치 44 규칙의 예외, 메뉴와 탭과 행은 44 유지) */
-  .wb-head .wb-btn {
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-  .wb-tog {
-    min-height: 36px;
+  .wb-head .wb-btn.is-primary {
+    padding: 0 16px;
+    margin-right: 4px;
+    font-size: 14px;
   }
   .wb-tog b,
   .wb-tog i {
-    min-height: 28px;
+    min-width: 36px;
   }
   .wb-canvas {
-    margin: 0 8px 8px;
-    border-radius: 12px;
+    margin: 0 4px 4px;
+  }
+  .wb-pt h1 {
+    font-size: 24px;
+    line-height: 32px;
   }
   .wb-pt {
     flex-wrap: wrap;
     gap: 4px;
-    padding: 12px var(--wb-pad) 8px;
+    padding: 8px var(--wb-pad) 4px;
   }
   .wb-pt p {
     display: none;
@@ -578,7 +598,7 @@ body {
   .wb-main {
     display: block;
     flex: 1;
-    padding: 0 8px 8px;
+    padding: 0 4px 4px;
   }
   .wb-panel {
     display: none;
@@ -603,13 +623,13 @@ body {
     background: none;
     color: var(--wb-tx-3);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .wb-dock button.is-on {
     color: var(--wb-tx);
-    font-weight: 600;
+    font-weight: 500;
   }
   .wb-dock button.is-on::after {
     content: "";

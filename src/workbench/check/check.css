@@ -41,7 +41,7 @@
   background: none;
   color: var(--wb-tx-3);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-tabs button:hover,
 .wb-bench[data-lane="check"] .wl-tools .wl-seg button:hover {
@@ -79,7 +79,7 @@
   box-shadow: none;
   color: var(--wb-tx);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   transition: border-color var(--wb-ease);
 }
 .wb-bench[data-lane="check"] .wl-tool:hover:not(:disabled) {
@@ -268,7 +268,7 @@
   border-radius: 6px;
   background: var(--wb-err-bg);
   color: var(--wb-err);
-  font: 600 12px / 1 "Pretendard Variable", Pretendard, sans-serif;
+  font: 500 12px / 1 "Pretendard Variable", Pretendard, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .ck-pn[data-sev="warn"] {
@@ -300,7 +300,7 @@
   color: var(--wb-tx-3);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ck-lab-r {
   font-weight: 400;
@@ -312,14 +312,14 @@
   margin-top: 8px;
   font-size: 34px;
   line-height: 34px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 .ck-big small {
   color: var(--wb-tx-3);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .ck-meter {
@@ -361,11 +361,11 @@
 .ck-cap b {
   margin-left: 4px;
   color: var(--wb-tx);
-  font-weight: 600;
+  font-weight: 500;
 }
 .ck-cap-ok {
   color: var(--wb-ok);
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-lh {
   display: flex;
@@ -376,7 +376,7 @@
   padding: 0 var(--wb-pad);
   border-top: 1px solid var(--wb-line);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ck-lh span {
   color: var(--wb-tx-3);
@@ -404,7 +404,7 @@
   border-top: 1px solid var(--wb-line-soft);
   color: var(--wb-tx-3);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ck-gh[data-on="true"] {
   color: var(--wb-tx);
@@ -497,7 +497,7 @@
   gap: 8px;
   font-size: 16px;
   line-height: 24px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 .ck-ds {
@@ -527,11 +527,11 @@
 }
 .ck-dl .is-good {
   color: var(--wb-ok);
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-dl .is-bad {
   color: var(--wb-err);
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-mono {
   overflow: hidden;
@@ -544,7 +544,7 @@
   color: var(--wb-tx-3);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ck-p {
   font-size: 13px;
@@ -573,7 +573,7 @@
   border-bottom: 1px solid var(--wb-line);
   color: var(--wb-tx-3);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ck-cb[data-kind="bad"] .ck-cb-h b {
   color: var(--wb-err);
@@ -644,7 +644,7 @@
 }
 .ck-rules .wl-line b {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-rules .wl-seg {
   gap: 2px;
@@ -661,7 +661,7 @@
   border-radius: 6px;
   color: var(--wb-tx-3);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-rules .wl-seg button[aria-checked="true"] {
   border-color: var(--wb-line);
@@ -698,7 +698,7 @@
   flex: 1;
   min-width: 0;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-rule-t i {
   color: var(--wb-tx-3);
@@ -708,7 +708,7 @@
 .ck-res {
   min-width: 36px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: right;
 }
 .ck-res[data-k="bad"] {
@@ -716,7 +716,7 @@
 }
 .ck-res[data-k="pass"] {
   color: var(--wb-ok);
-  font-weight: 500;
+  font-weight: 400;
 }
 .ck-sw {
   position: relative;
