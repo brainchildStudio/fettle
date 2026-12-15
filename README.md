@@ -1,4 +1,4 @@
-# Fettle: 도예에서 틀로 뜬 기물의 군살을 깎아 다듬는 일. AI 가 짠 화면에서는 토큰 밖 값을 깎아 냅니다.
+# Fettle: 도예에서 틀로 뜬 기물의 군살을 깎아 다듬는 일. AI 가 짠 화면에서는 토큰 밖 값을 다듬습니다.
 
 Claude 가 `#999`, `13px` 를 쓰면 저장 직후 그 프로젝트의 토큰 기준으로 돌려받아 스스로 고칩니다.
 
@@ -21,7 +21,7 @@ claude plugin install fettle --marketplace brainchildStudio/harness
 ```text
 fettle: src/Probe.tsx 에 규칙 위반 3건이 있어요 (자동 수정 2건).
 기준: src/tokens.css (:root 변수, 색 40개, 어두운 테마 있음)
-- src/Probe.tsx:1 color/token-only 색 값 #999 을 코드에 직접 썼어요 -> var(--neutral-500) 로 바꿔요 [자동 수정]
+- src/Probe.tsx:1 color/token-only 토큰에 없는 색 #999 를 직접 썼어요 -> var(--neutral-500)(#999999)로 바꿔요. 눈으로는 거의 같아요. [자동 수정]
 - src/Probe.tsx:1 type/scale 글자 크기 13px 는 타입 단계(12, 14, 16, 18, 22, 28, 36, 48)에 없어요 -> 14px(var(--text-sm)) 로 바꿔요 [자동 수정]
 - src/Probe.tsx:1 contrast/aa ...
 ```

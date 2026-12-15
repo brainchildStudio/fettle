@@ -28,6 +28,7 @@
   - `init`: 토큰을 찾아 `ds-lint.config.json`, `DESIGN.md`, `llms.txt` 생성, 있는 파일은 건너뜀. `init --app` 은 자리표시(구현 안 함).
   - PR 검사: `action/action.yml`(복합 액션, 바뀐 파일만, 댓글 하나 갱신). `design-check.yml` 과 `resolveBase` 의 `master` 폴백을 `main` 으로.
   - 검사기: 토큰 한 벌이 둘이면 폴더별 기준(`tokenScopes`), Tailwind v3 `tailwind.config` 색(`tailwind-config.ts`), `ds-mcp` 의 `get_tokens` 가 프로젝트 토큰, 스타터 훅에 `기준:` 줄, 파이프로 넘긴 `--json` 이 잘리던 것(`process.exit`) 고침.
+  - 디자이너 검토 반영(12-15, 로컬 커밋만): 색 자동 수정은 거리 0.05 이하이고 색상이 15도 안일 때만(0.05~0.10 은 제안만, 그 위는 알리기만). `--x:` 선언과 그라데이션은 어느 모드에서도 안 고치고, 자기 자신을 가리키는 치환은 뺀다. 한 파일에서 서로 다른 색이 한 토큰으로 모이면 같은 색만 고친다. 파일 맨 위 `ds-tokens: 경로` 주석이나 `tokenScopes[].files` 로 파일마다 기준을 정하고, `init` 은 토큰 CSS 가 둘 이상이면 `주의:` 로 알린다. 대비 안내는 글자가 이미 흰색·검정이면 바탕을 고치라고 하고 통과하는 값을 보여 준다(큰 글자 3:1, `tools/ds-lint/contrast-guide.ts`). 토큰 쓰임은 이름으로 짐작(text/bg/line), `-rgb` 채널 변수는 자동 인식(`init` 이 `channelSuffix` 를 적음). 터치는 height 가 없으면 padding + 글자 크기 x 줄 높이로 어림. 시험은 `tools/ds-lint/review.test.ts`. 남은 것: brainchild 프리셋 분리, 글자 단계·간격 단위 추정, 새 규칙(radius, shadow), ds-decor 안내 반복.
   - 타입 검사는 `npx tsc -p tsconfig.node.json`(루트 `tsc --noEmit -p .` 는 `files: []` 라 아무것도 안 본다).
   - 남은 것: 스타터 zip 은 `pnpm starter:build` 가 만들 때 새 훅이 들어간다(산출물이라 커밋 없음). 플러그인에 MCP 는 안 넣었다(번들 1.3MB, `claude mcp add` 한 줄이 따로 있음). npm 게시 안 함. `palette.ts` 의 `TW_COLOR_VAR` 와 `hit-44` 토큰 확인은 그대로 둠(`!P.custom` 일 때만 켜짐).
 
