@@ -5,11 +5,11 @@ import { extname, join } from "node:path";
 import { lintPaths, lintSource, loadConfig, matchesAny, type LintConfig } from "../ds-lint/lint.ts";
 import { evaluateLint, type FileCheck, type LintResult } from "./check.ts";
 
-const git = (root: string, args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const git = (root: string, args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
 
-/** 기준 커밋. 이름을 주면 그 이름과 HEAD 의 공통 조상, 안 주면 origin/master(없으면 master) 와의 공통 조상 */
+/** 기준 커밋. 이름을 주면 그 이름과 HEAD 의 공통 조상, 안 주면 origin/main(없으면 main) 과의 공통 조상 */
 export function resolveBase(root: string, ref?: string): string {
-  const candidates = ref ? [ref] : ["origin/master", "master", "origin/main", "main"];
+  const candidates = ref ? [ref] : ["origin/main", "main"];
   for (const c of candidates) {
     try {
       return git(root, ["merge-base", c, "HEAD"]).trim();

@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      BASE: origin/${{ github.base_ref || 'master' }}
+      BASE: origin/${{ github.base_ref || 'main' }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -113,7 +113,7 @@ const pct = (r: number) => `${(r * 100).toFixed(3)}%`;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /** PR 댓글 본문(마크다운). 같은 댓글을 계속 갱신하려고 맨 위에 표시를 달아요. */
-export function renderComment(lint: LintResult | null, visual: VisualResult | null, opts: { runUrl?: string } = {}): string {
+export function renderComment(lint: LintResult | null, visual: VisualResult | null, opts: { runUrl?: string; fixCommand?: string } = {}): string {
   const out: string[] = [MARKER];
   const failed = !!lint?.failed || !!visual?.failed;
   out.push(`## 디자인 검사 ${failed ? "실패" : "통과"}`, "");
@@ -134,7 +134,7 @@ export function renderComment(lint: LintResult | null, visual: VisualResult | nu
         for (const v of lint.added.slice(0, 20)) out.push(`- \`${v.file}:${v.line}\` \`${v.rule}\` ${v.message}${v.fixable ? " (자동 수정)" : ""}`, `  - ${v.how}`);
         if (lint.added.length > 20) out.push(`- 그 밖에 ${lint.added.length - 20}건이 더 있어요.`);
         const fixable = lint.added.filter((v) => v.fixable).length;
-        out.push("", `자동 수정이 되는 것이 ${fixable}건이에요. \`pnpm ds-lint --fix ${lint.files.join(" ")}\` 로 고치고 남은 것은 위 안내대로 고쳐 주세요.`, "");
+        out.push("", `자동 수정이 되는 것이 ${fixable}건이에요. \`${opts.fixCommand ?? "pnpm ds-lint --fix"} ${lint.files.join(" ")}\` 로 고치고 남은 것은 위 안내대로 고쳐 주세요.`, "");
       } else if (lint.resolved > 0) out.push(`이 PR 이 위반 ${lint.resolved}건을 줄였어요.`, "");
       else out.push("새로 생긴 위반이 없어요.", "");
     }
