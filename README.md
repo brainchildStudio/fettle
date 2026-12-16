@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/fettle-lockup-cream.svg">
+    <img src="brand/fettle-lockup-ink.svg" alt="fettle" height="64">
+  </picture>
+</p>
+
 # Fettle: 도예에서 틀로 뜬 기물의 군살을 깎아 다듬는 일. AI 가 짠 화면에서는 토큰 밖 값을 다듬습니다.
 
 Claude 가 `#999`, `13px` 를 쓰면 저장 직후 그 프로젝트의 토큰 기준으로 돌려받아 스스로 고칩니다.
@@ -102,3 +109,7 @@ Codex 는 `codex mcp add fettle -- npx -y @brainchildstudio/fettle-mcp` 로 붙�
 - `PLAN.md`: 계획
 - `PROGRESS.md`: 지금 상태와 확인 명령
 - `docs/widget-brief.md`: 위젯 만들기 지침
+
+### 로고
+
+`brand/` 에 로고 원본 SVG 가 있습니다. 라이선스는 레포와 같은 MIT 를 따릅니다.

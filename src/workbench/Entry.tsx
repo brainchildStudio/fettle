@@ -22,7 +22,7 @@ export function Entry() {
     <div className="wb wb-bench" data-lane="entry">
       <header className="wb-head">
         <a className="wb-logo" href={entryHref()} onClick={linkClick} aria-label={t("입구로 돌아가기", "Back to start")}>
-          fettle
+          <img src="/brand/fettle-lockup-cream.svg" alt="fettle" width={91} height={32} />
           <small>by BrainChild Studio</small>
         </a>
         <nav className="wb-menu" aria-label={t("화면", "Screens")}>

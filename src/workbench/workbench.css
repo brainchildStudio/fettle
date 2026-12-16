@@ -200,6 +200,11 @@ body {
   font-weight: 300;
   letter-spacing: -0.01em;
 }
+.wb-logo img {
+  display: block;
+  width: auto;
+  height: 32px;
+}
 .wb-logo small {
   color: var(--wb-head-tx);
   font-size: 12.5px;
