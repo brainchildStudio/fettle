@@ -9,9 +9,16 @@ import { ArrowRedo20Regular, ArrowUndo20Regular, Link20Regular, TextEditStyle20R
 
 export type Tab = "widgets" | "components" | "tokens" | "harness" | "icons" | "docs";
 export const TABS: Tab[] = ["widgets", "components", "tokens", "icons", "harness", "docs"];
-// Fettle 앱 아이콘(초록 육면체). 스튜디오 작업 목록·파비콘과 같은 그림이에요
+// Fettle 심볼(석고 항아리, 가로 세 겹과 덜어낸 초록 조각). 몸통은 currentColor 라 밝게·어둡게 셸 글자색을 따라요
 export function Logo({ size = 22 }: { size?: number }) {
-  return <img src="/brand/fettle-mark.png" alt="" aria-hidden width={size} height={size} className="shrink-0 select-none" draggable={false} />;
+  return (
+    <svg viewBox="0 0 256 256" width={size} height={size} aria-hidden className="shrink-0 select-none">
+      <path fill="currentColor" d="M168,18c0,12 -12,18 -12,38c0,23.24 24.17,31.48 41.3,50h-138.61c17.13,-18.52 41.3,-26.76 41.3,-50c0,-20 -12,-26 -12,-38z" />
+      <path fill="currentColor" d="M43.94,172c-1.24,-6.76 -1.94,-14.08 -1.94,-22c0,-11.3 2.2,-20.41 5.75,-28h78.25l50,50z" />
+      <path fill="currentColor" d="M207.9,188c-8.43,24.72 -23.55,40.26 -31.9,50h-96c-8.35,-9.74 -23.47,-25.28 -31.9,-50z" />
+      <path fill="#14b866" d="M240.78,131.9c3.55,7.59 5.75,16.7 5.75,28c0,7.92 -0.71,15.24 -1.94,22h-36.06l-50,-50z" />
+    </svg>
+  );
 }
 
 const ROUND = "relative inline-flex size-10 hit-44 shrink-0 cursor-pointer items-center justify-center rounded-[var(--sc-r-ctl)] border border-[var(--line-shell-strong)] bg-[var(--surface-shell-raised)] text-[var(--text-on-shell-icon)] transition-colors hover:text-[var(--text-on-shell)] disabled:cursor-default disabled:opacity-40 aria-pressed:border-[var(--shell-point)] aria-pressed:text-[var(--text-on-shell)]";
