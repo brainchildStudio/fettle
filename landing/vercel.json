@@ -1,14 +1,14 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "harness.brainchild.studio"
         }
       ],
-      "destination": "https://fettle.brainchild.studio/:path*",
+      "destination": "https://fettle.brainchild.studio/$1",
       "permanent": true
     }
   ],
