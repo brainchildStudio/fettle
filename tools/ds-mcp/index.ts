@@ -10,4 +10,4 @@ const projectDir = process.env.FETTLE_PROJECT_DIR || process.env.HARNESS_PROJECT
 if (projectDir) setProjectRoot(projectDir);
 const server = createServer();
 await server.connect(new StdioServerTransport());
-console.error("ds-mcp: 준비됐어요 (stdio)");
+console.error("fettle-mcp: 준비됐어요 (stdio)");

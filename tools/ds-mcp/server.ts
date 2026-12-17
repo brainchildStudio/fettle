@@ -27,7 +27,7 @@ const dialsShape = z
 
 export function createServer(): McpServer {
   const server = new McpServer(
-    { name: "ds-mcp", version: "1.0.0" },
+    { name: "fettle-mcp", version: "0.1.2" },
     {
       instructions:
         "디자인 규칙을 알려 주고 이 프로젝트의 토큰(자동으로 찾아 읽어요)을 기준으로 코드를 검사해요. 화면을 만들기 전에 list_rules 와 get_component 로 읽고, 만든 뒤에는 lint_code 로 확인하고(결과의 baseline 이 기준 파일이에요), 자동으로 고칠 수 있는 위반은 suggest_fix 로 고쳐요.",

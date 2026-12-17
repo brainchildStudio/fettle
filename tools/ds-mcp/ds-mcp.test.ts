@@ -27,6 +27,10 @@ afterAll(async () => {
 });
 
 describe("ds-mcp 왕복", () => {
+  it("서버 이름은 fettle-mcp 예요", () => {
+    expect(client.getServerVersion()?.name).toBe("fettle-mcp");
+  });
+
   it("도구 일곱 개를 알려요", async () => {
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(names).toEqual(["get_component", "get_rule", "get_tokens", "lint_code", "list_components", "list_rules", "suggest_fix"]);
