@@ -5,13 +5,15 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { discoverBaseline } from "../../../tools/ds-lint/discover.ts";
 import { readTokenSet } from "../../../tools/ds-lint/node-host.ts";
-import { CLI } from "./brand.ts";
+import { BRAND, CLI } from "./brand.ts";
 import { GENERATED_MARK, parseOmd, renderCss, type OmdTokens } from "./design-md.ts";
 import { baseConfig, CONFIG_FILE } from "./init.ts";
 
 export const DEFAULT_CSS = "src/styles/design-tokens.css";
 const SITE = "https://oh-my-design.kr";
 const NET_MS = 10_000;
+/** 받아 가는 쪽이 누구인지 밝히는 이름표. 도구 이름과 버전만 넣어요. */
+export const USER_AGENT = `${CLI}/${BRAND.version} (+https://github.com/brainchildStudio/fettle)`;
 export const NOTICE =
   "이 파일은 oh-my-design 이 공개 화면과 문서로 다시 짠 참고 자료예요. 회사의 공식 파일이 아니고, 디자인과 로고는 각 회사의 것이에요. 공부·시안용으로 쓰고, 남의 브랜드로 보이는 제품을 공개하지 마세요.";
 
@@ -93,9 +95,10 @@ type Net = { ok: true; text: string; source: string } | { ok: false; lines: stri
 
 async function download(id: string, f: typeof fetch, ms: number): Promise<Net> {
   const signal = AbortSignal.timeout(ms);
+  const headers = { "user-agent": USER_AGENT };
   const netFail: Net = { ok: false, lines: [`받지 못했어요. oh-my-design.kr 에서 ${ms / 1000}초 안에 답을 받지 못했어요.`, `파일을 직접 받아 \`${CLI} import --from <DESIGN.md 경로>\` 로 알려 주세요.`] };
   try {
-    const l = await f(`${SITE}/llms.txt`, { signal });
+    const l = await f(`${SITE}/llms.txt`, { signal, headers });
     if (l.ok) {
       const ids = [...(await l.text()).matchAll(/^- ([a-z0-9-]+): https:\/\/oh-my-design\.kr\//gm)].map((m) => m[1]);
       if (ids.length && !ids.includes(id)) {
@@ -108,7 +111,7 @@ async function download(id: string, f: typeof fetch, ms: number): Promise<Net> {
   }
   const url = `${SITE}/${id}/design.md`;
   try {
-    const r = await f(url, { signal });
+    const r = await f(url, { signal, headers });
     if (r.status === 404) return { ok: false, lines: [`oh-my-design 에 \`${id}\` 라는 id 가 없어요. (${url} 이 404 예요)`] };
     if (!r.ok) return { ok: false, lines: [`받지 못했어요. ${url} 이 HTTP ${r.status} 를 돌려줬어요.`, `파일을 직접 받아 \`${CLI} import --from <DESIGN.md 경로>\` 로 알려 주세요.`] };
     const type = r.headers.get("content-type") ?? "";

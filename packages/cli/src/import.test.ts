@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { collectFiles, fixPaths, lintPaths, loadConfig } from "../../../tools/ds-lint/lint.ts";
-import { cleanDesignMd, NOTICE, parseImportArgs, runImport, similarIds } from "./import.ts";
+import { cleanDesignMd, NOTICE, parseImportArgs, runImport, similarIds, USER_AGENT } from "./import.ts";
 import { DUNE, FERN, NO_FRONT_MATTER, PEBBLE, QUILL, fakeFetch } from "./design-md.fixtures.test-util.ts";
 import { APP, project } from "./helpers.test-util.ts";
 
@@ -345,3 +345,18 @@ describe("runImport", () => {
 function bare_files(): Record<string, string> {
   return { "package.json": '{"name":"x"}', "src/App.tsx": SRC };
 }
+
+describe("import 요청 이름표", () => {
+  it("모든 요청에 fettle/버전 User-Agent 를 붙이고 다른 정보는 넣지 않아요", async () => {
+    const seen: string[] = [];
+    const inner = fakeFetch({ pebble: PEBBLE });
+    const spy = (async (input: string | URL | Request, init?: RequestInit) => {
+      seen.push(new Headers(init?.headers).get("user-agent") ?? "");
+      return inner(input, init);
+    }) as typeof fetch;
+    await runImport(bare(), { id: "pebble", dryRun: true, fetchImpl: spy });
+    expect(seen.length).toBe(2);
+    for (const ua of seen) expect(ua).toBe(USER_AGENT);
+    expect(USER_AGENT).toMatch(/^fettle\/\d+\.\d+\.\d+ \(\+https:\/\/github\.com\/brainchildStudio\/fettle\)$/);
+  });
+});
