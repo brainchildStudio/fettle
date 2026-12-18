@@ -1,10 +1,11 @@
 # 진행 상황
 
-다른 세션이나 Codex 가 이어받을 때 먼저 읽는 파일이다. 끝난 일은 지우고 지금 상태만 둔다. (마지막 갱신 2026-12-16)
+다른 세션이나 Codex 가 이어받을 때 먼저 읽는 파일이다. 끝난 일은 지우고 지금 상태만 둔다. (마지막 갱신 2026-12-18)
 계획 전체는 `PLAN.md`, 이 레포의 약속은 `CLAUDE.md` 에 있다.
 
 ## 지금 어디쯤
 
+- DESIGN.md 받아 지키기 1차(12-18, 로컬 커밋만): `fettle import <id>`(oh-my-design 에서 받기, `--dry-run` `--force` `--css` `--from`)와 `fettle import --sync`. 소스는 `packages/cli/src/{import,design-md}.ts`, 시험 견본은 지어낸 `design-md.fixtures.test-util.ts`. 설계와 결정은 `docs/design-md-import.md`. 2차: 반경·글꼴 규칙, 컴포넌트 절 읽기, 어두운 테마 분리. 푸시·배포·npm 게시 전.
 - 새 로고(12-16, 브랜치 feat/new-logo, 로컬 커밋만): 가로 묶음·심볼 SVG 는 `brand/`(MIT), 앱 머리줄은 `public/brand/fettle-lockup-cream.svg`(`.wb-logo img` 높이 32), 랜딩은 `landing/fettle-lockup-cream.svg`. 파비콘·apple-touch·og 교체(og 는 jpg, 앱 `public/og.jpg`), README 맨 위에 로고. 배포 전.
 - 이름 변경(12-15, 로컬 커밋만): 제품 이름을 하네스에서 Fettle 로 전부 바꿈. 레포 `brainchildStudio/fettle`(GitHub 이름 변경은 따로), 앱 https://app.fettle.brainchild.studio, 소개 https://fettle.brainchild.studio, MCP `@brainchildstudio/fettle-mcp`(`packages/fettle-mcp`), 스타터 `.fettle/`(옛 `.harness/` 와 `HARNESS_PROJECT_DIR` 도 계속 읽음). 내부 식별자(`src/harness/`, `HARNESS`, 탭 슬러그 `harness`)는 그대로. 얼린 포폴 판 harness-v1.brainchild.studio 는 그대로.
 - 공개 사이트: https://app.fettle.brainchild.studio 와 https://fettle.brainchild.studio (Vercel 개인 계정, 프로젝트 `ai-design-harness`). 레포는 비공개로 둔다.

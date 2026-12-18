@@ -128,6 +128,16 @@ function llmsTxt(name: string, d: Discovery): string {
   ].join("\n");
 }
 
+/** 새로 만드는 설정 파일의 바탕. init 과 import 가 같이 써요 */
+export function baseConfig(root: string) {
+  const include = SOURCE_DIRS.filter((s) => existsSync(join(root, s)));
+  return {
+    include: include.length ? include : ["src"],
+    ignore: ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
+    hookIgnore: [] as string[],
+  };
+}
+
 export function runInit(dir: string, opts: InitOptions = {}): InitResult {
   const root = resolve(dir);
   const d = discoverBaseline(root);
@@ -153,16 +163,13 @@ export function runInit(dir: string, opts: InitOptions = {}): InitResult {
       `파일마다 기준이 다르면 그 파일 맨 위에 /* ds-tokens: 경로 */ 를 달거나, ${CONFIG_FILE} 의 tokenScopes 에 files 로 파일 패턴을 적어요.`,
     );
   }
-  const include = SOURCE_DIRS.filter((s) => existsSync(join(root, s)));
   const rawVars = d.tokenVars ?? (d.tokensCss ? readTokenSet(d.tokensCss, root).light : {});
   const channelSuffix = detectChannelSuffix(rawVars);
   put(
     CONFIG_FILE,
     JSON.stringify(
       {
-        include: include.length ? include : ["src"],
-        ignore: ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
-        hookIgnore: [],
+        ...baseConfig(root),
         ...(channelSuffix ? { channelSuffix } : {}),
       },
       null,

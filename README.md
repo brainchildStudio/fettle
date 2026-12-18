@@ -44,9 +44,28 @@ fettle: src/Probe.tsx 에 규칙 위반 3건이 있어요 (자동 수정 2건).
 | 명령 | 하는 일 |
 |---|---|
 | `fettle init [폴더] [--dry-run]` | 토큰을 찾아 `ds-lint.config.json`, `DESIGN.md`, `llms.txt` 를 만듭니다. 이미 있는 파일은 덮어쓰지 않고 건너뜁니다. |
+| `fettle import <id> [--dry-run] [--force] [--css 경로] [--from 파일]` | oh-my-design 의 DESIGN.md 를 받아 토큰 CSS 와 설정을 만듭니다. 아래 「DESIGN.md 받아 지키기」를 봅니다. |
+| `fettle import --sync` | 루트 DESIGN.md 에서 토큰 CSS 와 설정만 다시 만듭니다. 네트워크를 쓰지 않습니다. |
 | `fettle lint [경로] [--fix] [--json]` | 규칙 검사와 자동 수정 |
 | `fettle check [--base 기준]` | 바뀐 파일만 검사해 요약을 만듭니다(PR 용) |
 | `fettle init --app` | 새 앱 뼈대. 아직 구현하지 않았고 안내만 나옵니다. |
+
+## DESIGN.md 받아 지키기
+
+[oh-my-design](https://oh-my-design.kr)(MIT)에 있는 브랜드 DESIGN.md 를 받아 그 값을 기준으로 삼을 수 있습니다.
+
+```sh
+fettle import toss --dry-run   # 무엇을 만들지만 보여 줍니다. 파일은 쓰지 않습니다
+fettle import toss             # DESIGN.md, 토큰 CSS, 설정을 만듭니다
+fettle import --sync           # DESIGN.md 를 고친 뒤 CSS 와 설정만 다시 만듭니다
+```
+
+- DESIGN.md 가 원본이고 `src/styles/design-tokens.css` 는 생성물입니다. 위치는 `--css` 로 바꿉니다.
+- 색, 글자 크기, 간격, 반경, 글꼴 이름이 `--color-*`, `--text-*`, `--space-*`, `--radius-*`, `--font-*` 로 나오고, 글자 단계와 간격 단위는 `ds-lint.config.json` 의 `typeScale`, `spaceStep` 에 적힙니다. 간격 칸이 비었거나 단위를 정할 수 없으면 `space/scale` 을 끕니다.
+- 이미 있는 것은 덮어쓰지 않습니다. DESIGN.md 나 토큰 CSS 가 있으면 멈추고, `--force` 를 더하면 원본을 `DESIGN.md.bak` 으로 남깁니다. 기존 토큰 CSS 와 함께 쓰려면 `--css` 로 새 파일을 정하며, 같은 이름은 기존 값이 이깁니다.
+- 브랜드 원래 값이 글자 대비 4.5:1 에 못 미치면 `contrast/aa` 오류로 남기고 안내합니다. 예외를 자동으로 넣지 않습니다.
+- 디자인과 로고는 각 회사의 것이고 공식 파일이 아닙니다. 공부와 시안용으로 쓰고, 글꼴 파일은 받지 않습니다(재배포 권리를 모르면 이름만 적고 경고합니다).
+- 네트워크가 막히면 10초 뒤 멈추고 안내합니다. 파일을 직접 받아 `--from 경로` 로 넘깁니다.
 
 ## PR 검사
 
