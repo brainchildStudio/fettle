@@ -145,7 +145,8 @@
   .b3 { grid-column: 10 / 13; grid-row: span 4; }
   .out { grid-column: 7 / 13; grid-row: span 3; }
   .out pre { font: inherit; white-space: pre-wrap; font-size: clamp(12px, 1.35cqw, 19px); line-height: 1.8; color: var(--ink); margin-top: 12px; }
-  .out .hd { font-family: inherit; font-weight: 300; color: var(--sub); }
+  .out .hd { font-family: Pretendard, "Pretendard Variable", -apple-system, sans-serif; font-weight: 300; color: var(--sub); }
+  .out pre.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 400; font-size: clamp(11px, 1.15cqw, 16px); line-height: 1.9; }
   .out i { font-style: normal; color: var(--sub); }
   .out em { font-style: normal; color: var(--ok); }
   .out .l { font-size: 14px; color: var(--sub); } .out pre { margin-top: auto; margin-bottom: auto; }
@@ -215,6 +216,91 @@
     .chip { opacity: 1; transform: none; transition: none; }
     .im::after { display: none; }
   }
+  /* 데모 구간: 히어로 바로 아래, 01 위 */
+  .dflow { grid-column: 1 / 7; grid-row: span 7; padding: 32px 36px 28px; }
+  .dflow h3 { font-size: 26px; margin-top: 14px; letter-spacing: -.02em; }
+  .dflow > p { max-width: 36em; }
+  .trace { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-direction: column; flex: 1; }
+  .you { align-self: flex-end; background: var(--ink); color: #fff; border-radius: 18px 18px 4px 18px; padding: 11px 18px; font-size: 15px; font-weight: 400; margin-bottom: 14px; }
+  .st { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 12px; row-gap: 2px; align-items: center; padding: 9px 0; border-top: 1px solid var(--hair); }
+  .st .ic { width: 20px; height: 20px; display: grid; place-items: center; }
+  .st .lb { font-size: 14.5px; color: var(--ink); font-weight: 400; min-width: 0; overflow-wrap: anywhere; }
+  .st .lb b { font-weight: 500; }
+  .st .lb .mono { font-size: 13px; color: var(--ink); margin-left: 6px; }
+  .st .lb small { display: block; font-size: 13px; color: var(--sub); font-weight: 300; margin-top: 1px; }
+  .st .rt { font-size: 13px; color: var(--sub); white-space: nowrap; }
+  .st .rt .p { color: var(--ok); } .st .rt .m { color: var(--sub); }
+  .xc { font-size: 12px; padding: 3px 9px; border-radius: 999px; line-height: 1.4; }
+  .xc.f { background: var(--ink); color: #fff; }
+  .xc.p { background: #e8f3ee; color: var(--ok); }
+  .hookout { grid-column: 2 / -1; margin: 8px 0 4px; background: #fff; border: 1px solid var(--hair); border-radius: 6px; padding: 14px 16px; font-size: 12.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hookout .ln { display: block; }
+  .hookout .ln + .ln { margin-top: 2px; }
+  .hookout .d { color: var(--sub); }
+  .hookout .rid { font-weight: 500; }
+  .hookout .a { color: var(--ok); }
+  .hookout .s { color: var(--sub); }
+  .hookout .n { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; margin-right: 6px; vertical-align: 1px; }
+  .dnote { margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--sub); padding-right: 96px; }
+  .dflow .replay { right: 20px; bottom: 20px; border: 1px solid var(--hair); background: #fff; }
+
+  .dres { grid-column: 7 / 13; grid-row: span 7; }
+  .stage { display: flex; flex-direction: column; gap: 14px; padding: 20px; justify-content: center; aspect-ratio: auto !important; }
+  .panes { display: flex; gap: 12px; align-items: flex-start; }
+  .dtc { background: #fff; border-radius: 12px; padding: 18px 24px 20px; }
+  .dtc .dt { margin-top: 0; }
+  .panes > .pane { flex: 1; } .pane { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .lab { background: var(--paper); padding: 7px 13px; border-radius: 4px; font-size: 14px; color: var(--ink); }
+  .lab.ok { color: var(--ok); }
+  .card { width: 100%; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+  .card h4 { font-weight: 600; font-size: 22px; line-height: 1.3; letter-spacing: -.02em; color: #191f28; }
+  .card .r { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .card .r.b { margin-top: 20px; }
+  .card .sub { font-weight: 400; }
+  .card button { border: 0; border-radius: 8px; padding: 0 22px; color: #fff; background: #1b64da; font: inherit; font-weight: 500; font-size: 16px; cursor: default; }
+  .tg { font-size: 12px; line-height: 1.4; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--hair); color: var(--ink); background: #fff; white-space: nowrap; }
+  .pane.ok .tg { color: var(--ok); }
+  .dres .cap { padding: 18px 24px 20px; gap: 10px; }
+  .dres .cap b { font-size: 17px; }
+  .dt { display: grid; grid-template-columns: 88px 1fr 1fr; column-gap: 14px; row-gap: 8px; margin-top: 6px; font-size: 13px; align-items: baseline; }
+  .dt .k { color: var(--sub); font-size: 13px; }
+  .dt .mono { font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .dt .mono.ok { color: var(--ok); }
+  .dt .hd { font-size: 12px; color: var(--sub); }
+
+  /* 순서대로 나타나기: JS 가 켰을 때만 숨기고, 꺼져 있거나 모션 줄임이면 전부 보임 */
+  .dd.anim [data-s] { opacity: 0; transform: translateY(8px); transition: opacity .45s cubic-bezier(.2,.7,.2,1), transform .45s cubic-bezier(.2,.7,.2,1); }
+  .dd.anim [data-s].on { opacity: 1; transform: none; }
+  .dd.anim .hookout .ln { opacity: 0; transition: opacity .3s; transition-delay: calc(var(--i, 0) * 110ms + 200ms); }
+  .dd.anim [data-s].on .hookout .ln, .dd.anim .hookout.on .ln { opacity: 1; }
+
+  .sec.peek { padding-top: 24px; }
+
+  @media (max-width: 1100px) {
+    .dflow, .dres { grid-column: 1 / -1; grid-row: auto; }
+    .stage { padding: 16px; }
+    .dflow { padding: 24px; } .dnote { padding-right: 0; }
+    .dflow .replay { position: static; align-self: flex-start; margin-top: 12px; }
+  }
+  @media (max-width: 760px) {
+    .panes { flex-direction: column; gap: 16px; }
+    .pane { width: 100%; }
+    .dtc { padding: 14px 16px 16px; }
+    .dflow { padding: 20px; }
+    .dflow h3 { font-size: 22px; }
+    .you { margin-bottom: 8px; }
+    .st { grid-template-columns: 20px 1fr; }
+    .st .rt { grid-column: 2; }
+    .hookout { padding: 12px; font-size: 12px; grid-column: 1 / -1; }
+    .stage { gap: 14px; padding: 14px; }
+    .card { padding: 20px; }
+    .dres .cap { padding: 14px 16px 16px; min-height: 0; }
+    .dt { grid-template-columns: 56px 1fr 1fr; column-gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dd.anim [data-s], .dd.anim .hookout .ln { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .dflow .replay { display: none; }
+  }
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -232,7 +318,7 @@
 </header>
 
 <main class="wrap">
-  <div class="grid">
+  <div class="grid dd" id="dd">
 
     <!-- 첫 화면 -->
     <section class="t w intro" aria-labelledby="h1">
@@ -268,8 +354,76 @@
       </div>
     </div>
 
+    <!-- 데모: 실제 훅 출력 (히어로 바로 아래, 01 위) -->
+    <section class="t w dflow" id="demo" aria-labelledby="demo-h">
+      <span class="eyebrow"><i></i><span data-i18n="d.lab">실제 훅 출력</span></span>
+      <h3 id="demo-h" data-i18n="d.h">저장하자마자 돌려받아요</h3>
+      <p data-i18n="d.p">Claude가 파일을 저장하면 훅이 그 파일 하나를 프로젝트 토큰과 맞춰 봐요. 어긋난 값은 Claude에게 돌려주고, 고쳐서 다시 저장하면 아무 말 없이 지나가요.</p>
+
+      <ol class="trace" aria-label="Claude Code 에서 저장과 검사가 이어지는 순서" data-i18n-aria="d.ol">
+        <li class="you" data-s="0" data-i18n="d.you">송금 완료 화면 만들어줘</li>
+        <li class="st" data-s="1">
+          <span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="#0b7a52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="lb"><b>Write</b><span class="mono">src/TransferDone.tsx</span></span>
+          <span class="rt mono"><span class="p">+9</span> <span class="m">-0</span></span>
+        </li>
+        <li class="st" data-s="2">
+          <span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 3v5a2 2 0 0 1-2 2H4m0 0l2.8-2.8M4 10l2.8 2.8" stroke="#1c1c1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="lb"><b data-i18n="d.hook">훅 fettle</b><span class="mono" data-i18n="d.v4">규칙 위반 4건</span><small data-i18n="d.back">Claude에게 돌려줘요</small></span>
+          <span class="rt"><span class="xc f mono" data-i18n="d.x2">종료 코드 2</span></span>
+          <div class="hookout mono" lang="ko" role="group" aria-label="훅이 돌려준 실제 출력" data-i18n-aria="d.oa"><span class="ln" style="--i:0">fettle: src/TransferDone.tsx 에 규칙 위반 4건이 있어요 (자동 수정 2건).</span><span class="ln d" style="--i:1">기준: src/tokens.css (:root 변수, 색 9개) · 켜짐: 색, 대비, 터치, 간격, 글자</span><span class="ln" style="--i:2"><span class="n">1</span><span class="d">src/TransferDone.tsx:5</span> <span class="rid">contrast/aa</span> 글자 #999999 와 바탕 var(--surface-raised) 의 대비가 2.85:1 로 기준 4.5:1 에 못 미쳐요 <span class="nw">-&gt;</span> 글자를 #757575 쯤으로 바꿔요(4.61:1). 또는 글자를 var(--text-muted)로 바꿔요(7.11:1). <span class="s">[제안만]</span></span><span class="ln" style="--i:3"><span class="n">2</span><span class="d">src/TransferDone.tsx:5</span> <span class="rid">type/scale</span> 글자 크기 13px 는 타입 단계(12, 14, 16, 18, 22, 28)에 없어요 <span class="nw">-&gt;</span> 14px(var(--text-sm)) 로 바꿔요 <span class="a">[자동 수정]</span></span><span class="ln" style="--i:4"><span class="n">3</span><span class="d">src/TransferDone.tsx:5</span> <span class="rid">color/token-only</span> 토큰에 없는 색 #999999 를 직접 썼어요 <span class="nw">-&gt;</span> var(--neutral-500)(#999999)로 바꿔요. 눈으로는 거의 같아요. <span class="a">[자동 수정]</span></span><span class="ln" style="--i:5"><span class="n">4</span><span class="d">src/TransferDone.tsx:6</span> <span class="rid">touch/min-44</span> 버튼 높이가 36px 라 손가락으로 누르기 어려워요 <span class="nw">-&gt;</span> 44px 이상으로 키우거나, 보이는 크기는 두고 ::after 로 누르는 영역만 44px 로 넓혀요. … <span class="s">[제안만]</span></span></div>
+        </li>
+        <li class="st" data-s="3">
+          <span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="#0b7a52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="lb"><b>Edit</b><span class="mono">src/TransferDone.tsx</span></span>
+          <span class="rt mono"><span class="p">+2</span> <span class="m">-2</span></span>
+        </li>
+        <li class="st" data-s="4">
+          <span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="#0b7a52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="lb"><b data-i18n="d.hook">훅 fettle</b><span class="mono" data-i18n="d.v0">규칙 위반 0건</span><small data-i18n="d.quiet">출력 없이 지나가요</small></span>
+          <span class="rt"><span class="xc p mono" data-i18n="d.x0">종료 코드 0</span></span>
+        </li>
+      </ol>
+
+      <p class="dnote" data-i18n="d.note">토큰 9개짜리 예시 프로젝트에서 플러그인 훅을 그대로 돌린 출력이에요. 긴 줄은 …로 줄이고 마지막 안내 한 줄은 뺐어요.</p>
+      <button class="replay" type="button" id="dreplay" hidden data-i18n="replay">다시 보기</button>
+    </section>
+
+    <article class="t dres" aria-label="저장 직후와 고친 뒤 화면 비교" data-i18n-aria="d.cmp">
+      <div class="im stage">
+        <div class="panes">
+          <div class="pane" data-s="1">
+            <span class="lab" data-i18n="d.l1">저장 직후</span>
+            <div class="card">
+              <h4 data-i18n="d.c1">30,000원을 보냈어요</h4>
+              <div class="r"><span class="sub" style="font-size:13px;color:#999999" data-i18n="d.c2">서아님에게</span><span class="tg mono">#999 · 13px</span></div>
+              <div class="r b"><button type="button" style="height:36px" tabindex="-1" data-i18n="d.c3">확인</button><span class="tg mono">36px</span></div>
+            </div>
+          </div>
+          <div class="pane ok" data-s="4">
+            <span class="lab ok" data-i18n="d.l2">고친 뒤</span>
+            <div class="card">
+              <h4 data-i18n="d.c1">30,000원을 보냈어요</h4>
+              <div class="r"><span class="sub" style="font-size:14px;color:#4e5968" data-i18n="d.c2">서아님에게</span><span class="tg mono">text-muted · 14px</span></div>
+              <div class="r b"><button type="button" style="height:44px" tabindex="-1" data-i18n="d.c3">확인</button><span class="tg mono">44px</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dtc" data-s="4"><div class="dt" role="table" aria-label="고친 값" data-i18n-aria="d.ta">
+          <span class="hd"></span><span class="hd" data-i18n="d.l1">저장 직후</span><span class="hd" data-i18n="d.l2">고친 뒤</span>
+          <span class="k" data-i18n="d.k1">글자색</span><span class="mono">#999999 (2.85:1)</span><span class="mono ok">var(--text-muted) (7.11:1)</span>
+          <span class="k" data-i18n="d.k2">글자 크기</span><span class="mono">13px</span><span class="mono ok">var(--text-sm) (14px)</span>
+          <span class="k" data-i18n="d.k3">버튼 높이</span><span class="mono">36px</span><span class="mono ok">44px</span>
+        </div></div>
+      </div>
+      <div class="cap">
+        <b data-i18n="d.ct">Claude가 고친 세 군데</b>
+        <p data-i18n="d.cp">값을 토큰으로 바꾸는 건 자동 수정이에요. 대비와 터치는 훅이 방법을 알려 주고, 고치는 건 Claude예요.</p>
+      </div>
+    </article>
+
     <!-- 하는 일 -->
-    <div class="sec" id="what"><span>01</span><h2 data-i18n="n0">하는 일</h2><p data-i18n="sp1">저장하면 검사하고, 토큰 안으로 돌려놓아요</p></div>
+    <div class="sec peek" id="what"><span>01</span><h2 data-i18n="n0">하는 일</h2><p data-i18n="sp1">저장하면 검사하고, 토큰 안으로 돌려놓아요</p></div>
 
     <article class="t big b1">
       <div class="im"><img src="img/e/tile-1.webp" srcset="img/e/tile-1.webp 1x, img/e/tile-1@2x.webp 2x" alt="군살이 붙은 항아리 부조" data-i18n-alt="a.t1" loading="lazy"></div>
@@ -284,12 +438,12 @@
       <div class="cap"><b data-i18n="l.t3">토큰 안으로</b><p data-i18n="c3p">색과 크기를 그 프로젝트 토큰으로 돌려놔요.</p></div>
     </article>
     <div class="t w out">
-      <span class="l" data-i18n="o.l">실제 출력</span>
-      <pre class="mono"><span class="hd" data-i18n="o.h">규칙 위반 3건 (자동 수정 2건)</span>
-src/Probe.tsx:1  <i>color/token-only</i>
-  #999 <em>→ var(--neutral-500)</em>
-src/Probe.tsx:1  <i>type/scale</i>
-  13px <em>→ 14px</em></pre>
+      <span class="l" data-i18n="o.l">훅 설정</span>
+      <pre class="mono"><span class="hd" data-i18n="o.h">Write나 Edit 뒤에 훅이 돌아요</span>
+"PostToolUse"
+"matcher": "Write|Edit"
+"command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/cli.mjs\" hook"
+"timeout": 30</pre>
     </div>
 
     <!-- 고치고, 꽂고, 검사 -->
@@ -350,7 +504,7 @@ src/Probe.tsx:1  <i>type/scale</i>
   });
 
   const root = document.documentElement;
-  const D = {"nav.aria": ["주 메뉴", "Main menu"], "lang.aria": ["언어", "Language"], "n0": ["하는 일", "What it does"], "n1": ["설치", "Install"], "n2": ["규칙", "Rules"], "n3": ["PR 검사", "PR check"], "eb": ["Claude Code 플러그인", "Claude Code plugin"], "h1": ["AI가 짠 화면의 군살을<br>저장 직후 깎아요", "Trims the fat off<br>AI‑built screens<br>right after save"], "lede": ["토큰 밖 색, 간격, 글자 크기를 찾아 프로젝트 토큰으로 돌려놓아요. 설치는 한 줄이고, 프로젝트에 깔 것은 없어요.", "It finds colors, spacing and type sizes outside your tokens and puts them back. One line to install, nothing to add to your project."], "s1": ["1 저장", "1 Save"], "s1d": ["Claude가 파일을 저장해요", "Claude saves a file"], "s2": ["2 검사", "2 Check"], "s2d": ["그 파일만 바로 검사해요", "Only that file is checked"], "s3": ["3 수정", "3 Fix"], "s3d": ["→ 토큰", "→ token"], "i.l": ["설치 한 줄", "One-line install"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 영상", "Relief video of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "replay": ["다시 보기", "Replay"], "sp1": ["저장하면 검사하고, 토큰 안으로 돌려놓아요", "Checked on save, put back inside your tokens"], "h2b": ["고치고, 꽂고, 검사해요", "Fix, plug in, check"], "sp2": ["한 번에 고치고, PR에서는 바뀐 파일만 봐요", "Fix in one run, and check only changed files on a PR"], "h2c": ["규칙 넷", "Four rules"], "sp3": ["색 · 간격 · 터치 · 대비", "Color · Space · Touch · Contrast"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "a.plug": ["플러그 부조", "Relief of a plug"], "a.pr": ["갈래 부조", "Relief of a branching path"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "c1p": ["AI가 짠 화면엔 토큰 밖 값이 군살처럼 붙어요. 우리 여행 앱 사본에서 이만큼 나왔어요.", "Off-token values cling to AI-built screens like fat. A copy of our travel app had this many."], "l.t2": ["저장 직후 검사", "Checked right after save"], "b2": ["Claude가 파일을 저장하면 그 파일만 바로 검사해요.", "When Claude saves a file, only that file is checked right away."], "l.t3": ["토큰 안으로", "Back inside the tokens"], "c3p": ["색과 크기를 그 프로젝트 토큰으로 돌려놔요.", "Colors and sizes go back to that project's tokens."], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "c4p": ["<span class=\"mono\">--fix</span> 한 번으로 고쳐요. 남은 건은 방법을 알려 줘요.", "One <span class=\"mono\">--fix</span> run fixes them. For the rest, it tells you how."], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "c5p": ["플러그인 한 줄이면 끝이에요.", "One line for the plugin."], "c6p": ["바뀐 파일만 봐요.", "Changed files only."], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "b9": ["PR에서는 바뀐 파일만 검사하고, 새 위반이 늘었는지 댓글 하나로 알려 줘요.", "On a PR, only changed files are checked, and one comment says whether new violations appeared."], "l.rc": ["색", "Color"], "b10": ["토큰에 없는 색을 직접 쓰면 가장 가까운 토큰을 알려 줘요.", "Use a color that is not a token and it points to the nearest token."], "l.rs": ["간격", "Space"], "c7p": ["간격과 글자 크기가 단계 밖이면 가까운 단계로 바꿔요.", "If spacing or type size is off the steps, it snaps to the nearest step."], "l.rn": ["대비", "Contrast"], "b13": ["글자와 바탕 대비가 낮으면 통과하는 값을 보여 줘요.", "If contrast is low, it shows a value that passes."], "l.rt": ["터치 44px", "Touch 44px"], "b12": ["누르는 곳이 44px보다 작으면 알려 줘요.", "Tap targets smaller than 44px get flagged."], "go.install": ["설치 보기", "See install"], "o.l": ["실제 출력", "Real output"], "o.h": ["규칙 위반 3건 (자동 수정 2건)", "3 rule violations (2 auto-fixed)"], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
+  const D = {"nav.aria": ["주 메뉴", "Main menu"], "lang.aria": ["언어", "Language"], "n0": ["하는 일", "What it does"], "n1": ["설치", "Install"], "n2": ["규칙", "Rules"], "n3": ["PR 검사", "PR check"], "eb": ["Claude Code 플러그인", "Claude Code plugin"], "h1": ["AI가 짠 화면의 군살을<br>저장 직후 깎아요", "Trims the fat off<br>AI‑built screens<br>right after save"], "lede": ["토큰 밖 색, 간격, 글자 크기를 찾아 프로젝트 토큰으로 돌려놓아요. 설치는 한 줄이고, 프로젝트에 깔 것은 없어요.", "It finds colors, spacing and type sizes outside your tokens and puts them back. One line to install, nothing to add to your project."], "s1": ["1 저장", "1 Save"], "s1d": ["Claude가 파일을 저장해요", "Claude saves a file"], "s2": ["2 검사", "2 Check"], "s2d": ["그 파일만 바로 검사해요", "Only that file is checked"], "s3": ["3 수정", "3 Fix"], "s3d": ["→ 토큰", "→ token"], "i.l": ["설치 한 줄", "One-line install"], "req": ["Claude Code 2.1.275 이상, Node 18 이상", "Claude Code 2.1.275 or later, Node 18 or later"], "copy": ["복사", "Copy"], "copied": ["복사함", "Copied"], "v.aria": ["칼이 항아리의 군살을 깎는 부조 영상", "Relief video of a knife trimming the fat off a jar"], "end.alt": ["군살을 다 깎은 항아리 부조", "Relief of the jar, fully trimmed"], "tag": ["AI가 짠 화면의 군살을 저장 직후 깎아요", "Trims the fat off AI-built screens right after save"], "replay": ["다시 보기", "Replay"], "sp1": ["저장하면 검사하고, 토큰 안으로 돌려놓아요", "Checked on save, put back inside your tokens"], "h2b": ["고치고, 꽂고, 검사해요", "Fix, plug in, check"], "sp2": ["한 번에 고치고, PR에서는 바뀐 파일만 봐요", "Fix in one run, and check only changed files on a PR"], "h2c": ["규칙 넷", "Four rules"], "sp3": ["색 · 간격 · 터치 · 대비", "Color · Space · Touch · Contrast"], "a.t1": ["군살이 붙은 항아리 부조", "Relief of a jar with extra fat"], "a.t2": ["다듬기 칼 부조", "Relief of a trimming knife"], "a.t3": ["다듬은 항아리 부조", "Relief of the trimmed jar"], "a.t4": ["깎여 나온 흙 리본 부조", "Relief of the clay ribbon trimmed off"], "a.plug": ["플러그 부조", "Relief of a plug"], "a.pr": ["갈래 부조", "Relief of a branching path"], "a.rc": ["유약 견본 부조", "Relief of glaze swatches"], "a.rs": ["구슬과 자 부조", "Relief of marbles and a ruler"], "a.rn": ["반쯤 솟은 원 부조", "Relief of a half-risen circle"], "a.rt": ["손가락 자국 부조", "Relief of fingerprints"], "l.t1": ["파일 87개, 위반 254건", "87 files, 254 violations"], "c1p": ["AI가 짠 화면엔 토큰 밖 값이 군살처럼 붙어요. 우리 여행 앱 사본에서 이만큼 나왔어요.", "Off-token values cling to AI-built screens like fat. A copy of our travel app had this many."], "l.t2": ["저장 직후 검사", "Checked right after save"], "b2": ["Claude가 파일을 저장하면 그 파일만 바로 검사해요.", "When Claude saves a file, only that file is checked right away."], "l.t3": ["토큰 안으로", "Back inside the tokens"], "c3p": ["색과 크기를 그 프로젝트 토큰으로 돌려놔요.", "Colors and sizes go back to that project's tokens."], "l.t4": ["1.5초, 73건 수정", "1.5 s, 73 fixes"], "c4p": ["<span class=\"mono\">--fix</span> 한 번으로 고쳐요. 남은 건은 방법을 알려 줘요.", "One <span class=\"mono\">--fix</span> run fixes them. For the rest, it tells you how."], "l.plug": ["Claude Code에 꽂기", "Plug into Claude Code"], "c5p": ["플러그인 한 줄이면 끝이에요.", "One line for the plugin."], "c6p": ["바뀐 파일만 봐요.", "Changed files only."], "l.pr": ["PR 검사, 바뀐 파일만", "PR check, changed files only"], "b9": ["PR에서는 바뀐 파일만 검사하고, 새 위반이 늘었는지 댓글 하나로 알려 줘요.", "On a PR, only changed files are checked, and one comment says whether new violations appeared."], "l.rc": ["색", "Color"], "b10": ["토큰에 없는 색을 직접 쓰면 가장 가까운 토큰을 알려 줘요.", "Use a color that is not a token and it points to the nearest token."], "l.rs": ["간격", "Space"], "c7p": ["간격과 글자 크기가 단계 밖이면 가까운 단계로 바꿔요.", "If spacing or type size is off the steps, it snaps to the nearest step."], "l.rn": ["대비", "Contrast"], "b13": ["글자와 바탕 대비가 낮으면 통과하는 값을 보여 줘요.", "If contrast is low, it shows a value that passes."], "l.rt": ["터치 44px", "Touch 44px"], "b12": ["누르는 곳이 44px보다 작으면 알려 줘요.", "Tap targets smaller than 44px get flagged."], "go.install": ["설치 보기", "See install"], "o.l": ["훅 설정", "Hook setup"], "o.h": ["Write나 Edit 뒤에 훅이 돌아요", "The hook runs after every Write or Edit"], "d.lab": ["실제 훅 출력", "Real hook output"], "d.h": ["저장하자마자 돌려받아요", "Handed back the moment it saves"], "d.p": ["Claude가 파일을 저장하면 훅이 그 파일 하나를 프로젝트 토큰과 맞춰 봐요. 어긋난 값은 Claude에게 돌려주고, 고쳐서 다시 저장하면 아무 말 없이 지나가요.", "The hook checks each file Claude saves against your tokens and sends off-token values back. Fix and save again, and it stays quiet."], "d.ol": ["Claude Code 에서 저장과 검사가 이어지는 순서", "The order of save and check in Claude Code"], "d.you": ["송금 완료 화면 만들어줘", "Build a transfer-done screen"], "d.hook": ["훅 fettle", "Hook fettle"], "d.v4": ["규칙 위반 4건", "4 rule violations"], "d.v0": ["규칙 위반 0건", "0 rule violations"], "d.back": ["Claude에게 돌려줘요", "Sent back to Claude"], "d.quiet": ["출력 없이 지나가요", "Passes with no output"], "d.x2": ["종료 코드 2", "Exit code 2"], "d.x0": ["종료 코드 0", "Exit code 0"], "d.oa": ["훅이 돌려준 실제 출력", "The actual output the hook returned"], "d.note": ["토큰 9개짜리 예시 프로젝트에서 플러그인 훅을 그대로 돌린 출력이에요. 긴 줄은 …로 줄이고 마지막 안내 한 줄은 뺐어요.", "Run as is on a 9-token sample project. Long lines are cut with …, and the last hint line is left out. The hook prints in Korean."], "d.cmp": ["저장 직후와 고친 뒤 화면 비교", "The screen right after save and after the fix"], "d.l1": ["저장 직후", "Right after save"], "d.l2": ["고친 뒤", "After the fix"], "d.c1": ["30,000원을 보냈어요", "30,000 KRW sent"], "d.c2": ["서아님에게", "To Seoa"], "d.c3": ["확인", "Confirm"], "d.ta": ["고친 값", "Fixed values"], "d.k1": ["글자색", "Text color"], "d.k2": ["글자 크기", "Text size"], "d.k3": ["버튼 높이", "Button height"], "d.ct": ["Claude가 고친 세 군데", "Three things Claude fixed"], "d.cp": ["값을 토큰으로 바꾸는 건 자동 수정이에요. 대비와 터치는 훅이 방법을 알려 주고, 고치는 건 Claude예요.", "Swapping values for tokens is an auto fix. For contrast and touch, the hook shows how, and Claude makes the change."], "f.l": ["MIT, 무료. 만든 곳 BrainChild Studio, 만든 사람 Jiyu", "MIT, free. Made by BrainChild Studio, by Jiyu"], "title": ["Fettle", "Fettle"], "desc": ["AI가 짠 화면의 토큰 밖 값을 저장 직후 돌려받는 Claude Code 플러그인", "A Claude Code plugin that hands back off-token values in AI-built screens right after save"]};
   let lang = root.lang === 'en' ? 'en' : 'ko';
   const t = k => D[k][lang === 'ko' ? 0 : 1];
   const apply = () => {
@@ -405,6 +559,31 @@ src/Probe.tsx:1  <i>type/scale</i>
   const p = v.play();
   if (p && p.catch) p.catch(() => setTimeout(blocked, 400));
   setTimeout(blocked, 2500);
+})();
+</script>
+<script>
+// 데모: 화면에 들어오면 한 번 자동 재생. 모션 줄임이거나 JS 가 꺼져 있으면 처음부터 전부 보임
+(() => {
+  const root = document.getElementById('dd'), demo = document.getElementById('demo');
+  const steps = [...root.querySelectorAll('[data-s]')], replay = document.getElementById('dreplay');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  // 단계 0 말풍선, 1 Write(+저장 직후 카드), 2 훅 출력, 3 Edit, 4 통과(+고친 뒤 카드와 표)
+  const at = { 0: 200, 1: 900, 2: 1700, 3: 4200, 4: 5000 };
+  let timers = [];
+  const show = n => steps.forEach(s => { if (+s.dataset.s === n) s.classList.add('on'); });
+  const run = () => {
+    timers.forEach(clearTimeout); timers = [];
+    replay.hidden = true;
+    steps.forEach(s => s.classList.remove('on'));
+    root.classList.add('anim');
+    Object.keys(at).forEach(k => timers.push(setTimeout(() => show(+k), at[k])));
+    timers.push(setTimeout(() => { replay.hidden = false; }, at[4] + 700));
+  };
+  let started = false;
+  new IntersectionObserver((es, io) => es.forEach(e => {
+    if (e.isIntersecting && !started) { started = true; run(); io.disconnect(); }
+  }), { threshold: 0.25 }).observe(demo);
+  replay.addEventListener('click', run);
 })();
 </script>
 </body>
