@@ -276,6 +276,20 @@
 
   .sec.peek { padding-top: 24px; }
 
+  /* 데스크톱: 오른쪽 판이 왼쪽과 같은 높이라 카드 묶음을 크게 키워 판을 채움(빈 곳이 한쪽에 몰리지 않게 세로 가운데) */
+  @media (min-width: 1101px) {
+    .stage { gap: 32px; padding: 32px; }
+    .panes { gap: 16px; }
+    .pane { gap: 14px; }
+    .card { padding: 44px 28px; }
+    .card h4 { font-size: 26px; }
+    .card .r { margin-top: 20px; }
+    .card .r.b { margin-top: 48px; }
+    .dtc { padding: 32px 32px 36px; }
+    .dt { row-gap: 20px; font-size: 14px; }
+    .dt .k, .dt .hd { font-size: 14px; }
+    .dt .mono { font-size: 13.5px; }
+  }
   @media (max-width: 1100px) {
     .dflow, .dres { grid-column: 1 / -1; grid-row: auto; }
     .stage { padding: 16px; }
