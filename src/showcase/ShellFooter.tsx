@@ -5,8 +5,8 @@ import { Logo } from "./Header";
 const MAIL = "hello@brainchild.works";
 const STUDIO = "https://brainchild-studio.vercel.app";
 const TEAM = "https://brainchild.works";
-const IG = "https://www.instagram.com/brainchild.works_official/";
-const TH = "https://www.threads.com/@brainchild.works_official";
+const IG = "https://www.instagram.com/brainchild.works.official/";
+const TH = "https://www.threads.com/@brainchild.works.official";
 
 const LINK = "inline-flex min-h-11 items-center text-[14px] text-[var(--text-muted)] underline-offset-4 transition-colors hover:text-[var(--text-default)] hover:underline md:min-h-8";
 const SOCIAL = "grid size-11 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text-default)]";
