@@ -1,7 +1,7 @@
 // PR 검사의 판정과 댓글 글. 파일 입출력이 없는 순수 함수라 시험하기 쉬워요.
 import { RULES } from "../../rules/rules.ts";
 import { designScore } from "../ds-lint/score.ts";
-import type { Violation } from "../ds-lint/types.ts";
+import { brokenNote, outsideNote, SCREEN_EXTENSIONS, unreadNote, type Violation } from "../ds-lint/types.ts";
 
 export const MARKER = "<!-- design-check -->";
 
@@ -17,6 +17,14 @@ export interface LintInput {
   files: FileCheck[];
   /** 바뀐 파일 중 검사 대상이 아닌 수(문서, 시연 파일 등) */
   skipped: number;
+  /** 바뀌었지만 읽지 못해 검사하지 않은 화면 파일 */
+  unread?: string[];
+  /** 구문 오류로 검사하지 못한 바뀐 파일 */
+  broken?: string[];
+  /** 검사 범위(include) 밖이라 검사하지 않은, 바뀐 화면 파일 */
+  outside?: string[];
+  /** 검사 기준과 켜지고 꺼진 검사 한 줄 */
+  baseline?: string;
   /** 레포 전체(src)의 지금 위반과 그중 바뀐 파일의 몫 */
   repo: { errors: number; warnings: number; changedBaseErrors: number; changedBaseWarnings: number; changedHeadErrors: number; changedHeadWarnings: number };
 }
@@ -42,6 +50,10 @@ export interface NewViolation {
 export interface LintResult {
   files: string[];
   skipped: number;
+  unread: string[];
+  broken: string[];
+  outside: string[];
+  baseline?: string;
   score: { base: number; head: number };
   repoScore: { base: number; head: number };
   rules: RuleRow[];
@@ -82,14 +94,25 @@ export function evaluateLint(input: LintInput): LintResult {
   return {
     files: input.files.map((f) => f.file),
     skipped: input.skipped,
+    unread: input.unread ?? [],
+    broken: input.broken ?? [],
+    outside: input.outside ?? [],
+    baseline: input.baseline,
     score: { base: designScore(b.errors, b.warnings), head: designScore(h.errors, h.warnings) },
     repoScore: { base: designScore(r.errors - r.changedHeadErrors + r.changedBaseErrors, r.warnings - r.changedHeadWarnings + r.changedBaseWarnings), head: designScore(r.errors, r.warnings) },
     rules,
     added,
     resolved,
-    failed: added.length > 0,
+    // 읽지 못한 파일이 있으면 통과가 아니에요
+    failed: added.length > 0 || !!input.broken?.length,
   };
 }
+
+/** 화면 파일이 바뀌었는데 하나도 검사하지 못한 경우 */
+const noScreenChecked = (l: LintResult) => l.outside.length > 0 && !l.files.some((f) => SCREEN_EXTENSIONS.some((e) => f.endsWith(e)));
+
+/** 통과나 점수를 말할 만큼 검사한 것이 없는지 */
+export const nothingChecked = (l: LintResult) => l.files.length === 0 || noScreenChecked(l);
 
 export interface VisualShot {
   name: string;
@@ -116,19 +139,27 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 export function renderComment(lint: LintResult | null, visual: VisualResult | null, opts: { runUrl?: string; fixCommand?: string } = {}): string {
   const out: string[] = [MARKER];
   const failed = !!lint?.failed || !!visual?.failed;
-  out.push(`## 디자인 검사 ${failed ? "실패" : "통과"}`, "");
+  // 검사한 것이 하나도 없으면 통과도 점수도 내지 않아요
+  const none = !!lint && lint.files.length === 0 && !visual?.shots.length;
+  const unreadOnly = !!lint?.broken.length && !lint.added.length && !visual?.failed;
+  const title = failed
+    ? unreadOnly ? "## 디자인 검사: 읽지 못한 파일 있음" : "## 디자인 검사 실패"
+    : lint && noScreenChecked(lint) ? "## 디자인 검사: 검사한 화면 파일 없음" : none ? "## 디자인 검사: 검사한 파일 없음" : "## 디자인 검사 통과";
+  out.push(title, "");
 
   if (lint) {
-    const dScore = lint.score.head - lint.score.base;
-    out.push(`**점수 ${lint.score.head}점** (기준 ${lint.score.base}점, ${signed(dScore)}) · 레포 전체 ${lint.repoScore.head}점 (기준 ${lint.repoScore.base}점)`, "");
-    if (lint.files.length === 0) {
-      out.push(`검사할 파일이 바뀌지 않았어요. 바뀐 파일 ${lint.skipped}개는 검사 대상이 아니에요.`, "");
+    if (lint.baseline) out.push(lint.baseline, "");
+    if (lint.files.length === 0 || (noScreenChecked(lint) && !lint.added.length)) {
+      if (lint.outside.length) out.push("검사한 화면 파일이 없어요.", "");
+      else if (!lint.broken.length) out.push(`검사한 파일이 없어요. 바뀐 파일 ${lint.skipped}개 가운데 검사 대상이 없어요.`, "");
     } else {
+      const dScore = lint.score.head - lint.score.base;
+      out.push(`**점수 ${lint.score.head}점** (기준 ${lint.score.base}점, ${signed(dScore)}) · 레포 전체 ${lint.repoScore.head}점 (기준 ${lint.repoScore.base}점)`, "");
       const shown = lint.rules.filter((r) => r.base > 0 || r.head > 0);
       out.push("| 규칙 | 기준 | 이 PR | 변화 |", "|---|---:|---:|---:|");
       for (const r of shown) out.push(`| \`${r.id}\` ${r.title} | ${r.base} | ${r.head} | ${r.delta === 0 ? "0" : signed(r.delta)} |`);
       if (shown.length === 0) out.push("| 모든 규칙 | 0 | 0 | 0 |");
-      out.push("", `바뀐 파일 ${lint.files.length + lint.skipped}개 중 ${lint.files.length}개를 검사했어요. 규칙 ${RULES.length}개 중 ${RULES.length - shown.length}개는 위반이 없어요.`, "");
+      out.push("", `바뀐 파일 ${lint.files.length + lint.skipped + lint.broken.length}개 중 ${lint.files.length}개를 검사했어요. 규칙 ${RULES.length}개 중 ${RULES.length - shown.length}개는 위반이 없어요.`, "");
       if (lint.added.length) {
         out.push(`### 새로 생긴 위반 ${lint.added.length}건`, "");
         for (const v of lint.added.slice(0, 20)) out.push(`- \`${v.file}:${v.line}\` \`${v.rule}\` ${v.message}${v.fixable ? " (자동 수정)" : ""}`, `  - ${v.how}`);
@@ -138,6 +169,9 @@ export function renderComment(lint: LintResult | null, visual: VisualResult | nu
       } else if (lint.resolved > 0) out.push(`이 PR 이 위반 ${lint.resolved}건을 줄였어요.`, "");
       else out.push("새로 생긴 위반이 없어요.", "");
     }
+    if (lint.broken.length) out.push(brokenNote(lint.broken), "");
+    if (lint.outside.length) out.push(outsideNote(lint.outside), "");
+    if (lint.unread.length) out.push(unreadNote(lint.unread), "");
   }
 
   if (visual) {

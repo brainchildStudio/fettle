@@ -3,13 +3,14 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { renderComment } from "../../../tools/design-check/check.ts";
-import { runLint } from "../../../tools/design-check/lint.ts";
+import { brokenNote } from "../../../tools/ds-lint/types.ts";
+import { nothingChecked, renderComment } from "../../../tools/design-check/check.ts";
+import { BaseNotFound, runLint } from "../../../tools/design-check/lint.ts";
 import { CLI } from "./brand.ts";
 
 export interface CheckInputs {
   root: string;
-  /** 비교할 기준. 없으면 origin/main, main 순으로 찾아요 */
+  /** 비교할 기준. 없으면 기본 브랜치(origin/main, origin/master, main, master) 순으로 찾아요 */
   base?: string;
   /** 댓글 글을 만들지 */
   comment: boolean;
@@ -38,7 +39,7 @@ export function parseCheckInputs(args: string[], env: NodeJS.ProcessEnv, cwd: st
   };
 }
 
-/** 기준을 못 찾으면 origin/ 을 뗀 이름, 그다음 기본 후보(origin/main, main)로 물러나요. 원격이 없는 체크아웃에서도 돌게 하려고요 */
+/** 기준을 못 찾으면 origin/ 을 뗀 이름, 그다음 기본 브랜치 후보로 물러나요. 원격이 없는 체크아웃에서도 돌게 하려고요 */
 function lintWithFallback(input: CheckInputs) {
   const tries = [...new Set([input.base, input.base?.replace(/^origin\//, ""), undefined])];
   let last: unknown;
@@ -46,6 +47,8 @@ function lintWithFallback(input: CheckInputs) {
     try {
       return runLint(input.root, base);
     } catch (e) {
+      // 다른 오류까지 삼키면 더 좁은 기준으로 통과해 버려요
+      if (!(e instanceof BaseNotFound)) throw e;
       last = e;
     }
   }
@@ -54,8 +57,17 @@ function lintWithFallback(input: CheckInputs) {
 
 export function runCheck(args: string[], env: NodeJS.ProcessEnv = process.env, cwd: string = process.cwd()): number {
   const input = parseCheckInputs(args, env, cwd);
-  const lint = lintWithFallback(input);
-  console.log(`${CLI}: 바뀐 파일 ${lint.files.length}개 검사, 새 위반 ${lint.added.length}건, 점수 ${lint.score.base} -> ${lint.score.head} (기준 ${lint.base.slice(0, 7)})`);
+  let lint: ReturnType<typeof runLint>;
+  try {
+    lint = lintWithFallback(input);
+  } catch (e) {
+    console.error(`${CLI}: ${(e as Error).message}`);
+    return 2;
+  }
+  // 검사한 파일이 없으면 점수도 통과도 말하지 않아요. 문서만 바꾼 PR 이 깨지지 않게 종료 코드는 0 이에요
+  const none = !lint.failed && nothingChecked(lint);
+  console.log(nothingChecked(lint) && !lint.added.length ? `${CLI}: 검사한 ${lint.outside.length ? "화면 " : ""}파일이 없어요 (기준 ${lint.base.slice(0, 7)})` : `${CLI}: 바뀐 파일 ${lint.files.length}개 검사, 새 위반 ${lint.added.length}건, 점수 ${lint.score.base} -> ${lint.score.head} (기준 ${lint.base.slice(0, 7)})`);
+  if (lint.broken.length) console.log(`${CLI}: ${brokenNote(lint.broken)}`);
   const md = renderComment(lint, null, { fixCommand: `${CLI} lint --fix` });
   if (input.comment) {
     mkdirSync(dirname(input.commentFile), { recursive: true });
@@ -63,7 +75,7 @@ export function runCheck(args: string[], env: NodeJS.ProcessEnv = process.env, c
   }
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, md);
   if (env.GITHUB_OUTPUT) {
-    const out = [`result=${lint.failed ? "fail" : "pass"}`, `added=${lint.added.length}`, ...(input.comment ? [`comment-file=${input.commentFile}`] : [])];
+    const out = [`result=${lint.failed ? "fail" : none ? "skipped" : "pass"}`, `added=${lint.added.length}`, ...(input.comment ? [`comment-file=${input.commentFile}`] : [])];
     appendFileSync(env.GITHUB_OUTPUT, out.join("\n") + "\n");
   }
   if (!env.GITHUB_STEP_SUMMARY) console.log(`\n${md}`);

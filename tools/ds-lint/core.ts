@@ -6,11 +6,13 @@ import { scanCss } from "./css.ts";
 import { host } from "./host.ts";
 import { EM_DASH, emDashEdit } from "./detect.ts";
 import { scanHtml } from "./html.ts";
-import { useProfile } from "./palette.ts";
+import { useProfile, worstContrast } from "./palette.ts";
+import { unsureThemeFixes } from "./theme-safety.ts";
 import { tokenExistsFindings } from "./token-exists.ts";
 import { profileFor } from "./profile.ts";
 import { isSuppressed } from "./suppress.ts";
-import { scanTs, type RawHit } from "./ts.ts";
+import { AA_NORMAL } from "./contrast-guide.ts";
+import { scanTs, type RawHit, type Unreadable } from "./ts.ts";
 import { designScore } from "./score.ts";
 import { DEFAULT_CONFIG, type Edit, type LintConfig, type TokenScope, type Violation } from "./types.ts";
 
@@ -141,7 +143,7 @@ export function scopedConfig(file: string, cfg: LintConfig, text?: string): Lint
 }
 
 /** 소스 문자열 하나를 검사한다. file 은 확장자와 보고용 이름으로만 쓴다. */
-export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG, blocked: Set<string> = new Set()): Violation[] {
+export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG): Violation[] {
   cfg = scopedConfig(file, cfg, text);
   useProfile(profileFor(cfg));
   const ext = /\.[^./\\]*$/.exec(file)?.[0] ?? "";
@@ -173,7 +175,7 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
     (raw[raw.length - 1] as RawHit & { editStart?: number; editEnd?: number }).editEnd = e.end;
   }
 
-  demoteMerges(raw, blocked);
+  demoteMerges(raw, text);
 
   const at = lineIndex(text);
   const out: Violation[] = [];
@@ -206,26 +208,114 @@ export function lintSource(file: string, text: string, cfg: LintConfig = DEFAULT
       ...(suppressed ? { suppressed: true } : {}),
     });
   }
+  demoteUnreadable(file, text, cfg, out);
+  demoteThemeUnsure(file, text, out);
   return out.sort((a, b) => a.line - b.line || a.col - b.col || a.ruleId.localeCompare(b.ruleId));
 }
 
+const TEXT_COLOR = /(?<![-\w])color\s*:\s*([^;}"'!]+)/;
+const BACKGROUND = /(?<![-\w])background(?:-color)?\s*:\s*([^;}"'!]+)/g;
+
+/** 대비가 기준에 못 미치는 글자 자리. JSX 는 부모에게 물려받은 색까지 따라가요.
+ * CSS 와 HTML 은 물려받는 관계를 알 수 없어서 글자색과 바탕을 함께 적은 곳만 봐요 */
+function unreadableSpots(file: string, text: string, cfg: LintConfig): Unreadable[] {
+  const ext = /\.[^./\\]*$/.exec(file)?.[0] ?? "";
+  if (/^\.(ts|tsx|js|jsx|mjs)$/.test(ext)) return scanTs(file, text, cfg).unreadable;
+  if (ext !== ".css" && ext !== ".html") return [];
+  const out: Unreadable[] = [];
+  for (const m of text.matchAll(BACKGROUND)) {
+    // 색을 정한 곳은 감싸는 { } 블록이나 태그예요
+    const open = Math.max(text.lastIndexOf("{", m.index), text.lastIndexOf("<", m.index), 0);
+    const close = text.indexOf(text[open] === "<" ? ">" : "}", m.index);
+    const span: [number, number] = [open, close < 0 ? text.length : close];
+    const own = TEXT_COLOR.exec(text.slice(...span))?.[1].trim();
+    const ratio = own ? worstContrast(own, m[1].trim())?.ratio : undefined;
+    if (ratio !== undefined && ratio < AA_NORMAL) out.push({ at: m.index, ratio, spans: [span] });
+  }
+  return out;
+}
+
+/** 고치고 나면 없던 대비 오류가 생기거나 대비가 더 나빠지는 색, 글자 크기 수정은 「제안만」으로 내려요(demoteMerges 와 같은 방식).
+ * 바탕만 토큰이 되고 글자색이 남으면 어두운 테마에서 글자가 안 보이기 때문이에요 */
+function demoteUnreadable(file: string, text: string, cfg: LintConfig, found: Violation[]) {
+  const paints = (v: Violation) => v.fix !== undefined && /^(color|type)\//.test(v.ruleId);
+  if (!found.some(paints)) return;
+  const before = new Map(unreadableSpots(file, text, cfg).map((s) => [s.at, s.ratio]));
+  for (;;) {
+    const { text: next, applied } = applyFixes(text, found);
+    // 고친 글의 자리를 원본 자리로 되돌려요
+    const toOld = (pos: number) => {
+      let delta = 0;
+      for (const { fix } of applied) {
+        const start = fix!.start + delta;
+        if (pos < start) break;
+        if (pos < start + fix!.text.length) return fix!.start;
+        delta += fix!.text.length - (fix!.end - fix!.start);
+      }
+      return pos - delta;
+    };
+    // 원래도 기준에 못 미치던 자리는 눈에 띄게 더 나빠졌을 때만 세요
+    const bad = unreadableSpots(file, next, cfg).filter((s) => {
+      const was = before.get(toOld(s.at));
+      return was === undefined || s.ratio < was - 0.5;
+    });
+    if (bad.length === 0) return;
+    const spans = bad.flatMap((s) => s.spans).map(([a, b]) => [toOld(a), toOld(b)]);
+    const near = found.filter((v) => paints(v) && spans.some(([a, b]) => v.fix!.start >= a && v.fix!.start <= b));
+    // 색부터 내리고, 색으로 안 풀리면 글자 크기를 내려요. 자리를 못 좁히면 색과 크기 수정을 모두 내려요
+    const colors = near.filter((v) => v.ruleId.startsWith("color/"));
+    let culprits = colors.length ? colors : near.length ? near : found.filter(paints);
+    if (culprits.length === 0) return;
+    // 같은 색은 파일 안에서 같이 움직여요. 한 곳만 토큰이 되면 어두운 테마에서 면이 얼룩져요
+    const pair = (v: Violation) => `${v.snippet}|${v.fix!.text}`;
+    const pairs = new Set(culprits.filter((v) => v.ruleId.startsWith("color/")).map(pair));
+    const chosen = new Set(culprits);
+    culprits = found.filter((v) => chosen.has(v) || (v.fix !== undefined && pairs.has(pair(v))));
+    for (const v of culprits) suggestOnly(v, " 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.", " Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.");
+  }
+}
+
+function suggestOnly(v: Violation, how: string, howEn: string) {
+  v.fix = undefined;
+  v.suggest = true;
+  v.how += how;
+  if (v.howEn) v.howEn += howEn;
+}
+
+/** 두 테마에서 값이 다른 토큰으로 바꾸는 수정은 상대 색을 확실히 알 때만 남겨요(theme-safety.ts) */
+function demoteThemeUnsure(file: string, text: string, found: Violation[]) {
+  for (const v of unsureThemeFixes(file, text, found)) suggestOnly(v, " 밝은 테마와 어두운 테마에서 값이 다른 토큰이라, 글자가 읽히는지 확인하지 못하면 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.", " This token differs between light and dark themes, so it is not changed automatically unless the text is confirmed to stay readable. Change the text color and background together.");
+}
+
 /** 같은 파일에서 서로 다른 색 둘 이상이 한 토큰으로 모이면, 원래 색과 거의 같지 않은 쪽은 자동 수정에서 빼요.
- * 합치면 두 색의 차이가 사라지기 때문이에요. blocked 는 fixSource 가 반복 사이에 들고 가요(먼저 바뀐 쪽이 사라져도 판단이 남게) */
-function demoteMerges(raw: RawHit[], blocked: Set<string>) {
+ * 합치면 두 색의 차이가 사라지기 때문이에요. 파일이 이미 var() 로 쓰는 토큰도 한 색으로 세요.
+ * 그래야 먼저 바뀐 색이 var() 가 된 뒤에 다시 돌려도 판단이 같아요 */
+function demoteMerges(raw: RawHit[], text: string) {
+  const used = new Set([...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
   const byTo = new Map<string, Set<string>>();
   for (const h of raw) {
     if (h.replacement === undefined || !h.colorTo || !h.colorFrom) continue;
     (byTo.get(h.colorTo) ?? byTo.set(h.colorTo, new Set()).get(h.colorTo)!).add(h.colorFrom);
   }
-  for (const [to, froms] of byTo) if (froms.size > 1) for (const f of froms) blocked.add(`${to}|${f}`);
   for (const h of raw) {
     if (h.replacement === undefined || !h.colorTo || !h.colorFrom || h.exact) continue;
-    if (!blocked.has(`${h.colorTo}|${h.colorFrom}`)) continue;
-    const others = [...(byTo.get(h.colorTo) ?? [])].filter((c) => c !== h.colorFrom);
+    const froms = byTo.get(h.colorTo)!;
+    if (froms.size < 2 && !used.has(h.colorTo)) continue;
+    const others: string[] = [];
+    for (const c of froms) {
+      if (c !== h.colorFrom) others.push(c);
+      if (others.length === 3) break;
+    }
+    const rest = froms.size - 1 - others.length;
     h.replacement = undefined;
     h.suggest = true;
-    h.how += ` 같은 파일의 다른 색${others.length ? `(${others.join(", ")})` : ""}도 이 토큰으로 모여서 자동으로 바꾸지 않아요.`;
-    if (h.howEn) h.howEn += ` Another color in this file${others.length ? ` (${others.join(", ")})` : ""} also maps to this token, so it is not changed automatically.`;
+    h.how += others.length
+      ? ` 같은 파일의 다른 색(${others.join(", ")}${rest ? ` 외 ${rest}개` : ""})도 이 토큰으로 모여서 자동으로 바꾸지 않아요.`
+      : " 같은 파일의 다른 색이 이미 이 토큰을 써서, 합치면 색 차이가 사라지니 자동으로 바꾸지 않아요.";
+    if (h.howEn)
+      h.howEn += others.length
+        ? ` Another color in this file (${others.join(", ")}${rest ? ` and ${rest} more` : ""}) also maps to this token, so it is not changed automatically.`
+        : " Another color in this file already uses this token, so it is not changed automatically to keep the two colors apart.";
   }
 }
 
@@ -267,15 +357,14 @@ export function applyFixes(text: string, violations: Violation[]): { text: strin
 export function fixSource(file: string, text: string, cfg: LintConfig = DEFAULT_CONFIG): { text: string; applied: Violation[]; remaining: Violation[] } {
   let cur = text;
   const applied: Violation[] = [];
-  const blocked = new Set<string>();
   for (let i = 0; i < 4; i++) {
-    const vs = lintSource(file, cur, cfg, blocked);
+    const vs = lintSource(file, cur, cfg);
     const r = applyFixes(cur, vs);
     if (r.applied.length === 0) break;
     cur = r.text;
     applied.push(...r.applied);
   }
-  return { text: cur, applied, remaining: lintSource(file, cur, cfg, blocked) };
+  return { text: cur, applied, remaining: lintSource(file, cur, cfg) };
 }
 
 export function summarize(all: Violation[]) {

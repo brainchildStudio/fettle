@@ -173,6 +173,40 @@ describe("--fix 안전", () => {
     const out = fixSource("src/x.tsx", src, DEFAULT_CONFIG);
     expect(out.remaining.filter((v) => v.fix)).toHaveLength(0);
   });
+
+  const card = (ink: string) => `export const a = <div style={{ color: "${ink}" }}><div style={{ background: "#ffffff" }}><p>이서아</p></div></div>;`;
+
+  it("바탕만 토큰이 되면 물려받은 글자색이 안 보이는 수정은 「제안만」이에요", () => {
+    const src = card("#222222");
+    const bg = lintSource("src/x.tsx", src, DEFAULT_CONFIG).find((v) => v.snippet === "#ffffff")!;
+    expect(bg.fix).toBeUndefined();
+    expect(bg.suggest).toBe(true);
+    expect(bg.how).toContain("글자색과 바탕을 함께 바꿔요");
+    expect(fix(src)).toBe(src);
+  });
+
+  it("글자색도 함께 토큰이 되면 둘 다 고쳐요", () => {
+    const out = fix(card("#111111"));
+    expect(out).toContain("var(--text-default)");
+    expect(out).toContain("var(--surface-");
+  });
+
+  it("CSS 와 HTML 에서도 남는 글자색을 가리는 바탕은 고치지 않아요", () => {
+    const css = "body { color: #222222; }\n.card { background: #ffffff; }\n";
+    expect(fix(css, "src/a.css")).toBe(css);
+    expect(fix(".card { color: #111111; background: #ffffff; }\n", "src/a.css")).toContain("var(--surface-");
+    const html = `<body style="color: #222222"><div style="background: #ffffff">이서아</div></body>`;
+    expect(fix(html, "src/a.html")).toContain("background: #ffffff");
+  });
+
+  it("예시 화면은 --fix 뒤에 새 대비 오류가 없고 이름 줄의 바탕이 그대로예요", () => {
+    const text = readFileSync(new URL("../../fixtures/transfer-confirm.before.tsx", import.meta.url), "utf8");
+    const contrast = (vs: ReturnType<typeof lintSource>) => vs.filter((v) => v.ruleId === "contrast/aa").map((v) => v.line);
+    const r = fixSource("fixtures/transfer-confirm.before.tsx", text, DEFAULT_CONFIG);
+    const before = contrast(lintSource("fixtures/transfer-confirm.before.tsx", text, DEFAULT_CONFIG));
+    expect(contrast(r.remaining).filter((line) => !before.includes(line))).toEqual([]);
+    expect(r.text).toContain(`background: "#ffffff", borderRadius: 14`);
+  });
 });
 
 describe("제외 경로 패턴", () => {

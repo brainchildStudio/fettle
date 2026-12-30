@@ -5,7 +5,8 @@
 //   report: 두 결과를 합쳐 <out>/comment.md 를 만들고 판정해요. --soft 면 실패해도 0 으로 끝내고 GITHUB_OUTPUT 에 result 를 적어요.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { renderComment, type LintResult, type VisualResult } from "./check.ts";
+import { brokenNote } from "../ds-lint/types.ts";
+import { nothingChecked, renderComment, type LintResult, type VisualResult } from "./check.ts";
 import { runLint } from "./lint.ts";
 import { build, runVisual } from "./visual.ts";
 
@@ -24,7 +25,8 @@ const read = <T>(f: string): T | null => (existsSync(join(root, out, f)) ? (JSON
 if (mode === "lint" || mode === "all") {
   const r = runLint(root, valueOf("--base"));
   writeFileSync(join(root, out, "lint.json"), JSON.stringify(r, null, 2));
-  console.log(`바뀐 파일 검사: ${r.files.length}개, 새 위반 ${r.added.length}건, 점수 ${r.score.base} -> ${r.score.head}`);
+  console.log(!nothingChecked(r) || r.added.length ? `바뀐 파일 검사: ${r.files.length}개, 새 위반 ${r.added.length}건, 점수 ${r.score.base} -> ${r.score.head}` : "바뀐 파일 검사: 검사한 파일 없음");
+  if (r.broken.length) console.log(brokenNote(r.broken));
 }
 
 if (mode === "visual" || (mode === "all" && !flag("--no-visual"))) {
@@ -42,6 +44,7 @@ if (mode === "report" || mode === "all") {
   const failed = !!lint?.failed || !!visual?.failed;
   console.log(`\n${md}`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `result=${failed ? "fail" : "pass"}\n`);
+  const none = !!lint && nothingChecked(lint) && (lint.outside.length > 0 || !visual?.shots.length);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `result=${failed ? "fail" : none ? "skipped" : "pass"}\n`);
   if (failed && !flag("--soft")) process.exit(1);
 }

@@ -16,7 +16,7 @@ export const HARNESS = {
       "good": "<span style={{ color: \"var(--text-muted)\" }}>",
       "bad": "<span style={{ color: \"#8a8a8a\" }}>",
       "baseline": 18,
-      "now": 0,
+      "now": 1,
       "widgetBaseline": 7,
       "widgetNow": 0,
       "widgetFailBaseline": 2,
@@ -42,7 +42,7 @@ export const HARNESS = {
       "good": "background: var(--accent-default)  /  style={{ \"--row\": \"48px\" }} 를 정의한 파일에서 var(--row)",
       "bad": "background: var(--accent)  /  color: var(--muted, #888)",
       "baseline": 0,
-      "now": 0,
+      "now": 3,
       "widgetBaseline": 0,
       "widgetNow": 0,
       "widgetFailBaseline": 0,
@@ -297,10 +297,10 @@ export const HARNESS = {
     }
   ],
   "board": {
-    "srcFiles": 227,
+    "srcFiles": 229,
     "baselineFiles": 42,
     "baselineTotal": 116,
-    "nowTotal": 0,
+    "nowTotal": 4,
     "widgetFiles": 39,
     "widgetBaselineTotal": 57,
     "widgetNowTotal": 0,
@@ -1600,11 +1600,14 @@ export const HARNESS = {
       ]
     },
     "nowSummary": {
-      "violations": 0,
-      "errors": 0,
+      "violations": 4,
+      "errors": 4,
       "warnings": 0,
       "fixable": 0,
-      "byRule": {},
+      "byRule": {
+        "color/token-only": 1,
+        "token/exists": 3
+      },
       "suppressed": 0,
       "suppressedByRule": {}
     }
@@ -1681,9 +1684,9 @@ export const HARNESS = {
           "severity": "error",
           "message": "토큰에 없는 색 #f4f4f4 를 직접 썼어요",
           "messageEn": "Color value #f4f4f4 is written directly in code",
-          "how": "var(--surface-sunken)(#f4f4f4)로 바꿔요. 눈으로는 거의 같아요.",
-          "howEn": "Replace with var(--surface-sunken) (#f4f4f4). It looks almost the same.",
-          "fixable": true,
+          "how": "var(--surface-sunken)(#f4f4f4)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--surface-sunken) (#f4f4f4). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
           "element": 0
         },
         {
@@ -1717,9 +1720,9 @@ export const HARNESS = {
           "severity": "error",
           "message": "토큰에 없는 색 #ffffff 를 직접 썼어요",
           "messageEn": "Color value #ffffff is written directly in code",
-          "how": "var(--surface-canvas)(#ffffff)로 바꿔요. 눈으로는 거의 같아요.",
-          "howEn": "Replace with var(--surface-canvas) (#ffffff). It looks almost the same.",
-          "fixable": true,
+          "how": "var(--surface-canvas)(#ffffff)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--surface-canvas) (#ffffff). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
           "element": 1
         },
         {
@@ -1873,9 +1876,9 @@ export const HARNESS = {
           "severity": "error",
           "message": "토큰에 없는 색 #111111 를 직접 썼어요",
           "messageEn": "Color value #111111 is written directly in code",
-          "how": "var(--text-default)(#0e0e0e)로 바꿔요. 눈으로는 거의 같아요.",
-          "howEn": "Replace with var(--text-default) (#0e0e0e). It looks almost the same.",
-          "fixable": true,
+          "how": "var(--text-default)(#0e0e0e)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--text-default) (#0e0e0e). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
           "element": 5
         },
         {
@@ -1921,9 +1924,9 @@ export const HARNESS = {
           "severity": "error",
           "message": "토큰에 없는 색 #ffffff 를 직접 썼어요",
           "messageEn": "Color value #ffffff is written directly in code",
-          "how": "var(--surface-canvas)(#ffffff)로 바꿔요. 눈으로는 거의 같아요.",
-          "howEn": "Replace with var(--surface-canvas) (#ffffff). It looks almost the same.",
-          "fixable": true,
+          "how": "var(--surface-canvas)(#ffffff)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--surface-canvas) (#ffffff). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
           "element": 6
         },
         {
@@ -2149,9 +2152,9 @@ export const HARNESS = {
           "severity": "error",
           "message": "토큰에 없는 색 #777777 를 직접 썼어요",
           "messageEn": "Color value #777777 is written directly in code",
-          "how": "var(--text-subtle)(#6c6c6c)로 바꿔요. 눈으로는 거의 같아요.",
-          "howEn": "Replace with var(--text-subtle) (#6c6c6c). It looks almost the same.",
-          "fixable": true,
+          "how": "var(--text-subtle)(#6c6c6c)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--text-subtle) (#6c6c6c). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
           "element": 14
         },
         {
@@ -2246,19 +2249,19 @@ export const HARNESS = {
       "violations": [
         {
           "line": 5,
-          "col": 5,
-          "rule": "contrast/aa",
+          "col": 32,
+          "rule": "color/token-only",
           "severity": "error",
-          "message": "글자 #222222 와 바탕 var(--surface-sunken) 의 대비가 1.12:1 로 기준 4.5:1 에 못 미쳐요 (어두운 모드)",
-          "messageEn": "Text #222222 on background var(--surface-sunken) has a contrast of 1.12:1, under the 4.5:1 needed (dark mode)",
-          "how": "글자를 어둡게 해도 기준에 못 미쳐서 바탕을 밝게 해요(#898989 쯤, 4.55:1). 또는 글자를 var(--text-subtle)로 바꿔요(4.77:1).",
-          "howEn": "Changing the text cannot reach the target, so make the background lighter (about #898989, 4.55:1). Or change the text to var(--text-subtle) (4.77:1).",
+          "message": "토큰에 없는 색 #f4f4f4 를 직접 썼어요",
+          "messageEn": "Color value #f4f4f4 is written directly in code",
+          "how": "var(--surface-sunken)(#f4f4f4)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--surface-sunken) (#f4f4f4). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
           "fixable": false,
           "element": 0
         },
         {
           "line": 5,
-          "col": 93,
+          "col": 79,
           "rule": "color/token-only",
           "severity": "error",
           "message": "토큰에 없는 색 #222222 를 직접 썼어요",
@@ -2269,6 +2272,18 @@ export const HARNESS = {
           "element": 0
         },
         {
+          "line": 6,
+          "col": 34,
+          "rule": "color/token-only",
+          "severity": "error",
+          "message": "토큰에 없는 색 #ffffff 를 직접 썼어요",
+          "messageEn": "Color value #ffffff is written directly in code",
+          "how": "var(--surface-canvas)(#ffffff)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--surface-canvas) (#ffffff). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
+          "element": 1
+        },
+        {
           "line": 7,
           "col": 9,
           "rule": "contrast/aa",
@@ -2315,16 +2330,40 @@ export const HARNESS = {
           "howEn": "The nearest token is var(--text-subtle) (#6c6c6c), but it looks different, so it is not changed automatically. If the color is not a token, create the token first; if it is, pick the one that fits the role.",
           "fixable": false,
           "element": 4
+        },
+        {
+          "line": 10,
+          "col": 9,
+          "rule": "contrast/aa",
+          "severity": "error",
+          "message": "글자 #111111 와 바탕 var(--surface-raised) 의 대비가 1.11:1 로 기준 3:1 에 못 미쳐요 (어두운 모드)",
+          "messageEn": "Text #111111 on background var(--surface-raised) has a contrast of 1.11:1, under the 3:1 needed (dark mode)",
+          "how": "글자를 어둡게 해도 기준에 못 미쳐서 바탕을 밝게 해요(#626262 쯤, 3.10:1). 또는 글자를 var(--text-subtle)로 바꿔요(5.25:1).",
+          "howEn": "Changing the text cannot reach the target, so make the background lighter (about #626262, 3.10:1). Or change the text to var(--text-subtle) (5.25:1).",
+          "fixable": false,
+          "element": 5
+        },
+        {
+          "line": 10,
+          "col": 82,
+          "rule": "color/token-only",
+          "severity": "error",
+          "message": "토큰에 없는 색 #111111 를 직접 썼어요",
+          "messageEn": "Color value #111111 is written directly in code",
+          "how": "var(--text-default)(#0e0e0e)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--text-default) (#0e0e0e). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
+          "element": 5
         },
         {
           "line": 11,
           "col": 9,
           "rule": "contrast/aa",
           "severity": "error",
-          "message": "글자 #bbbbbb 와 바탕 var(--surface-canvas) 의 대비가 1.92:1 로 기준 4.5:1 에 못 미쳐요",
-          "messageEn": "Text #bbbbbb on background var(--surface-canvas) has a contrast of 1.92:1, under the 4.5:1 needed",
-          "how": "글자를 #757575 쯤으로 바꿔요(4.61:1). 또는 글자를 var(--series-3-text)로 바꿔요(4.60:1).",
-          "howEn": "Change the text to about #757575 (4.61:1). Or change the text to var(--series-3-text) (4.60:1).",
+          "message": "글자 #bbbbbb 와 바탕 #ffffff 의 대비가 1.92:1 로 기준 4.5:1 에 못 미쳐요",
+          "messageEn": "Text #bbbbbb on background #ffffff has a contrast of 1.92:1, under the 4.5:1 needed",
+          "how": "글자를 #757575 쯤으로 바꿔요(4.61:1).",
+          "howEn": "Change the text to about #757575 (4.61:1).",
           "fixable": false,
           "element": 6
         },
@@ -2337,6 +2376,18 @@ export const HARNESS = {
           "messageEn": "Color value #bbbbbb is written directly in code",
           "how": "가장 가까운 토큰은 var(--text-inverse)(#f4f4f4)예요. 달라 보여서 자동으로 바꾸지 않아요. 토큰에 없는 색이면 토큰부터 만들고, 있으면 쓰임에 맞는 토큰을 골라요.",
           "howEn": "The nearest token is var(--text-inverse) (#f4f4f4), but it looks different, so it is not changed automatically. If the color is not a token, create the token first; if it is, pick the one that fits the role.",
+          "fixable": false,
+          "element": 6
+        },
+        {
+          "line": 11,
+          "col": 66,
+          "rule": "color/token-only",
+          "severity": "error",
+          "message": "토큰에 없는 색 #ffffff 를 직접 썼어요",
+          "messageEn": "Color value #ffffff is written directly in code",
+          "how": "var(--surface-canvas)(#ffffff)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--surface-canvas) (#ffffff). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
           "fixable": false,
           "element": 6
         },
@@ -2371,9 +2422,9 @@ export const HARNESS = {
           "severity": "error",
           "message": "토큰에 없는 색 #eeeeee 를 직접 썼어요",
           "messageEn": "Color value #eeeeee is written directly in code",
-          "how": "var(--surface-sunken)(#f4f4f4)로 바꿔요. 눈으로는 거의 같아요.",
-          "howEn": "Replace with var(--surface-sunken) (#f4f4f4). It looks almost the same.",
-          "fixable": true,
+          "how": "var(--surface-sunken)(#f4f4f4)로 바꿔요. 눈으로는 거의 같아요. 같은 파일의 다른 색(#f4f4f4)도 이 토큰으로 모여서 자동으로 바꾸지 않아요.",
+          "howEn": "Replace with var(--surface-sunken) (#f4f4f4). It looks almost the same. Another color in this file (#f4f4f4) also maps to this token, so it is not changed automatically.",
+          "fixable": false,
           "element": 9
         },
         {
@@ -2450,7 +2501,31 @@ export const HARNESS = {
         },
         {
           "line": 21,
-          "col": 84,
+          "col": 7,
+          "rule": "contrast/aa",
+          "severity": "error",
+          "message": "글자 #777777 와 바탕 var(--surface-raised) 의 대비가 3.81:1 로 기준 4.5:1 에 못 미쳐요 (어두운 모드)",
+          "messageEn": "Text #777777 on background var(--surface-raised) has a contrast of 3.81:1, under the 4.5:1 needed (dark mode)",
+          "how": "글자를 #868686 쯤으로 바꿔요(4.68:1). 또는 글자를 var(--text-subtle)로 바꿔요(5.25:1).",
+          "howEn": "Change the text to about #868686 (4.68:1). Or change the text to var(--text-subtle) (5.25:1).",
+          "fixable": false,
+          "element": 14
+        },
+        {
+          "line": 21,
+          "col": 41,
+          "rule": "color/token-only",
+          "severity": "error",
+          "message": "토큰에 없는 색 #777777 를 직접 썼어요",
+          "messageEn": "Color value #777777 is written directly in code",
+          "how": "var(--text-subtle)(#6c6c6c)로 바꿔요. 눈으로는 거의 같아요. 이것만 바꾸면 글자가 잘 안 보이게 돼서 자동으로 바꾸지 않아요. 글자색과 바탕을 함께 바꿔요.",
+          "howEn": "Replace with var(--text-subtle) (#6c6c6c). It looks almost the same. Changing only this would make text hard to read, so it is not changed automatically. Change the text color and background together.",
+          "fixable": false,
+          "element": 14
+        },
+        {
+          "line": 21,
+          "col": 73,
           "rule": "copy/haeyo",
           "severity": "warn",
           "message": "설명 문장 「송금 후에는 취소할 수 없습니다.」이 해요체가 아니에요",

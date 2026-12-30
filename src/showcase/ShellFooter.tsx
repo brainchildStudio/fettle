@@ -3,7 +3,7 @@ import { copy } from "@/copy";
 import { Logo } from "./Header";
 
 const MAIL = "hello@brainchild.works";
-const STUDIO = "https://brainchild-studio.vercel.app";
+const STUDIO = "https://www.brainchild.studio";
 const TEAM = "https://brainchild.works";
 const IG = "https://www.instagram.com/brainchild.works.official/";
 const TH = "https://www.threads.com/@brainchild.works.official";

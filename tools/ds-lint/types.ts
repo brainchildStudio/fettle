@@ -111,7 +111,7 @@ export interface LintConfig {
   rules?: Record<string, "off" | "error" | "warn">;
   /** 규칙을 적용할 파일 범위(glob). 없으면 모든 파일 */
   ruleScopes?: Record<string, string[]>;
-  /** 검사할 확장자. 기본 .ts .tsx .css (+ 명시한 .md) */
+  /** 검사할 확장자. 기본 LINT_EXTENSIONS (+ 명시한 .md) */
   extensions?: string[];
   /** 검사 루트. loadConfig 가 채워요 */
   root?: string;
@@ -119,12 +119,45 @@ export interface LintConfig {
   reportSuppressed?: boolean;
 }
 
+/** 검사하는 확장자. lint, check, 훅이 같이 써요 */
+export const LINT_EXTENSIONS = [".ts", ".tsx", ".jsx", ".css", ".html"];
+/** 화면 파일이지만 검사기가 읽지 못하는 확장자. 검사한 척하지 않고 검사하지 않았다고 알려요 */
+export const UNREAD_EXTENSIONS = [".vue", ".svelte", ".astro"];
+/** 설정이 없을 때의 검사 범위. init 은 이 가운데 있는 것만 설정에 적어요 */
+export const SOURCE_PATHS = ["src", "app", "pages", "components", "lib", "index.html"];
+
+export function unreadNote(files: string[]): string {
+  const exts = [...new Set(files.map((f) => f.slice(f.lastIndexOf("."))))].join(", ");
+  return `검사하지 않은 파일 ${files.length}개 (${exts} 는 아직 읽지 못해요): ${files.slice(0, 3).join(", ")}${files.length > 3 ? ` 외 ${files.length - 3}개` : ""}`;
+}
+
+export function brokenNote(files: string[]): string {
+  return `구문 오류로 검사하지 못한 파일 ${files.length}개: ${files.slice(0, 5).join(", ")}${files.length > 5 ? ` 외 ${files.length - 5}개` : ""}`;
+}
+
+/** 검사 범위(include) 밖에 있는 화면 파일을 폴더별로 세고, include 에 더할 이름을 알려요 */
+export function outsideNote(files: string[]): string {
+  const by = new Map<string, number>();
+  for (const f of files) {
+    const top = f.includes("/") ? `${f.slice(0, f.indexOf("/"))}/` : f;
+    by.set(top, (by.get(top) ?? 0) + 1);
+  }
+  const tops = [...by.keys()].sort();
+  const rest = tops.length > 5 ? ` 외 ${tops.length - 5}곳` : "";
+  const counts = tops.slice(0, 5).map((t) => `${t} ${by.get(t)}개`).join(", ");
+  const names = tops.slice(0, 5).map((t) => `"${t.replace(/\/$/, "")}"`).join(", ");
+  return `include 밖의 화면 파일 ${files.length}개는 검사하지 않았어요 (${counts}${rest}). 검사하려면 ds-lint.config.json 의 include 에 더해 주세요: ${names}${rest}`;
+}
+
+/** 화면 파일 확장자 */
+export const SCREEN_EXTENSIONS = [".tsx", ".jsx", ".css", ".html"];
+
 /** Fettle 자기 시연용(브라우저 작업대, 스냅샷, 테스트). 설치한 프로젝트는 lint.ts 의 loadConfig 가 기본을 따로 가져요 */
 export const DEFAULT_CONFIG: LintConfig = {
   presets: ["brainchild"],
   tokens: "builtin",
-  include: ["src"],
-  ignore: ["**/node_modules/**", "src/tokens/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
+  include: SOURCE_PATHS,
+  ignore: ["**/node_modules/**", "src/tokens/**", "lib/tokens/**", "**/*.test.ts", "**/*.test.tsx", "**/*.test.jsx", "**/*.generated.ts"],
   hookIgnore: ["fixtures/**"],
   compHeights: {},
   maxColorDistance: 0.05,

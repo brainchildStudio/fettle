@@ -5,7 +5,7 @@ name: Fettle check
 description: 바뀐 파일의 토큰 밖 값을 PR 에서 알려 줘요.
 inputs:
   base:
-    description: 비교할 기준 브랜치나 커밋. 비우면 PR 대상 브랜치, 없으면 origin/main 이에요.
+    description: 비교할 기준 브랜치나 커밋. 비우면 PR 대상 브랜치, 없으면 기본 브랜치(main, master)예요.
     default: ""
   comment:
     description: PR 댓글을 남길지 (true, false)
@@ -21,7 +21,7 @@ inputs:
     default: ${{ github.token }}
 outputs:
   result:
-    description: pass 또는 fail
+    description: pass, fail, skipped(검사한 파일 없음)
     value: ${{ steps.check.outputs.result }}
   added:
     description: 새로 생긴 위반 수
@@ -61,5 +61,5 @@ runs:
       if: steps.check.outputs.result == 'fail' && inputs.fail-on-new == 'true'
       shell: bash
       run: |
-        echo "새 위반이 늘었어요. PR 댓글과 요약을 확인해 주세요."
+        echo "새 위반이 늘었거나 읽지 못한 파일이 있어요. PR 댓글과 요약을 확인해 주세요."
         exit 1

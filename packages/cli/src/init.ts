@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { discoverBaseline, type Discovery } from "../../../tools/ds-lint/discover.ts";
 import { readTokenSet } from "../../../tools/ds-lint/node-host.ts";
 import { colorToHex, detectChannelSuffix, normalizeColors } from "../../../tools/ds-lint/tokens-read.ts";
+import { SOURCE_PATHS } from "../../../tools/ds-lint/types.ts";
 import "../../../tools/ds-lint/lint.ts";
 import { CLI } from "./brand.ts";
 
@@ -26,7 +27,6 @@ export interface InitResult {
 }
 
 export const CONFIG_FILE = "ds-lint.config.json";
-const SOURCE_DIRS = ["src", "app", "pages", "components", "lib"];
 
 const projectName = (root: string) => {
   try {
@@ -130,10 +130,10 @@ function llmsTxt(name: string, d: Discovery): string {
 
 /** 새로 만드는 설정 파일의 바탕. init 과 import 가 같이 써요 */
 export function baseConfig(root: string) {
-  const include = SOURCE_DIRS.filter((s) => existsSync(join(root, s)));
+  const include = SOURCE_PATHS.filter((s) => existsSync(join(root, s)));
   return {
     include: include.length ? include : ["src"],
-    ignore: ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.generated.ts"],
+    ignore: ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx", "**/*.test.jsx", "**/*.generated.ts", "src/tokens/**", "lib/tokens/**"],
     hookIgnore: [] as string[],
   };
 }

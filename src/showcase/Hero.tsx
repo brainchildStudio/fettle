@@ -31,10 +31,7 @@ export function Hero({ stats, total }: { stats: Stat[]; total: number }) {
             규칙을 어긴 화면은 저장하는 순간 되돌아와요. 아래에서 프리셋을 바꾸면 위젯 {total}개가 한꺼번에 달라지고, 위젯을 누르면 코드와 토큰, 지키는 규칙이 보여요.
           </p>
           <div className="flex flex-wrap gap-2">
-            <a href="/fettle-starter.zip" download className="h-btn" data-variant="primary" data-size="md">
-              Fettle 스타터 받기
-            </a>
-            <a href="?tab=docs" className="h-btn" data-variant="secondary" data-size="md">
+            <a href="?tab=docs" className="h-btn" data-variant="primary" data-size="md">
               설치 안내
             </a>
           </div>

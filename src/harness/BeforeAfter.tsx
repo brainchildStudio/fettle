@@ -298,7 +298,7 @@ export function BeforeAfter() {
           <p className="sc-eyebrow">{STEPS.find((s) => s.key === step)?.label}</p>
           <h3 className="m-0 mt-2 text-[18px] font-bold text-heading">{headline}</h3>
           {step === "final" ? <p className="m-0 mt-2 text-base text-secondary">아래는 자동 수정이 못 건드려서 손으로 고친 항목이에요. 색 대비, 누르는 크기, 이름이 없는 버튼, 말투는 값을 정하는 사람이 필요해요.</p> : null}
-          {step === "after" ? <p className="m-0 mt-2 text-base text-secondary">색, 글자 크기, 간격, 숫자 정렬, 버튼 문구는 규칙이 값을 알아서 바로 고쳤어요. 남은 것은 판단이 필요한 항목이에요.</p> : null}
+          {step === "after" ? <p className="m-0 mt-2 text-base text-secondary">글자 크기, 간격, 숫자 정렬, 버튼 문구는 규칙이 값을 알아서 바로 고쳤어요. 일부만 바꾸면 글자가 안 보이게 되는 색과 판단이 필요한 항목은 남겼어요.</p> : null}
           <div className="mt-3">
             <RuleCounts list={list} />
           </div>

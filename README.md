@@ -50,6 +50,8 @@ fettle: src/Probe.tsx 에 규칙 위반 3건이 있어요 (자동 수정 2건).
 | `fettle check [--base 기준]` | 바뀐 파일만 검사해 요약을 만듭니다(PR 용) |
 | `fettle init --app` | 새 앱 뼈대. 아직 구현하지 않았고 안내만 나옵니다. |
 
+설정 파일 없이 `fettle lint` 를 돌리면 `src`, `app`, `pages`, `components`, `lib`, `index.html` 의 `.ts` `.tsx` `.jsx` `.css` `.html` 을 검사합니다. `.vue` `.svelte` `.astro` 는 아직 읽지 못해 검사하지 않았다고 알립니다. 검사한 파일이 0개면 통과로 치지 않고 종료 코드 2 로 끝납니다.
+
 ## DESIGN.md 받아 지키기
 
 [oh-my-design](https://oh-my-design.kr)(MIT)에 있는 브랜드 DESIGN.md 를 받아 그 값을 기준으로 삼을 수 있습니다.
@@ -99,7 +101,7 @@ jobs:
 - 쇼케이스: 위젯 39개와 컴포넌트 데모 75개를 분야별로 보여 줍니다.
 - 규칙 검사기(`tools/ds-lint`): 토큰만 쓰기, 대비, 터치 영역, 타입·간격 단계, 문구 규칙을 검사하고 자동 수정을 제안합니다. 브라우저에서도 같은 코어가 돕니다.
 - AI 연결(`tools/ds-mcp`): AI 가 같은 규칙을 읽고 화면을 만들도록 규칙 묶음과 MCP 서버를 제공합니다.
-- 내보내기: `tokens.css`, `tokens.json`(DTCG), `DESIGN.md`, 스타터 zip, 위젯별 설치 명령(shadcn 레지스트리).
+- 내보내기: `tokens.css`, `tokens.json`(DTCG), `DESIGN.md`, 위젯별 설치 명령(shadcn 레지스트리).
 - 클레이 아이콘(`tools/clay`): 정의 JSON 에서 Blender 로 클레이 결 아이콘을 만듭니다.
 
 ### 실행

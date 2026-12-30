@@ -14,46 +14,49 @@ export type InstallStep = {
   note?: string;
 };
 
-export const STARTER_ZIP = "/fettle-starter.zip";
-export const DOCS_URL = "https://brainchild-studio.vercel.app/docs/works/fettle-install";
+export const DOCS_URL = "https://www.brainchild.studio/docs/works/fettle-install";
+/** 설치 명령. 설치 화면, 머리 버튼, 문서 장이 같은 값을 써요 */
+export const PLUGIN_CMD = "claude plugin install fettle --marketplace brainchildStudio/fettle";
+export const MCP_CMD = "claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp";
+export const INIT_CMD = "npx @brainchildstudio/fettle init";
+export const LINT_CMD = "npx @brainchildstudio/fettle lint\nnpx @brainchildstudio/fettle lint --fix";
 
 export const STEPS: InstallStep[] = [
   {
-    id: "get",
-    title: "받기",
-    short: "스타터 압축 파일",
+    id: "plugin",
+    title: "플러그인 설치",
+    short: "Claude Code 에서 한 줄",
     body: [
-      "이 사이트의 규칙과 검사기를 내 React 프로젝트로 옮겨 오는 압축 파일이에요.",
-      "규칙 문서, AI가 읽는 안내, 고친 직후 검사하는 훅, 따로 설치할 것 없는 검사기가 들어 있어요.",
-      "위쪽의 「스타터 받기」를 누르면 fettle-starter.zip 이 내려와요. Node 18 이상이 필요해요.",
-      "압축 파일 없이 AI에게 규칙만 읽히고 싶다면 MCP 한 줄로 붙여요. Node 20 이상이 필요해요.",
+      "Claude Code 에 더하는 플러그인이에요. 파일을 저장하면 그 프로젝트의 토큰 기준으로 검사하고, 위반을 Claude 에게 돌려 줘요.",
+      "Claude Code 2.1.275 이상과 Node 18 이상이 필요해요. 내 저장소의 파일은 바뀌지 않아요.",
+      "Claude Code 를 쓰지 않으면 이 단계는 건너뛰고 다음 단계의 `npx` 명령을 써요.",
+      "플러그인 없이 AI에게 Fettle 의 규칙만 읽히려면 MCP 한 줄을 써요. Node 20 이상이 필요해요.",
     ],
-    code: [{ file: "터미널", text: "claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp" }],
+    code: [
+      { file: "터미널", text: PLUGIN_CMD },
+      { file: "MCP (선택)", text: MCP_CMD },
+    ],
+    note: "이전 버전의 Claude Code 는 `claude plugin marketplace add brainchildStudio/fettle` 다음에 `claude plugin install fettle@fettle` 을 돌려요.",
   },
   {
-    id: "unpack",
-    title: "풀기",
-    short: "프로젝트 루트에서",
-    body: ["프로젝트 루트에서 풀어요.", "같은 이름의 파일만 덮어써요. 이미 `.claude/` 가 있으면 파일이 섞여 들어가요."],
-    code: [{ file: "터미널", text: "unzip fettle-starter.zip\ncp -R fettle-starter/. . && rm -r fettle-starter" }],
-  },
-  {
-    id: "merge",
-    title: "설정 합치기",
-    short: "훅과 안내 연결",
+    id: "init",
+    title: "설정 파일",
+    short: "없는 파일만 만들기",
     body: [
-      "AI가 규칙을 읽고 검사를 돌리도록 연결하는 단계예요.",
-      "`.claude/settings.snippet.json` 의 훅을 `.claude/settings.json` 에 합쳐요. 파일이 없으면 이름만 `settings.json` 으로 바꿔도 돼요.",
-      "`CLAUDE.md.snippet` 을 `CLAUDE.md` 맨 아래에 붙여요.",
-      "쓰고 난 snippet 두 파일은 지워도 돼요.",
+      "프로젝트 루트에서 돌려요. 토큰 파일을 찾아 `ds-lint.config.json` 을 만들고, 토큰을 찾으면 `DESIGN.md` 와 `llms.txt` 도 만들어요.",
+      "이미 있는 파일은 덮어쓰지 않고 건너뛰어요. `--dry-run` 을 붙이면 무엇을 만들지만 보여 줘요.",
     ],
+    code: [{ file: "터미널", text: INIT_CMD }],
   },
   {
     id: "check",
     title: "첫 검사",
-    short: "위반이 나오면 성공",
-    body: ["위반이 나오면 잘 붙은 거예요.", "자동으로 고칠 수 있는 것은 `--fix` 로 고쳐요."],
-    code: [{ file: "터미널", text: "node .fettle/ds-lint.mjs src\nnode .fettle/ds-lint.mjs --fix src" }],
+    short: "검사와 자동 고침",
+    body: [
+      "지금 코드에 위반이 얼마나 있는지 봐요. 자동으로 고칠 수 있는 것은 `--fix` 로 고쳐요.",
+      "검사한 파일이 0개면 아직 검사한 것이 아니에요. `lint app` 처럼 검사할 폴더를 붙여요.",
+    ],
+    code: [{ file: "터미널", text: LINT_CMD }],
   },
   {
     id: "figma",
@@ -68,56 +71,60 @@ export const STEPS: InstallStep[] = [
       { file: "Figma에 넣기", text: 'pnpm figma push "?preset=blue"\n# build/figma/push.js 를 use_figma 로 실행' },
       { file: "Figma에서 가져오기", text: 'pnpm figma pull\n# build/figma/pull.js 를 use_figma 로 실행하고 결과를 pulled.json 으로 저장\npnpm figma read pulled.json "?preset=blue"' },
     ],
-    note: "이 명령은 Fettle 저장소 안에서 돌려요. 스타터에는 들어 있지 않아요.",
+    note: "이 명령은 Fettle 저장소 안에서 돌려요. 플러그인과 npm 패키지에는 들어 있지 않아요.",
   },
 ];
 
-/** 스타터 zip 안 파일과 하는 일. zip 을 풀어 읽은 실제 목록이에요(크기는 byte) */
-export const STARTER_FILES: { path: string; role: string; size: number }[] = [
-  { path: "README.md", role: "3단계 설치와 설정 바꾸는 법을 적은 안내서예요", size: 4997 },
-  { path: "DESIGN.md", role: "토큰 값과 규칙 전문이에요. Claude 가 화면을 만들기 전에 읽어요", size: 14368 },
-  { path: "llms.txt", role: "규칙을 한 줄씩 줄인 요약과 작업 순서예요", size: 3164 },
-  { path: "CLAUDE.md.snippet", role: "CLAUDE.md 맨 아래에 붙일 규칙 안내 문구예요", size: 854 },
-  { path: ".claude/settings.snippet.json", role: "검사 훅과 권한을 settings.json 에 합칠 조각이에요", size: 374 },
-  { path: ".claude/hooks/ds-lint-feedback.mjs", role: "파일을 고칠 때마다 그 파일만 검사해 위반을 Claude 에게 돌려 줘요", size: 2857 },
-  { path: ".claude/skills/ds-screen/SKILL.md", role: "화면을 만들 때 규칙을 먼저 읽고 만든 뒤 검사까지 하게 하는 스킬이에요", size: 2631 },
-  { path: ".fettle/ds-lint.mjs", role: "검사기 본체예요. Node 만 있으면 돌아요", size: 841475 },
-  { path: ".fettle/ds-lint.config.json", role: "검사 범위와 기준 설정이에요", size: 263 },
-  { path: ".fettle/tokens.css", role: "기본 토큰이에요. 허용 색을 정하는 기준이 돼요", size: 6630 },
+/** 플러그인과 init 이 더하는 것. 플러그인 폴더(plugin/)와 packages/cli/src/init.ts 의 실제 목록이에요 */
+export const ADDED: { id: "plugin" | "init"; items: { name: string; role: string; roleEn: string }[] }[] = [
+  {
+    id: "plugin",
+    items: [
+      { name: "hooks/hooks.json", role: "파일을 저장할 때마다 그 파일만 검사해 위반을 Claude 에게 돌려 줘요", roleEn: "Checks only the saved file each time and sends violations back to Claude" },
+      { name: "skills/ds-screen", role: "화면을 만들기 전에 토큰과 규칙 문서를 읽고, 만든 뒤 검사까지 해요", roleEn: "Reads tokens and rule docs before building a screen, then checks it" },
+      { name: "bin/fettle", role: "Claude 의 Bash 에서 바로 쓰는 검사 명령이에요", roleEn: "The check command, ready to use in Claude's Bash" },
+    ],
+  },
+  {
+    id: "init",
+    items: [
+      { name: "ds-lint.config.json", role: "검사 범위와 기준 설정이에요", roleEn: "Check scope and standards settings" },
+      { name: "DESIGN.md", role: "찾은 토큰 값과 규칙을 적은 문서예요. 토큰을 찾았을 때만 만들어요", roleEn: "Found token values and the rules. Created only when tokens are found" },
+      { name: "llms.txt", role: "AI가 읽는 규칙 요약이에요. 토큰을 찾았을 때만 만들어요", roleEn: "A rule summary for AI. Created only when tokens are found" },
+    ],
+  },
 ];
 
 /** 영문판. 단계 id 로 짝지어요 */
 const STEPS_EN: Record<string, Pick<InstallStep, "title" | "short" | "body" | "note"> & { files?: string[] }> = {
-  get: {
-    title: "Get it",
-    short: "Starter archive",
+  plugin: {
+    title: "Install the plugin",
+    short: "One line in Claude Code",
     body: [
-      "An archive that moves this site's rules and checker into your React project.",
-      "It holds the rules doc, the guide AI reads, a hook that checks right after each edit, and a checker with nothing else to install.",
-      "Press Get starter above and fettle-starter.zip downloads. Node 18 or later is required.",
-      "To let AI read the rules without the archive, add the MCP server with one line. Node 20 or later is required.",
+      "A plugin for Claude Code. When a file is saved it is checked against that project's tokens, and violations go back to Claude.",
+      "Needs Claude Code 2.1.275 or later and Node 18 or later. No file in your repo changes.",
+      "If you do not use Claude Code, skip this step and use the `npx` commands in the next steps.",
+      "To let AI read only Fettle's rules without the plugin, use the MCP line. Node 20 or later is required.",
     ],
+    note: "On older Claude Code, run `claude plugin marketplace add brainchildStudio/fettle`, then `claude plugin install fettle@fettle`.",
+    files: ["Terminal", "MCP (optional)"],
   },
-  unpack: {
-    title: "Unpack",
-    short: "At the project root",
-    body: ["Unpack it at the project root.", "Only files with the same name are overwritten. If `.claude/` already exists, the files are merged in."],
+  init: {
+    title: "Config files",
+    short: "Creates only missing files",
+    body: [
+      "Run it at the project root. It finds your token file and creates `ds-lint.config.json`, plus `DESIGN.md` and `llms.txt` when tokens are found.",
+      "Existing files are skipped, never overwritten. Add `--dry-run` to only see what would be created.",
+    ],
     files: ["Terminal"],
-  },
-  merge: {
-    title: "Merge settings",
-    short: "Link hooks and guide",
-    body: [
-      "This step connects things so AI reads the rules and runs the check.",
-      "Merge the hook in `.claude/settings.snippet.json` into `.claude/settings.json`. If that file does not exist, just rename the snippet to `settings.json`.",
-      "Paste `CLAUDE.md.snippet` at the bottom of `CLAUDE.md`.",
-      "You can delete both snippet files once you are done.",
-    ],
   },
   check: {
     title: "First check",
-    short: "Violations mean it works",
-    body: ["If violations show up, it is attached correctly.", "Fix what can be fixed automatically with `--fix`."],
+    short: "Check and auto-fix",
+    body: [
+      "See how many violations the current code has. Fix what can be fixed automatically with `--fix`.",
+      "If 0 files were checked, nothing has been checked yet. Add the folder to check, as in `lint app`.",
+    ],
     files: ["Terminal"],
   },
   figma: {
@@ -128,7 +135,7 @@ const STEPS_EN: Record<string, Pick<InstallStep, "title" | "short" | "body" | "n
       "The Figma side is done by an AI with Figma MCP connected. Hand it the current dial address and a push script is made, and the AI runs it with `use_figma`. Variables with the same name are updated, not duplicated.",
     ],
     files: ["Push to Figma", "Pull from Figma"],
-    note: "Run these commands inside the Fettle repo. The starter does not include them.",
+    note: "Run these commands inside the Fettle repo. The plugin and the npm package do not include them.",
   },
 };
 /** 코드 블록 안 주석의 영문판 */
@@ -136,19 +143,6 @@ const CODE_EN: Record<string, string> = {
   '# build/figma/push.js 를 use_figma 로 실행': "# run build/figma/push.js with use_figma",
   '# build/figma/pull.js 를 use_figma 로 실행하고 결과를 pulled.json 으로 저장': "# run build/figma/pull.js with use_figma and save the result as pulled.json",
 };
-const STARTER_ROLE_EN: Record<string, string> = {
-  "README.md": "A guide to the 3-step install and how to change settings",
-  "DESIGN.md": "Token values and the full rules. Claude reads it before building a screen",
-  "llms.txt": "A one-line-per-rule summary and the order of work",
-  "CLAUDE.md.snippet": "Rule guide text to paste at the bottom of CLAUDE.md",
-  ".claude/settings.snippet.json": "A piece to merge check hooks and permissions into settings.json",
-  ".claude/hooks/ds-lint-feedback.mjs": "Checks only the edited file each time and sends violations back to Claude",
-  ".claude/skills/ds-screen/SKILL.md": "A skill that reads the rules before building a screen and checks it afterward",
-  ".fettle/ds-lint.mjs": "The checker itself. Runs with Node alone",
-  ".fettle/ds-lint.config.json": "Check scope and standards settings",
-  ".fettle/tokens.css": "Default tokens. They set which colors are allowed",
-};
-
 /** 언어에 맞는 단계. 영문이 없는 칸은 한국어 그대로예요 */
 export function stepOf(s: InstallStep, lang: "ko" | "en"): InstallStep {
   const e = lang === "en" ? STEPS_EN[s.id] : undefined;
@@ -162,6 +156,3 @@ export function stepOf(s: InstallStep, lang: "ko" | "en"): InstallStep {
     code: s.code?.map((c, i) => ({ file: e.files?.[i] ?? c.file, text: c.text.split("\n").map((l) => CODE_EN[l] ?? l).join("\n") })),
   };
 }
-export const roleOf = (f: { path: string; role: string }, lang: "ko" | "en") => (lang === "en" ? STARTER_ROLE_EN[f.path] ?? f.role : f.role);
-
-export const fmtSize = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`);

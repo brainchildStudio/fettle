@@ -1,12 +1,13 @@
 // PostToolUse(Write|Edit) 훅. 방금 바뀐 파일 하나만 검사해 위반을 Claude 에게 돌려 준다.
 // 막는 훅이 아니다. 이미 쓴 뒤라서 되돌릴 수 없고, 종료 코드 2 와 stderr 는 Claude 에게 보여 줘서 스스로 고치게 하는 용도다.
-// 깨끗하면 아무것도 출력하지 않고 0 으로 끝난다. 단 프로젝트에서 토큰을 못 찾았으면 세션당 한 번 그 안내를 컨텍스트에 넣는다(막지 않아요).
+// 깨끗하면 아무것도 출력하지 않고 0 으로 끝난다. 단 프로젝트에서 토큰을 못 찾았거나 읽지 못하는 화면 파일(.vue 등)이면 세션당 한 번 컨텍스트에 알린다(막지 않아요).
 // 위반 메시지 둘째 줄은 어느 토큰 파일을 기준으로 검사했는지다. 검사기는 플러그인 안에 묶여 있어서 대상 프로젝트에 tools/ds-lint 가 없어도 돼요.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve, sep } from "node:path";
-import { fixLabel, lintPaths, loadConfig, matchesAny, scopedConfig } from "../../../tools/ds-lint/lint.ts";
+import { extname, join, relative, resolve, sep } from "node:path";
+import { fixLabel, lintExtensions, lintPaths, loadConfig, matchesAny, scopedConfig } from "../../../tools/ds-lint/lint.ts";
+import { brokenNote, LINT_EXTENSIONS, UNREAD_EXTENSIONS, unreadNote } from "../../../tools/ds-lint/types.ts";
 import { CLI } from "./brand.ts";
 
 const MAX_LINES = 12;
@@ -32,7 +33,9 @@ export function runHook(raw: string, env: NodeJS.ProcessEnv = process.env, cwd: 
 
   const abs = resolve(root, target);
   const rel = relative(root, abs).split(sep).join("/");
-  if (rel.startsWith("..") || !/\.(tsx?|css)$/.test(rel) || !existsSync(abs)) return done(0);
+  const ext = extname(rel);
+  // 화면 파일이 아니면 설정과 토큰을 읽기 전에 지나가요(.js 는 설정의 extensions 에 적은 프로젝트만 검사해요)
+  if (rel.startsWith("..") || ![...LINT_EXTENSIONS, ...UNREAD_EXTENSIONS, ".js", ".mjs"].includes(ext) || !existsSync(abs)) return done(0);
 
   let cfg;
   try {
@@ -42,30 +45,38 @@ export function runHook(raw: string, env: NodeJS.ProcessEnv = process.env, cwd: 
   }
   if (matchesAny(rel, cfg.hookIgnore)) return done(0);
 
-  let found;
-  try {
-    found = lintPaths([rel], root, cfg).violations;
-  } catch (e) {
-    return done(0, "", `${CLI} 를 실행하지 못했어요: ${String((e as Error).message).slice(0, 300)}\n`);
-  }
-  const baseline = scopedConfig(rel, cfg, readFileSync(abs, "utf8")).baseline;
-
-  // 기준을 못 찾았다는 안내는 세션당 한 번만
-  const helpOnce = () => {
-    if (baseline?.kind !== "none" || !baseline.help) return "";
-    const marker = join(tmpdir(), `${CLI}-baseline-${createHash("sha1").update(`${input.session_id ?? ""}|${root}`).digest("hex").slice(0, 16)}`);
-    if (existsSync(marker)) return "";
+  // 같은 안내는 세션당 한 번만
+  const firstTime = (kind: string) => {
+    const marker = join(tmpdir(), `${CLI}-${kind}-${createHash("sha1").update(`${input.session_id ?? ""}|${root}`).digest("hex").slice(0, 16)}`);
+    if (existsSync(marker)) return false;
     try {
       writeFileSync(marker, "1");
     } catch {
-      return "";
+      return false;
     }
-    return baseline.help;
+    return true;
   };
+  const note = (additionalContext: string) => done(0, JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext } }));
+
+  if (UNREAD_EXTENSIONS.includes(ext)) return !matchesAny(rel, cfg.ignore) && firstTime("unread") ? note(`${CLI}: ${unreadNote([rel])}`) : done(0);
+  if (!lintExtensions(cfg).includes(ext)) return done(0);
+
+  let report;
+  try {
+    report = lintPaths([rel], root, cfg);
+  } catch (e) {
+    return done(0, "", `${CLI} 를 실행하지 못했어요: ${String((e as Error).message).slice(0, 300)}\n`);
+  }
+  if (report.broken.length) return note(`${CLI}: ${brokenNote(report.broken)}`);
+  const found = report.violations;
+  const baseline = scopedConfig(rel, cfg, readFileSync(abs, "utf8")).baseline;
+
+  // 기준을 못 찾았다는 안내는 세션당 한 번만
+  const helpOnce = () => (baseline?.kind === "none" && baseline.help && firstTime("baseline") ? baseline.help : "");
 
   if (found.length === 0) {
     const help = helpOnce();
-    return help && baseline ? done(0, JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${CLI} ${baseline.line}\n${help}` } })) : done(0);
+    return help && baseline ? note(`${CLI} ${baseline.line}\n${help}`) : done(0);
   }
 
   const fixable = found.filter((v) => v.fix).length;

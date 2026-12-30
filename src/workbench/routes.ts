@@ -62,14 +62,14 @@ export const LANES: Lane[] = [
   {
     id: "install",
     title: "내 프로젝트에 설치",
-    blurb: "스타터 한 줄로 내 저장소에 규칙과 검사기를 넣어요",
+    blurb: "플러그인 한 줄로 검사를 붙이고, npx 로 설정 파일을 만들어요",
     steps: ["명령 복사", "설치", "검사"],
-    action: "스타터 받기",
+    action: "설치 명령 복사",
     stats: [["규칙", "12"]],
     panes: [
       { title: "단계", empty: "시작한 설치가 없어요", hint: "설치 순서를 한 단계씩 짚어 줘요" },
       { title: "명령", empty: "복사할 명령이 없어요", hint: "내 저장소에서 실행할 한 줄을 여기에 둬요" },
-      { title: "깔리는 것", empty: "확인할 파일이 없어요", hint: "스타터가 저장소에 넣는 규칙과 검사기를 보여 줘요" },
+      { title: "깔리는 것", empty: "확인할 파일이 없어요", hint: "플러그인과 init 이 더하는 것을 보여 줘요" },
     ],
   },
 ];
@@ -115,14 +115,14 @@ const LANES_EN: Record<LaneId, LaneText> = {
   },
   install: {
     title: "Install in my project",
-    blurb: "One starter puts the rules and the checker in your repo",
+    blurb: "One plugin line adds the check, and npx creates the config files",
     steps: ["Copy", "Install", "Check"],
-    action: "Get starter",
+    action: "Copy install command",
     stats: [["Rules", "12"]],
     panes: [
       { title: "Steps", empty: "No install started", hint: "Walks through the install one step at a time" },
       { title: "Command", empty: "No command to copy", hint: "The one line to run in your repo sits here" },
-      { title: "What gets added", empty: "No files to check", hint: "Shows the rules and checker the starter adds to your repo" },
+      { title: "What gets added", empty: "No files to check", hint: "Shows what the plugin and init add" },
     ],
   },
 };

@@ -37,8 +37,6 @@ build/
 *.blend1
 tmp/
 
-# Fettle 스타터 묶음(빌드 산출물, pnpm starter:build)
-public/fettle-starter.zip
 
 # shadcn 레지스트리 산출물(pnpm registry:build)
 public/r/

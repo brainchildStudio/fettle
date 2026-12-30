@@ -85,9 +85,10 @@ describe("HTML 검사", () => {
 
   it("자동 수정이 원문 위치에 맞게 적용되고, 색이 먼 것은 제안으로 남는다", () => {
     const r = fixSource("a.html", html);
-    expect(r.remaining.map((v) => v.snippet).sort()).toEqual(["#123456", "#ff0000"]);
+    // bg-[#fff] 위의 글자색을 몰라서 테마 토큰으로는 바꾸지 않아요
+    expect(r.remaining.map((v) => v.snippet).sort()).toEqual(["#123456", "#ff0000", "bg-[#fff]"]);
     expect(r.text).toContain('style="padding: 8px; color: #123456">송금, 확인</p>');
-    expect(r.text).toContain('class="p-2 text-[14px] bg-[var(--surface-canvas)]"');
+    expect(r.text).toContain('class="p-2 text-[14px] bg-[#fff]"');
     expect(r.text).toContain("color: #ff0000; font-size: var(--text-xs);");
     expect(r.text).toContain("background: #00ff00;");
     expect(r.text).toContain("<script>const s = '<p style=\"padding:7px\">';</script>");

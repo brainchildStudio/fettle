@@ -1,28 +1,35 @@
 // 파일 하나, 파일 여러 개를 검사하고 자동 수정을 적용한다. CLI, 훅, 테스트, 쇼케이스 스냅샷이 모두 이 모듈을 쓴다.
 // 검사 핵심은 core.ts(Node 없이 돎)에 있고, 여기에는 파일을 읽고 쓰는 부분과 Node 파서 연결만 남겨요.
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
 import { unknownPresets } from "../../rules/presets.ts";
 import { parseSync } from "oxc-parser";
+import postcss from "postcss";
 import { host } from "./host.ts";
 import { buildScope } from "./node-host.ts";
 import { describeConfigured, discoverBaseline, projectDefinedVars } from "./discover.ts";
 import { fixSource, lintSource, matchesAny, ruleOn } from "./core.ts";
-import { DEFAULT_CONFIG, type LintConfig, type Violation } from "./types.ts";
+import { DEFAULT_CONFIG, LINT_EXTENSIONS, SCREEN_EXTENSIONS, UNREAD_EXTENSIONS, type LintConfig, type Violation } from "./types.ts";
 
-host.parse = parseSync as never;
+// 네이티브 파서는 구문 오류를 던지지 않고 빈 결과를 줘요. 그대로 두면 위반 0건으로 보여요
+host.parse = ((...args: Parameters<typeof parseSync>) => {
+  const r = parseSync(...args);
+  if (r.errors?.length && !r.program.body.length) throw new SyntaxError(r.errors[0].message);
+  return r;
+}) as never;
 
 export * from "./core.ts";
 
 /** 기준 줄 끝에 붙는 안내: 어느 검사가 켜졌고 어느 것이 왜 꺼졌는지. 예: 켜짐: 색, 대비, 터치 / 꺼짐: 간격(간격 변수 없음) */
 function ruleLine(cfg: LintConfig): string {
   const items: [string, string][] = [["color/token-only", "색"], ["contrast/aa", "대비"], ["touch/min-44", "터치"], ["space/scale", "간격"], ["type/scale", "글자"]];
-  const why = (id: string) => (cfg.rules?.[id] === "off" ? "설정에서 끔" : id === "color/token-only" && cfg.baseline?.kind === "none" ? "토큰 못 찾음" : id === "space/scale" && cfg.spaceStep === undefined ? "간격 변수 없음" : "설정에 없음");
+  const why = (id: string) => (cfg.rules?.[id] === "off" ? "설정에서 끔" : id === "color/token-only" && cfg.baseline?.kind === "none" ? "토큰 못 찾음" : id === "space/scale" && cfg.spaceStep === undefined ? "간격 변수 없음" : id === "type/scale" ? "글자 크기 단계 없음" : "설정에 없음");
   const on: string[] = [];
   const off: string[] = [];
   for (const [id, label] of items) {
     if (ruleOn(id, cfg)) on.push(label);
-    else if (id !== "type/scale") off.push(`${label}(${why(id)})`);
+    else off.push(`${label}(${why(id)})`);
   }
   return `켜짐: ${on.join(", ")}${off.length ? ` / 꺼짐: ${off.join(", ")}` : ""}`;
 }
@@ -73,9 +80,10 @@ export function loadConfig(root: string, file?: string): LintConfig {
 
 // ---------- 경로 ----------
 
-const EXTS = new Set([".ts", ".tsx", ".css"]);
+export const lintExtensions = (cfg: LintConfig) => cfg.extensions ?? LINT_EXTENSIONS;
 
-export function collectFiles(paths: string[], root: string, cfg: LintConfig, opts: { noIgnore?: boolean; explicitMd?: boolean } = {}): string[] {
+/** opts.unread 를 주면 읽지 못해 건너뛴 화면 파일을 거기에 담아요 */
+export function collectFiles(paths: string[], root: string, cfg: LintConfig, opts: { noIgnore?: boolean; explicitMd?: boolean; unread?: string[] } = {}): string[] {
   const out: string[] = [];
   const visit = (abs: string) => {
     const rel = relative(root, abs).split(sep).join("/");
@@ -86,7 +94,8 @@ export function collectFiles(paths: string[], root: string, cfg: LintConfig, opt
         if (name === "node_modules" || name.startsWith(".")) continue;
         visit(join(abs, name));
       }
-    } else if ((cfg.extensions ? cfg.extensions.includes(extname(abs)) : EXTS.has(extname(abs))) || (opts.explicitMd && extname(abs) === ".md")) out.push(abs);
+    } else if (UNREAD_EXTENSIONS.includes(extname(abs))) opts.unread?.push(rel);
+    else if (lintExtensions(cfg).includes(extname(abs)) || (opts.explicitMd && extname(abs) === ".md")) out.push(abs);
   };
   for (const p of paths) {
     const abs = resolve(root, p);
@@ -96,33 +105,89 @@ export function collectFiles(paths: string[], root: string, cfg: LintConfig, opt
   return out;
 }
 
+/** 소스를 읽지 못한 오류인지. 검사기 자체의 오류는 그대로 던져요 */
+export const isSyntaxError = (e: unknown) => e instanceof SyntaxError || (e as Error)?.name === "CssSyntaxError";
+
+/** 검사 전에 구문을 확인해요. 깨진 CSS 는 검사기가 조용히 지나가서 여기서 던져요 */
+function parsable(rel: string, text: string): string {
+  if (extname(rel) === ".css") postcss.parse(text);
+  return text;
+}
+
+export const lintText = (rel: string, text: string, cfg: LintConfig) => lintSource(rel, parsable(rel, text), cfg);
+
+/** 프로젝트의 파일 목록(root 기준). git 저장소면 .gitignore 를 따라요 */
+function projectFiles(root: string, cfg: LintConfig): string[] {
+  try {
+    const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+    return out.split("\0").filter((f) => f && existsSync(join(root, f)));
+  } catch {
+    return collectFiles(["."], root, cfg).map((abs) => relative(root, abs).split(sep).join("/"));
+  }
+}
+
+export const inInclude = (file: string, include: string[]) =>
+  include.some((p) => {
+    const dir = p.replace(/^\.\//, "").replace(/\/+$/, "");
+    return dir === "" || dir === "." || file === dir || file.startsWith(`${dir}/`);
+  });
+
+const NOT_SOURCE = /(^|\/)(node_modules|dist|build|out|coverage|storybook-static|\.[^/]*)\//;
+
+/** 검사 범위(include) 밖의 화면 파일. files 를 안 주면 프로젝트 전체에서 찾아요 */
+export function outsideInclude(root: string, cfg: LintConfig, files: string[] = projectFiles(root, cfg)): string[] {
+  const screen = SCREEN_EXTENSIONS.filter((e) => lintExtensions(cfg).includes(e));
+  return files.filter((f) => screen.includes(extname(f)) && !NOT_SOURCE.test(f) && !inInclude(f, cfg.include) && !matchesAny(f, cfg.ignore) && !matchesAny(f, cfg.hookIgnore));
+}
+
 export interface LintReport {
+  /** 검사한 파일 수 */
   files: number;
   violations: Violation[];
+  /** 읽지 못해 검사하지 않은 화면 파일 */
+  unread: string[];
+  /** 구문 오류로 검사하지 못한 파일 */
+  broken: string[];
 }
 
 export function lintPaths(paths: string[], root: string, cfg: LintConfig, opts: { noIgnore?: boolean } = {}): LintReport {
-  const files = collectFiles(paths, root, cfg, { ...opts, explicitMd: true });
+  const unread: string[] = [];
+  const files = collectFiles(paths, root, cfg, { ...opts, explicitMd: true, unread });
   const violations: Violation[] = [];
+  const broken: string[] = [];
   for (const abs of files) {
     const rel = relative(root, abs).split(sep).join("/");
-    violations.push(...lintSource(rel, readFileSync(abs, "utf8"), cfg));
+    try {
+      violations.push(...lintText(rel, readFileSync(abs, "utf8"), cfg));
+    } catch (e) {
+      if (!isSyntaxError(e)) throw e;
+      broken.push(rel);
+    }
   }
-  return { files: files.length, violations };
+  return { files: files.length - broken.length, violations, unread, broken };
 }
 
-export function fixPaths(paths: string[], root: string, cfg: LintConfig, opts: { noIgnore?: boolean } = {}): { files: number; applied: Violation[]; remaining: Violation[] } {
-  const files = collectFiles(paths, root, cfg, { ...opts, explicitMd: true });
+export function fixPaths(paths: string[], root: string, cfg: LintConfig, opts: { noIgnore?: boolean } = {}): { files: number; applied: Violation[]; remaining: Violation[]; unread: string[]; broken: string[] } {
+  const unread: string[] = [];
+  const files = collectFiles(paths, root, cfg, { ...opts, explicitMd: true, unread });
   const applied: Violation[] = [];
   const remaining: Violation[] = [];
+  const broken: string[] = [];
   for (const abs of files) {
     const rel = relative(root, abs).split(sep).join("/");
     const src = readFileSync(abs, "utf8");
-    const r = fixSource(rel, src, cfg);
+    let r: ReturnType<typeof fixSource>;
+    try {
+      r = fixSource(rel, parsable(rel, src), cfg);
+    } catch (e) {
+      if (!isSyntaxError(e)) throw e;
+      broken.push(rel);
+      continue;
+    }
     if (r.text !== src) writeFileSync(abs, r.text);
     applied.push(...r.applied.map((v) => ({ ...v, file: rel })));
     remaining.push(...r.remaining);
   }
-  return { files: files.length, applied, remaining };
+  return { files: files.length - broken.length, applied, remaining, unread, broken };
 }
 

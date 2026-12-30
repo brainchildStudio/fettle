@@ -1,7 +1,7 @@
 // TS, TSX 정적 검사. oxc 파서로 구문 트리를 만들어 JSX 속성, 스타일 객체, 문자열을 훑는다.
 import { parseSource } from "./host.ts";
 import { RULE_BY_ID } from "../../rules/rules.ts";
-import { P, TW_COLOR_VAR, normHex, type Role } from "./palette.ts";
+import { P, TW_COLOR_VAR, normHex, worstContrast, type Role } from "./palette.ts";
 import { contrastGuide, isLargeText, weightOf } from "./contrast-guide.ts";
 import { buttonNounFinding, classFindings, colorFinding, colorLiterals, haeyoFindings, hapsyoFindings, sizeFinding, spaceFindingsInValue, spaceMessage, SPACE_PROP, hasHangul, TOUCH_SCOPE_HINT, TOUCH_SCOPE_HINT_EN, TW_LINE_PX, TW_SIZE_PX, type Finding } from "./detect.ts";
 import { addComment, newSuppressions, type Suppressions } from "./suppress.ts";
@@ -41,7 +41,25 @@ const nameOf = (n: N): string | null => {
 
 const keyName = (p: N): string | null => (p.computed ? null : p.key?.type === "Identifier" ? p.key.name : p.key?.type === "Literal" ? String(p.key.value) : null);
 
+/** 색을 정한 곳. span 은 그 요소의 여는 태그 */
+interface Paint {
+  expr: string;
+  span: [number, number];
+}
+
+/** 대비가 기준에 못 미치는 글자 자리. 자동 수정이 새로 만들었는지 견줄 때 써요. spans 는 글자색과 바탕을 정한 곳 */
+export interface Unreadable {
+  at: number;
+  /** 밝은 테마와 어두운 테마 가운데 낮은 쪽 대비 */
+  ratio: number;
+  spans: [number, number][];
+}
+
 interface Ctx {
+  /** 부모에게서 물려받는 글자색 */
+  fg?: Paint;
+  /** 부모가 깐 바탕 */
+  bg?: Paint;
   /** className 계열 속성, cn() 호출 안 */
   cls: boolean;
   /** 이 문자열이 속한 속성 이름 */
@@ -57,8 +75,9 @@ interface Ctx {
   inStyle?: boolean;
 }
 
-export function scanTs(file: string, text: string, cfg: LintConfig): { hits: RawHit[]; sup: Suppressions } {
+export function scanTs(file: string, text: string, cfg: LintConfig): { hits: RawHit[]; sup: Suppressions; unreadable: Unreadable[] } {
   const hits: RawHit[] = [];
+  const unreadable: Unreadable[] = [];
   const sup = newSuppressions();
   const lineStarts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === "\n") lineStarts.push(i + 1);
@@ -316,7 +335,7 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
     return false;
   };
 
-  const checkElement = (el: N, ctx: Ctx, parentTabular: boolean): { tabular: boolean; button: boolean } => {
+  const checkElement = (el: N, ctx: Ctx, parentTabular: boolean): { tabular: boolean; button: boolean; fg?: Paint; bg?: Paint } => {
     const tag = nameOf(el.openingElement.name) ?? "";
     const open = el.openingElement;
     const attrs = open.attributes as N[];
@@ -379,6 +398,17 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
         }
       }
     }
+    // 부모에게 물려받은 색까지 넣어 본 대비. 규칙으로 알리지 않고, 자동 수정이 읽기를 망치는지 볼 때만 써요
+    const span: [number, number] = [open.start, open.end];
+    const fg = fgExpr ? { expr: fgExpr, span } : ctx.fg;
+    const bg = bgExpr ? { expr: bgExpr, span } : ctx.bg;
+    const ownText = (el.children as N[]).some((c) => (c.type === "JSXText" && c.value.trim()) || (c.type === "JSXExpressionContainer" && c.expression.type !== "JSXEmptyExpression"));
+    if (fg && (fgExpr || bgExpr || ownText)) {
+      const bgs = bg ? [bg.expr] : normHex(fg.expr) !== null ? ["var(--surface-raised)", "var(--surface-canvas)"] : [];
+      const large = isLargeText(fontPxOf(tokens, style), weightOfEl(tokens, style));
+      const low = bgs.filter((b) => contrastGuide(fg.expr, b, large)).map((b) => worstContrast(fg.expr, b)!.ratio);
+      if (low.length) unreadable.push({ at: open.start, ratio: Math.min(...low), spans: bg ? [fg.span, bg.span] : [fg.span] });
+    }
 
     // number/tabular
     if (intrinsic && !tabular) {
@@ -404,7 +434,7 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
         }
       }
     }
-    return { tabular, button: isButton };
+    return { tabular, button: isButton, fg, bg };
   };
 
   // ---- 트리 순회 ----
@@ -422,7 +452,7 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
       case "JSXElement": {
         const r = checkElement(n, ctx, tabular);
         walk(n.openingElement, { ...ctx, button: false }, r.tabular);
-        for (const c of n.children) walk(c, { ...ctx, inLabel: ctx.inLabel || nameOf(n.openingElement.name) === "label", button: r.button || ctx.button, cls: false, attr: undefined, key: undefined }, r.tabular);
+        for (const c of n.children) walk(c, { ...ctx, inLabel: ctx.inLabel || nameOf(n.openingElement.name) === "label", button: r.button || ctx.button, cls: false, attr: undefined, key: undefined, fg: r.fg, bg: r.bg }, r.tabular);
         return;
       }
       case "JSXAttribute": {
@@ -474,5 +504,5 @@ export function scanTs(file: string, text: string, cfg: LintConfig): { hits: Raw
 
   walk(res.program.body, { cls: false, button: false, tabular: false }, false);
   void RULE_BY_ID;
-  return { hits, sup };
+  return { hits, sup, unreadable };
 }

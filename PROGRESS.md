@@ -1,16 +1,17 @@
 # 진행 상황
 
-다른 세션이나 Codex 가 이어받을 때 먼저 읽는 파일이다. 끝난 일은 지우고 지금 상태만 둔다. (마지막 갱신 2026-12-18)
+다른 세션이나 Codex 가 이어받을 때 먼저 읽는 파일이다. 끝난 일은 지우고 지금 상태만 둔다. (마지막 갱신 2026-12-31)
 계획 전체는 `PLAN.md`, 이 레포의 약속은 `CLAUDE.md` 에 있다.
 
 ## 지금 어디쯤
 
+- 0.3.0 준비(12-31, 커밋·게시·배포 전): 읽지 못한 화면 파일, 구문 오류, include 밖 화면 파일을 통과로 말하지 않음. git 특수문자·하위 폴더 경로. 테마마다 값이 다른 토큰은 상대 색을 확실히 알 때만 자동 수정(`tools/ds-lint/theme-safety.ts`). `fettle-mcp` 0.1.3.
 - DESIGN.md 받아 지키기 1차(12-18, 푸시·랜딩 배포·npm 0.2.0 게시 끝): `fettle import <id>`(oh-my-design 에서 받기, `--dry-run` `--force` `--css` `--from`)와 `fettle import --sync`. 소스는 `packages/cli/src/{import,design-md}.ts`, 시험 견본은 지어낸 `design-md.fixtures.test-util.ts`. 설계와 결정은 `docs/design-md-import.md`. 2차: 반경·글꼴 규칙, 컴포넌트 절 읽기, 어두운 테마 분리.
 - 새 로고(12-16, 브랜치 feat/new-logo, 로컬 커밋만): 가로 묶음·심볼 SVG 는 `brand/`(MIT), 앱 머리줄은 `public/brand/fettle-lockup-cream.svg`(`.wb-logo img` 높이 32), 랜딩은 `landing/fettle-lockup-cream.svg`. 파비콘·apple-touch·og 교체(og 는 jpg, 앱 `public/og.jpg`), README 맨 위에 로고. 배포 전.
 - 이름 변경(12-15, 로컬 커밋만): 제품 이름을 하네스에서 Fettle 로 전부 바꿈. 레포 `brainchildStudio/fettle`(GitHub 이름 변경은 따로), 앱 https://app.fettle.brainchild.studio, 소개 https://fettle.brainchild.studio, MCP `@brainchildstudio/fettle-mcp`(`packages/fettle-mcp`), 스타터 `.fettle/`(옛 `.harness/` 와 `HARNESS_PROJECT_DIR` 도 계속 읽음). 내부 식별자(`src/harness/`, `HARNESS`, 탭 슬러그 `harness`)는 그대로. 얼린 포폴 판 harness-v1.brainchild.studio 는 그대로.
 - 공개 사이트: https://app.fettle.brainchild.studio 와 https://fettle.brainchild.studio (Vercel 개인 계정, 프로젝트 `ai-design-harness`). 레포는 비공개로 둔다.
 - 위젯 39개: 금융 19, 우리 앱 5, 일상 5, 일 5, 쇼핑 5. 모두 우리가 처음부터 쓴 코드다. 분야마다 `src/widgets/<분야>/catalog.ts` 로 등록한다(`docs/widget-brief.md`).
-- 받아 가는 것 셋: 토큰 내보내기, 하네스 스타터 zip(`scripts/build-starter.mjs`), 위젯별 설치 명령(shadcn 레지스트리, `scripts/build-registry.mjs`, `/r/<분야>-<id>.json`). 둘 다 `prebuild` 에서 만들어진다.
+- 받아 가는 것 둘: 토큰 내보내기, 위젯별 설치 명령(shadcn 레지스트리, `scripts/build-registry.mjs`, `/r/<분야>-<id>.json`, `prebuild` 에서 만들어진다). 검사기는 압축 파일 없이 플러그인과 `npx @brainchildstudio/fettle` 로 붙인다(12-31 스타터 zip 삭제).
 
 - 컴포넌트 탭(12-03): 75개 데모(기본 11, 입력·선택 22, 피드백 11, 겹치는 층 9, 표시 11, 차트 11). 왼쪽 메뉴는 위젯 탭과 같은 `CategoryNav` 를 묶음(`componentGroups`) 단위로 재사용한다. 묶음마다 `src/catalog/components/<묶음>.ts`(데모는 `demo()` 로 늦게 불러옴), `src/ui/<묶음>.css`, `src/ui/group-<묶음>.ts`, `src/showcase/demos/<묶음>.tsx`. 번들 트리 흔들기를 위해 package.json 에 `sideEffects: ["**/*.css"]`. 차트는 라이브러리 없이 SVG(`src/ui/chart-kit.tsx`).
 - 모바일(12-04): 435px 아래 격자는 행이 내용만큼 늘어(`.bento` `minmax(var(--row), auto)`) 카드가 안 잘린다. 터치 기기(`pointer: coarse`)에서만 버튼·칩의 누르는 영역을 가로세로 44px 로 넓힌다(`src/styles.css`). 남은 흠: 붙은 버튼끼리 넓힌 영역이 겹침, 세그먼트처럼 overflow 로 잘리는 틀 안은 44px 미만.
@@ -33,7 +34,7 @@
   - 검사기: 토큰 한 벌이 둘이면 폴더별 기준(`tokenScopes`), Tailwind v3 `tailwind.config` 색(`tailwind-config.ts`), `ds-mcp` 의 `get_tokens` 가 프로젝트 토큰, 스타터 훅에 `기준:` 줄, 파이프로 넘긴 `--json` 이 잘리던 것(`process.exit`) 고침.
   - 디자이너 검토 반영(12-15, 로컬 커밋만): 색 자동 수정은 거리 0.05 이하이고 색상이 15도 안일 때만(0.05~0.10 은 제안만, 그 위는 알리기만). `--x:` 선언과 그라데이션은 어느 모드에서도 안 고치고, 자기 자신을 가리키는 치환은 뺀다. 한 파일에서 서로 다른 색이 한 토큰으로 모이면 같은 색만 고친다. 파일 맨 위 `ds-tokens: 경로` 주석이나 `tokenScopes[].files` 로 파일마다 기준을 정하고, `init` 은 토큰 CSS 가 둘 이상이면 `주의:` 로 알린다. 대비 안내는 글자가 이미 흰색·검정이면 바탕을 고치라고 하고 통과하는 값을 보여 준다(큰 글자 3:1, `tools/ds-lint/contrast-guide.ts`). 토큰 쓰임은 이름으로 짐작(text/bg/line), `-rgb` 채널 변수는 자동 인식(`init` 이 `channelSuffix` 를 적음). 터치는 height 가 없으면 padding + 글자 크기 x 줄 높이로 어림. 시험은 `tools/ds-lint/review.test.ts`. 남은 것: brainchild 프리셋 분리, 글자 단계·간격 단위 추정, 새 규칙(radius, shadow), ds-decor 안내 반복.
   - 타입 검사는 `npx tsc -p tsconfig.node.json`(루트 `tsc --noEmit -p .` 는 `files: []` 라 아무것도 안 본다).
-  - 남은 것: 스타터 zip 은 `pnpm starter:build` 가 만들 때 새 훅이 들어간다(산출물이라 커밋 없음). 플러그인에 MCP 는 안 넣었다(번들 1.3MB, `claude mcp add` 한 줄이 따로 있음). npm 게시 안 함. `palette.ts` 의 `TW_COLOR_VAR` 와 `hit-44` 토큰 확인은 그대로 둠(`!P.custom` 일 때만 켜짐).
+  - 남은 것: 플러그인에 MCP 는 안 넣었다(번들 1.3MB, `claude mcp add` 한 줄이 따로 있음). npm 게시 안 함. `palette.ts` 의 `TW_COLOR_VAR` 와 `hit-44` 토큰 확인은 그대로 둠(`!P.custom` 일 때만 켜짐).
 
 ## 작업대 한·영 (12-07)
 - `src/workbench/i18n.ts`(`useT`, 키 `harness-lang`, `?lang=`), `labels.ts`(카탈로그·프리셋 영문). 프레임에는 `FrameState.lang` 으로 전달.

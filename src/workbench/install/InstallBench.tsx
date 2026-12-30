@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { RULES } from "../../../rules/rules.ts";
 import { Bench } from "../Bench";
-import { CheckIcon, CopyIcon, DownloadIcon } from "../library/icons";
+import { CheckIcon, CopyIcon } from "../library/icons";
 import { linkClick } from "../router";
 import { laneHref, type Lane } from "../routes";
-import { DOCS_URL, STARTER_FILES, STARTER_ZIP, STEPS, fmtSize, roleOf, stepOf } from "./steps";
+import { ADDED, DOCS_URL, PLUGIN_CMD, STEPS, stepOf } from "./steps";
 import { useLang, useT, type T } from "../i18n";
 import "./install.css";
 
@@ -25,11 +25,6 @@ function loadDone(): string[] {
   }
 }
 
-const DownIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 2.5v7.5M4.8 7.2 8 10.4l3.2-3.2M3 13h10" />
-  </svg>
-);
 const ArrowIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 8h10M9 4l4 4-4 4" />
@@ -47,11 +42,19 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function downloadStarter() {
-  const a = document.createElement("a");
-  a.href = STARTER_ZIP;
-  a.download = "fettle-starter.zip";
-  a.click();
+/** 복사하고 잠깐 「복사했어요」를 보여 줘요 */
+function useCopy(text: string): [boolean, () => void] {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const h = window.setTimeout(() => setCopied(false), 1400);
+    return () => window.clearTimeout(h);
+  }, [copied]);
+  const copy = () => {
+    void navigator.clipboard?.writeText(text).catch(() => undefined);
+    setCopied(true);
+  };
+  return [copied, copy];
 }
 
 /** 내 프로젝트에 설치 작업대. 단계마다 명령을 크게 보여 주고, 끝낸 단계는 브라우저에 남겨요 */
@@ -75,7 +78,8 @@ export function InstallBench({ lane }: { lane: Lane }) {
     setNow(i);
     setJump((j) => ({ pane: 1, n: j.n + 1 }));
   };
-  const step = now === 0 ? 0 : now < 3 ? 1 : 2;
+  const step = Math.min(now, 2); // 머리 단계: 명령 복사, 설치, 검사
+  const [copied, copyPlugin] = useCopy(PLUGIN_CMD);
 
   const status = (
     <>
@@ -94,7 +98,7 @@ export function InstallBench({ lane }: { lane: Lane }) {
       lane={lane}
       step={step}
       stats={[[t("완료", "Done"), `${done.length}/${STEPS.length}`]]}
-      action={{ label: t("스타터 받기", "Get starter"), onClick: downloadStarter, title: t("fettle-starter.zip 내려받기", "Download fettle-starter.zip"), icon: <DownloadIcon /> }}
+      action={{ label: copied ? t("복사했어요", "Copied") : t("설치 명령 복사", "Copy install command"), onClick: copyPlugin, title: PLUGIN_CMD, icon: copied ? <CheckIcon /> : <CopyIcon /> }}
       jump={jump}
       status={status}
       panes={[
@@ -136,16 +140,7 @@ function StepList({ now, done, onPick }: { now: number; done: string[]; onPick: 
 
 function CodeBlock({ file, text }: { file: string; text: string }) {
   const tr = useT();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const h = window.setTimeout(() => setCopied(false), 1400);
-    return () => window.clearTimeout(h);
-  }, [copied]);
-  const copy = () => {
-    void navigator.clipboard?.writeText(text).catch(() => undefined);
-    setCopied(true);
-  };
+  const [copied, copy] = useCopy(text);
   return (
     <figure className="in-code">
       <figcaption>
@@ -168,18 +163,7 @@ function StepDetail({ now, done, onToggle, onNext }: { now: number; done: boolea
   const s = stepOf(STEPS[now], lang);
   const last = now === STEPS.length - 1;
   let extra: ReactNode = null;
-  if (s.id === "get") {
-    extra = (
-      <a className="in-file" href={STARTER_ZIP} download>
-        <DownIcon />
-        <span className="in-ft">
-          <b>fettle-starter.zip</b>
-          <small className="tabular">{STARTER_FILES.length}{t("개 파일 · 내려받기", " files · Download")}</small>
-        </span>
-        <ArrowIcon />
-      </a>
-    );
-  } else if (s.id === "check") {
+  if (s.id === "check") {
     extra = (
       <a className="in-link" href={laneHref("check")} onClick={linkClick}>
         <span className="in-ft">
@@ -264,23 +248,27 @@ function Right({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
 function Files() {
   const t = useT();
   const lang = useLang();
+  const head = { plugin: t("플러그인", "Plugin"), init: t("init 이 만드는 파일", "Files init creates") };
   return (
     <>
-      <div className="in-sh">
-        <span>{t("스타터 안 파일", "Files in the starter")}</span>
-        <span className="tabular">{STARTER_FILES.length}{t("개", "")}</span>
-      </div>
-      <ul>
-        {STARTER_FILES.map((f) => (
-          <li key={f.path} className="in-item">
-            <span className="in-item-h">
-              <code>{f.path}</code>
-              <span className="in-sz tabular">{fmtSize(f.size)}</span>
-            </span>
-            <small>{roleOf(f, lang)}</small>
-          </li>
-        ))}
-      </ul>
+      {ADDED.map((g) => (
+        <Fragment key={g.id}>
+          <div className="in-sh">
+            <span>{head[g.id]}</span>
+            <span className="tabular">{g.items.length}{t("개", "")}</span>
+          </div>
+          <ul>
+            {g.items.map((f) => (
+              <li key={f.name} className="in-item">
+                <span className="in-item-h">
+                  <code>{f.name}</code>
+                </span>
+                <small>{lang === "en" ? f.roleEn : f.role}</small>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
     </>
   );
 }

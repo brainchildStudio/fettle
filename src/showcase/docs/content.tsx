@@ -1,6 +1,7 @@
 // 문서 내용. 글을 데이터로 두고 그리는 쪽(blocks.tsx)과 나눠요. 문구는 여기서만 고쳐요.
 import type { ReactNode } from "react";
 import { HARNESS } from "@/harness/data.generated";
+import { INIT_CMD, LINT_CMD, MCP_CMD, PLUGIN_CMD } from "@/workbench/install/steps";
 
 type Cell = string;
 export type Block =
@@ -60,7 +61,7 @@ export const CHAPTERS: Chapter[] = [
         steps: [
           { title: "위젯 구경하기", blocks: [{ kind: "text", body: <>위젯 탭에서 위젯을 둘러봐요. 위젯 모서리의 {mono("</>")} 단추를 누르면 코드와 설치 명령이 나와요.</> }] },
           { title: "색과 모양 바꿔 보기", blocks: [{ kind: "text", body: "다이얼에서 색, 모서리, 글꼴을 바꾸면 모든 화면이 함께 바뀌어요. 마음에 들면 「토큰 내보내기」로 값을 받아 가요." }] },
-          { title: "내 프로젝트에 붙이기", blocks: [{ kind: "text", body: "같은 규칙과 검사기를 내 프로젝트에서 쓰고 싶으면 다음 장의 Fettle 스타터를 받아요." }] },
+          { title: "내 프로젝트에 붙이기", blocks: [{ kind: "text", body: "같은 규칙과 검사기를 내 프로젝트에서 쓰고 싶으면 다음 장의 플러그인을 설치해요." }] },
         ],
       },
       { kind: "sub", title: "자주 나오는 말" },
@@ -80,15 +81,15 @@ export const CHAPTERS: Chapter[] = [
     id: "get",
     label: "Fettle 받기",
     blocks: [
-      { kind: "text", body: <>이 사이트의 규칙과 검사기를 내 React 프로젝트로 옮겨 오는 압축 파일이에요. 규칙 문서, AI가 읽는 안내, 고친 직후 검사하는 훅, 따로 설치할 것 없는 검사기가 들어 있어요. <a href="/fettle-starter.zip" download className="dx-link">Fettle 스타터 받기</a></> },
-      { kind: "text", body: "압축 파일 없이 AI에게 규칙, 컴포넌트, 토큰을 읽히고 코드를 검사하게 하려면 MCP 한 줄로 붙여요. Node 20 이상이 필요해요." },
-      { kind: "code", body: "claude mcp add fettle -- npx -y @brainchildstudio/fettle-mcp" },
+      { kind: "text", body: "Claude Code 플러그인을 설치하면 AI가 파일을 저장할 때마다 내 프로젝트의 토큰 기준으로 검사해요. Claude Code 2.1.275 이상과 Node 18 이상이 필요해요." },
+      { kind: "code", body: PLUGIN_CMD },
+      { kind: "text", body: "플러그인 없이 AI에게 규칙, 컴포넌트, 토큰을 읽히고 코드를 검사하게 하려면 MCP 한 줄로 붙여요. Node 20 이상이 필요해요." },
+      { kind: "code", body: MCP_CMD },
       {
         kind: "steps",
         steps: [
-          { title: "풀기", blocks: [{ kind: "text", body: "프로젝트 루트에서 풀어요. 같은 이름의 파일만 덮어써요." }, { kind: "code", body: "unzip fettle-starter.zip\ncp -R fettle-starter/. . && rm -r fettle-starter" }] },
-          { title: "설정 합치기", blocks: [{ kind: "text", body: <>AI가 규칙을 읽고 검사를 돌리도록 연결하는 단계예요. {mono(".claude/settings.snippet.json")} 의 훅을 {mono(".claude/settings.json")} 에 합치고, {mono("CLAUDE.md.snippet")} 을 {mono("CLAUDE.md")} 맨 아래에 붙여요.</> }] },
-          { title: "첫 검사", blocks: [{ kind: "text", body: <>위반이 나오면 잘 붙은 거예요. 자동으로 고칠 수 있는 것은 {mono("--fix")} 로 고쳐요.</> }, { kind: "code", body: "node .fettle/ds-lint.mjs src\nnode .fettle/ds-lint.mjs --fix src" }] },
+          { title: "설정 파일", blocks: [{ kind: "text", body: "프로젝트 루트에서 돌려요. 이미 있는 파일은 덮어쓰지 않고, 없는 파일만 만들어요." }, { kind: "code", body: INIT_CMD }] },
+          { title: "첫 검사", blocks: [{ kind: "text", body: <>지금 코드의 위반을 봐요. 자동으로 고칠 수 있는 것은 {mono("--fix")} 로 고쳐요. 검사한 파일이 0개면 검사할 폴더를 붙여요.</> }, { kind: "code", body: LINT_CMD }] },
         ],
       },
     ],
